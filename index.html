@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="/css/maintenance-banner.css">
     <script src="/js/zoom-reset.js"></script>
     <script src="/js/maintenance-banner.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" integrity="sha384-nLoOnA/BDh8A/jxqtckg4DumuCGOBYUnNJLZdQz/zfYNp3wcjGSoWTAzgko06G/2" crossorigin="anonymous"></script>
+    <script src="/js/vendor/sweetalert2.all.min.js"></script>
     <!-- Dark mode initialization - prevent flash of light mode -->
     <script>
         (function() {
@@ -816,6 +816,12 @@
                 }
                 
                 // Show success and redirect
+                if (typeof Swal === 'undefined') {
+                    // Fallback when the alert library is unavailable
+                    window.location.href = dashboardPage;
+                    return;
+                }
+
                 await Swal.fire({
                     icon: 'success',
                     title: 'Login Berhasil',
@@ -863,14 +869,18 @@
                     buttonText = 'Baik';
                 }
                 
-                await Swal.fire({
-                    icon: 'error',
-                    title: errorTitle,
-                    text: errorMessage,
-                    confirmButtonText: buttonText,
-                    confirmButtonColor: '#ef4444',
-                    allowOutsideClick: false
-                });
+                if (typeof Swal !== 'undefined') {
+                    await Swal.fire({
+                        icon: 'error',
+                        title: errorTitle,
+                        text: errorMessage,
+                        confirmButtonText: buttonText,
+                        confirmButtonColor: '#ef4444',
+                        allowOutsideClick: false
+                    });
+                } else {
+                    showAlert(`${errorTitle}: ${errorMessage}`);
+                }
             } finally {
                 isProcessing = false;
             }
