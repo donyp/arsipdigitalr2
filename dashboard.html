@@ -811,14 +811,14 @@
         }
 
         html[data-dark-mode="true"] #main-content {
-            background-color: var(--color-bg-primary);
+            background: transparent !important;
             color: var(--color-text-primary);
         }
 
-        /* Fix header in dark mode */
+        /* Header menyatu mulus dengan gradient tanpa garis pemisah */
         html[data-dark-mode="true"] header {
-            background-color: var(--color-bg-secondary) !important;
-            border-bottom-color: var(--color-border) !important;
+            background: transparent !important;
+            border-bottom: none !important;
         }
 
         /* Fix table in dark mode */

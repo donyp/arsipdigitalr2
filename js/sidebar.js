@@ -246,7 +246,7 @@
                 width: 16rem;
                 height: 100vh;
                 background: ${colors.bgGradient || colors.bgColor};
-                border-right: 1px solid ${colors.borderColor};
+                border-right: none;
                 display: flex;
                 flex-direction: column;
                 z-index: 1000;
@@ -256,7 +256,7 @@
                 <!-- Brand with ANKA Logo Pill -->
                 <div style="
                     padding: 1.1rem 0.9rem 0.9rem;
-                    border-bottom: 1px solid ${colors.borderColor};
+                    border-bottom: none;
                     flex-shrink: 0;
                     height: 84px;
                     display: flex;
@@ -294,7 +294,7 @@
                 <!-- Footer Logout -->
                 <div style="
                     padding: 0.75rem 0.75rem;
-                    border-top: 1px solid ${colors.borderColor};
+                    border-top: none;
                     flex-shrink: 0;
                     display: flex;
                     gap: 0.4rem;
@@ -711,7 +711,7 @@
                 font-weight: 600;
                 background-color: var(--sidebar-hover-bg) !important;
                 color: var(--sidebar-active-color) !important;
-                border-left-color: var(--sidebar-active-color) !important;
+                border-left-color: transparent !important;
             }
 
             /* Smooth hover animation - only for non-active items */
@@ -720,7 +720,7 @@
             .sidebar-child-item:hover:not(.active) {
                 background-color: var(--sidebar-hover-bg) !important;
                 color: var(--sidebar-active-color) !important;
-                border-left-color: var(--sidebar-active-color) !important;
+                border-left-color: transparent !important;
             }
 
             .sidebar-item:hover:not(.active) > span,

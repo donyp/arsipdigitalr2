@@ -62,9 +62,9 @@
             
             :root {
                 --ds-canvas-gradient:
-                    radial-gradient(ellipse 38% 32% at 22% 8%, rgba(43, 41, 80, 0.85) 0%, transparent 72%),
-                    radial-gradient(ellipse 46% 36% at 92% 10%, rgba(54, 38, 77, 0.85) 0%, transparent 72%),
-                    radial-gradient(ellipse 48% 36% at 54% 94%, rgba(20, 37, 67, 0.88) 0%, transparent 70%),
+                    radial-gradient(ellipse 40% 34% at 22% 8%, rgba(45, 42, 86, 0.88) 0%, transparent 72%),
+                    radial-gradient(ellipse 48% 38% at 92% 10%, rgba(72, 36, 108, 0.82) 0%, transparent 72%),
+                    radial-gradient(ellipse 50% 38% at 54% 94%, rgba(20, 44, 84, 0.88) 0%, transparent 70%),
                     linear-gradient(180deg, #111224 0%, #0b0e15 45%, #0b0e15 100%);
                 --color-bg-primary: rgba(24, 28, 37, 0.74);
                 --color-bg-secondary: rgba(27, 32, 38, 0.74);
@@ -89,6 +89,11 @@
                 color: #f1f5f9;
                 font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
                 min-height: 100vh;
+            }
+
+            #app,
+            #main-content {
+                background: transparent !important;
             }
             
             /* ========================================
