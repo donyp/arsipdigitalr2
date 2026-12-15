@@ -3,8 +3,8 @@
    ============================================================ */
 
 :root {
-    --header-bg: rgba(11, 14, 21, 0.78);
-    --header-border: rgba(255, 255, 255, 0.08);
+    --header-bg: transparent;
+    --header-border: rgba(255, 255, 255, 0.05);
     --header-text: #ffffff;
     --header-text-secondary: #9ca3af;
     --header-accent: #60a5fa;
@@ -18,8 +18,8 @@ body {
 
 html[data-dark-mode="true"],
 html.dark-mode {
-    --header-bg: rgba(11, 14, 21, 0.78);
-    --header-border: rgba(255, 255, 255, 0.08);
+    --header-bg: transparent;
+    --header-border: rgba(255, 255, 255, 0.05);
     --header-text: #ffffff;
     --header-text-secondary: #9ca3af;
 }
@@ -33,11 +33,9 @@ html.dark-mode {
     z-index: 9999;
     background: var(--header-bg);
     border-bottom: 1px solid var(--header-border);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
     padding: 12px 32px;
     height: 80px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    box-shadow: none;
     width: auto;
     box-sizing: border-box;
     display: flex;

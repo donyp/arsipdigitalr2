@@ -45,27 +45,10 @@
                 flex-shrink: 0;
             }
 
-            /* Ensure active items have position relative for ::before */
+            /* Ensure active items have position relative */
             .sidebar-item.active,
             .sidebar-child-item.active {
                 position: relative !important;
-            }
-
-            /* Active menu item static indicator (no glow, no endless pulse) */
-            .sidebar-item.active::before,
-            .sidebar-child-item.active::before {
-                content: '';
-                position: absolute !important;
-                right: 10px !important;
-                top: 50% !important;
-                transform: translateY(-50%) !important;
-                width: 7px !important;
-                height: 7px !important;
-                background: #2563eb !important;
-                border-radius: 50% !important;
-                z-index: 10 !important;
-                display: block !important;
-                visibility: visible !important;
             }
 
             /* ANKA sidebar logo dark mode toggle */
@@ -393,7 +376,7 @@
         item.style.color = isActive ? c.activeTextColor : (isChild ? c.textMutedColor : c.textColor);
         item.style.fontWeight = isActive ? 600 : (isChild ? 400 : 500);
         item.style.borderLeft = isActive
-            ? `3px solid ${c.activeTextColor}`
+            ? `3px solid ${c.hoverBg}`
             : '3px solid transparent';
     }
 
@@ -476,7 +459,7 @@
                     font-weight: ${isActive ? 600 : 500};
                     position: relative;
                     overflow: hidden;
-                    border-left: ${isActive ? '3px solid ' + colors.activeTextColor : '3px solid transparent'};
+                    border-left: ${isActive ? '3px solid ' + colors.hoverBg : '3px solid transparent'};
                     padding-left: calc(${STYLES.menuItemPadding.split(' ')[1]} - 3px);
                     flex-shrink: 0;
                 "
@@ -536,7 +519,7 @@
                         font-weight: ${isActive ? 600 : 400};
                         position: relative;
                         overflow: hidden;
-                        border-left: ${isActive ? '3px solid ' + colors.activeTextColor : '3px solid transparent'};
+                        border-left: ${isActive ? '3px solid ' + colors.hoverBg : '3px solid transparent'};
                         padding-left: calc(${STYLES.menuItemPadding.split(' ')[1]} + ${STYLES.iconSize} + ${STYLES.menuItemGap} - 3px);
                     "
                 >
@@ -720,19 +703,7 @@
                 outline-offset: 2px;
             }
 
-            /* Active menu item static indicator */
-            .sidebar-item.active::before,
-            .sidebar-child-item.active::before {
-                content: '';
-                position: absolute;
-                right: 10px;
-                top: 50%;
-                transform: translateY(-50%);
-                width: 7px;
-                height: 7px;
-                background: #2563eb;
-                border-radius: 50%;
-            }
+            /* Active menu item */
 
             .sidebar-item.active,
             .sidebar-child-item.active {
