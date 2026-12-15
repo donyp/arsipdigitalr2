@@ -339,6 +339,10 @@
         }
 
         .dropdown-option {
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: left;
             padding: 10px 14px;
             display: flex;
             align-items: center;
@@ -2216,18 +2220,18 @@
                     <div class="filter-group">
                         <label>Toko</label>
                         <div class="custom-dropdown" id="tokoDropdown">
-                            <button class="dropdown-trigger" onclick="toggleCustomDropdown(event, 'tokoDropdown')">
+                            <button type="button" aria-haspopup="listbox" class="dropdown-trigger" onclick="toggleCustomDropdown(event, 'tokoDropdown')">
                                 <span class="dropdown-label">Semua Toko</span>
-                                <svg class="dropdown-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <svg class="dropdown-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <polyline points="6 9 12 15 18 9"></polyline>
                                 </svg>
                             </button>
                             <div class="dropdown-menu">
-                                <div class="dropdown-options">
-                                    <div class="dropdown-option selected" onclick="selectOption(event, 'tokoDropdown', '', 'Semua Toko')">
+                                <div class="dropdown-options" role="listbox">
+                                    <button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, 'tokoDropdown', '', 'Semua Toko')">
                                         <span class="checkmark">✓</span>
                                         <span>Semua Toko</span>
-                                    </div>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -2238,18 +2242,18 @@
                     <div class="filter-group">
                         <label>Supplier</label>
                         <div class="custom-dropdown" id="supplierDropdown">
-                            <button class="dropdown-trigger" onclick="toggleCustomDropdown(event, 'supplierDropdown')">
+                            <button type="button" aria-haspopup="listbox" class="dropdown-trigger" onclick="toggleCustomDropdown(event, 'supplierDropdown')">
                                 <span class="dropdown-label">Semua Supplier</span>
-                                <svg class="dropdown-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <svg class="dropdown-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <polyline points="6 9 12 15 18 9"></polyline>
                                 </svg>
                             </button>
                             <div class="dropdown-menu">
-                                <div class="dropdown-options">
-                                    <div class="dropdown-option selected" onclick="selectOption(event, 'supplierDropdown', '', 'Semua Supplier')">
+                                <div class="dropdown-options" role="listbox">
+                                    <button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, 'supplierDropdown', '', 'Semua Supplier')">
                                         <span class="checkmark">✓</span>
                                         <span>Semua Supplier</span>
-                                    </div>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -2260,30 +2264,30 @@
                     <div class="filter-group">
                         <label>Keterangan</label>
                         <div class="custom-dropdown" id="keteranganDropdown">
-                            <button class="dropdown-trigger" onclick="toggleCustomDropdown(event, 'keteranganDropdown')">
+                            <button type="button" aria-haspopup="listbox" class="dropdown-trigger" onclick="toggleCustomDropdown(event, 'keteranganDropdown')">
                                 <span class="dropdown-label">Semua</span>
-                                <svg class="dropdown-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <svg class="dropdown-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <polyline points="6 9 12 15 18 9"></polyline>
                                 </svg>
                             </button>
                             <div class="dropdown-menu">
-                                <div class="dropdown-options">
-                                    <div class="dropdown-option selected" onclick="selectOption(event, 'keteranganDropdown', '', 'Semua')">
+                                <div class="dropdown-options" role="listbox">
+                                    <button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, 'keteranganDropdown', '', 'Semua')">
                                         <span class="checkmark">✓</span>
                                         <span>Semua</span>
-                                    </div>
-                                    <div class="dropdown-option" onclick="selectOption(event, 'keteranganDropdown', 'PPN', 'PPN')">
+                                    </button>
+                                    <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'keteranganDropdown', 'PPN', 'PPN')">
                                         <span class="checkmark"></span>
                                         <span>PPN</span>
-                                    </div>
-                                    <div class="dropdown-option" onclick="selectOption(event, 'keteranganDropdown', 'NON PPN', 'NON PPN')">
+                                    </button>
+                                    <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'keteranganDropdown', 'NON PPN', 'NON PPN')">
                                         <span class="checkmark"></span>
                                         <span>NON PPN</span>
-                                    </div>
-                                    <div class="dropdown-option" onclick="selectOption(event, 'keteranganDropdown', 'GUNGGUNG', 'GUNGGUNG')">
+                                    </button>
+                                    <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'keteranganDropdown', 'GUNGGUNG', 'GUNGGUNG')">
                                         <span class="checkmark"></span>
                                         <span>GUNGGUNG</span>
-                                    </div>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -2294,18 +2298,18 @@
                     <div class="filter-group">
                         <label>Tahun</label>
                         <div class="custom-dropdown" id="yearDropdown">
-                            <button class="dropdown-trigger" onclick="toggleCustomDropdown(event, 'yearDropdown')">
+                            <button type="button" aria-haspopup="listbox" class="dropdown-trigger" onclick="toggleCustomDropdown(event, 'yearDropdown')">
                                 <span class="dropdown-label">Semua Tahun</span>
-                                <svg class="dropdown-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <svg class="dropdown-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <polyline points="6 9 12 15 18 9"></polyline>
                                 </svg>
                             </button>
                             <div class="dropdown-menu">
-                                <div class="dropdown-options">
-                                    <div class="dropdown-option selected" onclick="selectOption(event, 'yearDropdown', '', 'Semua Tahun')">
+                                <div class="dropdown-options" role="listbox">
+                                    <button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, 'yearDropdown', '', 'Semua Tahun')">
                                         <span class="checkmark">✓</span>
                                         <span>Semua Tahun</span>
-                                    </div>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -2316,18 +2320,18 @@
                     <div class="filter-group">
                         <label>Bulan</label>
                         <div class="custom-dropdown" id="monthDropdown">
-                            <button class="dropdown-trigger" onclick="toggleCustomDropdown(event, 'monthDropdown')">
+                            <button type="button" aria-haspopup="listbox" class="dropdown-trigger" onclick="toggleCustomDropdown(event, 'monthDropdown')">
                                 <span class="dropdown-label">Semua Bulan</span>
-                                <svg class="dropdown-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <svg class="dropdown-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <polyline points="6 9 12 15 18 9"></polyline>
                                 </svg>
                             </button>
                             <div class="dropdown-menu">
-                                <div class="dropdown-options">
-                                    <div class="dropdown-option selected" onclick="selectOption(event, 'monthDropdown', '', 'Semua Bulan')">
+                                <div class="dropdown-options" role="listbox">
+                                    <button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, 'monthDropdown', '', 'Semua Bulan')">
                                         <span class="checkmark">✓</span>
                                         <span>Semua Bulan</span>
-                                    </div>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -2711,9 +2715,9 @@
                 const yearOptions = yearDropdown.querySelector('.dropdown-options');
                 const years = Array.from(yearsSet).sort((a, b) => b - a);
                 
-                let yearHTML = '<div class="dropdown-option selected" onclick="selectOption(event, \'yearDropdown\', \'\', \'Semua Tahun\')"><span class="checkmark">✓</span><span>Semua Tahun</span></div>';
+                let yearHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'yearDropdown\', \'\', \'Semua Tahun\')"><span class="checkmark">✓</span><span>Semua Tahun</span></button>';
                 years.forEach(year => {
-                    yearHTML += `<div class="dropdown-option" onclick="selectOption(event, 'yearDropdown', '${year}', '${year}')"><span class="checkmark"></span><span>${year}</span></div>`;
+                    yearHTML += `<button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'yearDropdown', '${year}', '${year}')"><span class="checkmark"></span><span>${year}</span></button>`;
                 });
                 yearOptions.innerHTML = yearHTML;
 
@@ -2726,10 +2730,10 @@
                     '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
                 };
                 
-                let monthHTML = '<div class="dropdown-option selected" onclick="selectOption(event, \'monthDropdown\', \'\', \'Semua Bulan\')"><span class="checkmark">✓</span><span>Semua Bulan</span></div>';
+                let monthHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'monthDropdown\', \'\', \'Semua Bulan\')"><span class="checkmark">✓</span><span>Semua Bulan</span></button>';
                 const months = Array.from(monthsSet).sort();
                 months.forEach(month => {
-                    monthHTML += `<div class="dropdown-option" onclick="selectOption(event, 'monthDropdown', '${month}', '${monthNames[month]}')"><span class="checkmark"></span><span>${monthNames[month]}</span></div>`;
+                    monthHTML += `<button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'monthDropdown', '${month}', '${monthNames[month]}')"><span class="checkmark"></span><span>${monthNames[month]}</span></button>`;
                 });
                 monthOptions.innerHTML = monthHTML;
 
@@ -2738,10 +2742,10 @@
                 const tokoDropdown = document.getElementById('tokoDropdown');
                 const tokoOptions = tokoDropdown.querySelector('.dropdown-options');
                 
-                let tokoHTML = '<div class="dropdown-option selected" onclick="selectOption(event, \'tokoDropdown\', \'\', \'Semua Toko\')"><span class="checkmark">✓</span><span>Semua Toko</span></div>';
+                let tokoHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'tokoDropdown\', \'\', \'Semua Toko\')"><span class="checkmark">✓</span><span>Semua Toko</span></button>';
                 tokoList.forEach(toko => {
                     const escaped = toko.replace(/'/g, "\\'");
-                    tokoHTML += `<div class="dropdown-option" onclick="selectOption(event, 'tokoDropdown', '${escaped}', '${escaped}')"><span class="checkmark"></span><span>${toko}</span></div>`;
+                    tokoHTML += `<button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'tokoDropdown', '${escaped}', '${escaped}')"><span class="checkmark"></span><span>${toko}</span></button>`;
                 });
                 tokoOptions.innerHTML = tokoHTML;
 
@@ -2750,10 +2754,10 @@
                 const supplierDropdown = document.getElementById('supplierDropdown');
                 const supplierOptions = supplierDropdown.querySelector('.dropdown-options');
                 
-                let supplierHTML = '<div class="dropdown-option selected" onclick="selectOption(event, \'supplierDropdown\', \'\', \'Semua Supplier\')"><span class="checkmark">✓</span><span>Semua Supplier</span></div>';
+                let supplierHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'supplierDropdown\', \'\', \'Semua Supplier\')"><span class="checkmark">✓</span><span>Semua Supplier</span></button>';
                 suppliers.forEach(supplier => {
                     const escaped = supplier.replace(/'/g, "\\'");
-                    supplierHTML += `<div class="dropdown-option" onclick="selectOption(event, 'supplierDropdown', '${escaped}', '${escaped}')"><span class="checkmark"></span><span>${supplier}</span></div>`;
+                    supplierHTML += `<button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'supplierDropdown', '${escaped}', '${escaped}')"><span class="checkmark"></span><span>${supplier}</span></button>`;
                 });
                 supplierOptions.innerHTML = supplierHTML;
 
@@ -2885,9 +2889,9 @@
                 const yearOptions = yearDropdown.querySelector('.dropdown-options');
                 const years = Array.from(yearsSet).sort((a, b) => b - a);
                 
-                let yearHTML = '<div class="dropdown-option selected" onclick="selectOption(event, \'yearDropdown\', \'\', \'Semua Tahun\')"><span class="checkmark">✓</span><span>Semua Tahun</span></div>';
+                let yearHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'yearDropdown\', \'\', \'Semua Tahun\')"><span class="checkmark">✓</span><span>Semua Tahun</span></button>';
                 years.forEach(year => {
-                    yearHTML += `<div class="dropdown-option" onclick="selectOption(event, 'yearDropdown', '${year}', '${year}')"><span class="checkmark"></span><span>${year}</span></div>`;
+                    yearHTML += `<button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'yearDropdown', '${year}', '${year}')"><span class="checkmark"></span><span>${year}</span></button>`;
                 });
                 yearOptions.innerHTML = yearHTML;
 
@@ -2900,10 +2904,10 @@
                     '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
                 };
                 
-                let monthHTML = '<div class="dropdown-option selected" onclick="selectOption(event, \'monthDropdown\', \'\', \'Semua Bulan\')"><span class="checkmark">✓</span><span>Semua Bulan</span></div>';
+                let monthHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'monthDropdown\', \'\', \'Semua Bulan\')"><span class="checkmark">✓</span><span>Semua Bulan</span></button>';
                 const months = Array.from(monthsSet).sort();
                 months.forEach(month => {
-                    monthHTML += `<div class="dropdown-option" onclick="selectOption(event, 'monthDropdown', '${month}', '${monthNames[month]}')"><span class="checkmark"></span><span>${monthNames[month]}</span></div>`;
+                    monthHTML += `<button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'monthDropdown', '${month}', '${monthNames[month]}')"><span class="checkmark"></span><span>${monthNames[month]}</span></button>`;
                 });
                 monthOptions.innerHTML = monthHTML;
 
@@ -2912,10 +2916,10 @@
                 const tokoDropdown = document.getElementById('tokoDropdown');
                 const tokoOptions = tokoDropdown.querySelector('.dropdown-options');
                 
-                let tokoHTML = '<div class="dropdown-option selected" onclick="selectOption(event, \'tokoDropdown\', \'\', \'Semua Toko\')"><span class="checkmark">✓</span><span>Semua Toko</span></div>';
+                let tokoHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'tokoDropdown\', \'\', \'Semua Toko\')"><span class="checkmark">✓</span><span>Semua Toko</span></button>';
                 tokoList.forEach(toko => {
                     const escaped = toko.replace(/'/g, "\\'");
-                    tokoHTML += `<div class="dropdown-option" onclick="selectOption(event, 'tokoDropdown', '${escaped}', '${escaped}')"><span class="checkmark"></span><span>${toko}</span></div>`;
+                    tokoHTML += `<button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'tokoDropdown', '${escaped}', '${escaped}')"><span class="checkmark"></span><span>${toko}</span></button>`;
                 });
                 tokoOptions.innerHTML = tokoHTML;
 
@@ -2924,10 +2928,10 @@
                 const supplierDropdown = document.getElementById('supplierDropdown');
                 const supplierOptions = supplierDropdown.querySelector('.dropdown-options');
                 
-                let supplierHTML = '<div class="dropdown-option selected" onclick="selectOption(event, \'supplierDropdown\', \'\', \'Semua Supplier\')"><span class="checkmark">✓</span><span>Semua Supplier</span></div>';
+                let supplierHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'supplierDropdown\', \'\', \'Semua Supplier\')"><span class="checkmark">✓</span><span>Semua Supplier</span></button>';
                 suppliers.forEach(supplier => {
                     const escaped = supplier.replace(/'/g, "\\'");
-                    supplierHTML += `<div class="dropdown-option" onclick="selectOption(event, 'supplierDropdown', '${escaped}', '${escaped}')"><span class="checkmark"></span><span>${supplier}</span></div>`;
+                    supplierHTML += `<button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'supplierDropdown', '${escaped}', '${escaped}')"><span class="checkmark"></span><span>${supplier}</span></button>`;
                 });
                 supplierOptions.innerHTML = supplierHTML;
 
@@ -3044,9 +3048,9 @@
                 const yearOptions = yearDropdown.querySelector('.dropdown-options');
                 const years = Array.from(yearsSet).sort((a, b) => b - a);
                 
-                let yearHTML = '<div class="dropdown-option selected" onclick="selectOption(event, \'yearDropdown\', \'\', \'Semua Tahun\')"><span class="checkmark">✓</span><span>Semua Tahun</span></div>';
+                let yearHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'yearDropdown\', \'\', \'Semua Tahun\')"><span class="checkmark">✓</span><span>Semua Tahun</span></button>';
                 years.forEach(year => {
-                    yearHTML += `<div class="dropdown-option" onclick="selectOption(event, 'yearDropdown', '${year}', '${year}')"><span class="checkmark"></span><span>${year}</span></div>`;
+                    yearHTML += `<button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'yearDropdown', '${year}', '${year}')"><span class="checkmark"></span><span>${year}</span></button>`;
                 });
                 yearOptions.innerHTML = yearHTML;
 
@@ -3059,10 +3063,10 @@
                     '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
                 };
                 
-                let monthHTML = '<div class="dropdown-option selected" onclick="selectOption(event, \'monthDropdown\', \'\', \'Semua Bulan\')"><span class="checkmark">✓</span><span>Semua Bulan</span></div>';
+                let monthHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'monthDropdown\', \'\', \'Semua Bulan\')"><span class="checkmark">✓</span><span>Semua Bulan</span></button>';
                 const months = Array.from(monthsSet).sort();
                 months.forEach(month => {
-                    monthHTML += `<div class="dropdown-option" onclick="selectOption(event, 'monthDropdown', '${month}', '${monthNames[month]}')"><span class="checkmark"></span><span>${monthNames[month]}</span></div>`;
+                    monthHTML += `<button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'monthDropdown', '${month}', '${monthNames[month]}')"><span class="checkmark"></span><span>${monthNames[month]}</span></button>`;
                 });
                 monthOptions.innerHTML = monthHTML;
 
@@ -3071,10 +3075,10 @@
                 const supplierDropdown = document.getElementById('supplierDropdown');
                 const supplierOptions = supplierDropdown.querySelector('.dropdown-options');
                 
-                let supplierHTML = '<div class="dropdown-option selected" onclick="selectOption(event, \'supplierDropdown\', \'\', \'Semua Supplier\')"><span class="checkmark">✓</span><span>Semua Supplier</span></div>';
+                let supplierHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'supplierDropdown\', \'\', \'Semua Supplier\')"><span class="checkmark">✓</span><span>Semua Supplier</span></button>';
                 suppliers.forEach(supplier => {
                     const escaped = supplier.replace(/'/g, "\\'");
-                    supplierHTML += `<div class="dropdown-option" onclick="selectOption(event, 'supplierDropdown', '${escaped}', '${escaped}')"><span class="checkmark"></span><span>${supplier}</span></div>`;
+                    supplierHTML += `<button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'supplierDropdown', '${escaped}', '${escaped}')"><span class="checkmark"></span><span>${supplier}</span></button>`;
                 });
                 supplierOptions.innerHTML = supplierHTML;
 

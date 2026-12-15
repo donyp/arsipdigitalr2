@@ -37,16 +37,6 @@
         }
         
         const css = `
-            /* Pulsing Heartbeat Animation - GLOBAL */
-            @keyframes heartbeat-pulse {
-                0%, 100% {
-                    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
-                }
-                50% {
-                    box-shadow: 0 0 0 6px rgba(59, 130, 246, 0);
-                }
-            }
-
             /* SVG Icon Styling for Sidebar */
             .sidebar-menu-icon {
                 width: 1.2rem;
@@ -61,19 +51,18 @@
                 position: relative !important;
             }
 
-            /* Active menu item with pulsing heartbeat - applies to all pages */
+            /* Active menu item static indicator (no glow, no endless pulse) */
             .sidebar-item.active::before,
             .sidebar-child-item.active::before {
                 content: '';
                 position: absolute !important;
-                right: 8px !important;
+                right: 10px !important;
                 top: 50% !important;
                 transform: translateY(-50%) !important;
-                width: 8px !important;
-                height: 8px !important;
-                background: #3b82f6 !important;
+                width: 7px !important;
+                height: 7px !important;
+                background: #2563eb !important;
                 border-radius: 50% !important;
-                animation: heartbeat-pulse 2s infinite ease-in-out !important;
                 z-index: 10 !important;
                 display: block !important;
                 visibility: visible !important;
@@ -652,16 +641,6 @@
         if (document.getElementById('sidebar-css')) return;
 
         const css = `
-            /* Pulsing Heartbeat Animation */
-            @keyframes heartbeat-pulse {
-                0%, 100% {
-                    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
-                }
-                50% {
-                    box-shadow: 0 0 0 6px rgba(59, 130, 246, 0);
-                }
-            }
-
             /* CSS Variables for colors */
             :root {
                 --sidebar-hover-bg: ${colors.hoverBg};
@@ -733,19 +712,18 @@
                 outline-offset: 2px;
             }
 
-            /* Active menu item with pulsing heartbeat */
+            /* Active menu item static indicator */
             .sidebar-item.active::before,
             .sidebar-child-item.active::before {
                 content: '';
                 position: absolute;
-                right: 8px;
+                right: 10px;
                 top: 50%;
                 transform: translateY(-50%);
-                width: 8px;
-                height: 8px;
-                background: #3b82f6;
+                width: 7px;
+                height: 7px;
+                background: #2563eb;
                 border-radius: 50%;
-                animation: heartbeat-pulse 2s infinite ease-in-out;
             }
 
             .sidebar-item.active,

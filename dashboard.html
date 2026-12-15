@@ -1134,11 +1134,9 @@
         .dropdown-trigger {
             width: 100%;
             padding: 12px 16px;
-            border: 2px solid rgba(209, 213, 219, 0.5);
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid var(--color-border, #cbd5e1);
+            border-radius: 10px;
+            background: var(--color-bg-primary, #ffffff);
             font-size: 13px;
             font-weight: 600;
             color: var(--color-text-primary);
@@ -1146,15 +1144,14 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
         }
 
         .dropdown-trigger:hover {
-            border-color: rgba(102, 126, 234, 0.6);
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
-            background: rgba(255, 255, 255, 1);
-            transform: translateY(-1px);
+            border-color: rgba(37, 99, 235, 0.5);
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.1);
+            background: var(--color-bg-primary, #ffffff);
         }
 
         .dropdown-trigger:focus {
@@ -1165,11 +1162,11 @@
         }
 
         .dropdown-trigger.active {
-            border-color: #667eea;
+            border-color: #2563eb;
             border-bottom-left-radius: 0;
             border-bottom-right-radius: 0;
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
-            background: rgba(255, 255, 255, 1);
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
+            background: var(--color-bg-primary, #ffffff);
         }
 
         .dropdown-label {
@@ -1179,14 +1176,14 @@
         }
 
         .dropdown-icon {
-            transition: transform 0.3s;
+            transition: transform 0.2s;
             color: var(--color-text-tertiary);
             margin-left: 8px;
         }
 
         .dropdown-trigger.active .dropdown-icon {
             transform: rotate(180deg);
-            color: #667eea;
+            color: #2563eb;
         }
 
         .dropdown-menu {
@@ -1194,17 +1191,15 @@
             top: 100%;
             left: 0;
             right: 0;
-            background: rgba(255, 255, 255, 0.98);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 2px solid #667eea;
+            background: var(--color-bg-primary, #ffffff);
+            border: 1px solid #2563eb;
             border-top: none;
-            border-bottom-left-radius: 12px;
-            border-bottom-right-radius: 12px;
+            border-bottom-left-radius: 10px;
+            border-bottom-right-radius: 10px;
             max-height: 280px;
             overflow-y: auto;
             z-index: 10001;
-            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.25);
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
         }
 
         .dropdown-header {
@@ -2218,15 +2213,14 @@
                                 <!-- Right: icon badge -->
                                 <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
                                     <div style="
-                                        width:72px;height:72px;
-                                        background:linear-gradient(135deg,rgba(102,126,234,0.2),rgba(118,75,162,0.15));
-                                        border:2px solid rgba(102,126,234,0.3);
-                                        border-radius:20px;
+                                        width:64px;height:64px;
+                                        background:rgba(37,99,235,0.1);
+                                        border:1px solid rgba(37,99,235,0.25);
+                                        border-radius:14px;
                                         display:flex;align-items:center;justify-content:center;
-                                        font-size:32px;
-                                        box-shadow:0 4px 20px rgba(102,126,234,0.2);
-                                        backdrop-filter:blur(8px);
-                                    ">📊</div>
+                                        font-size:24px;
+                                        color:#2563eb;
+                                    "><i class="fas fa-chart-bar" aria-hidden="true"></i></div>
                                     <span style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--color-text-secondary,#64748b);">Dashboard</span>
                                 </div>
                             </div>
@@ -2379,20 +2373,20 @@
                                 }
                             </style>
 
-                            <!-- Modern Filter Section with Glassmorphism -->
-                            <div style="margin-bottom: 24px; background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 20px; border-radius: 16px; border: 2px solid rgba(102, 126, 234, 0.2); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.2); position: relative; z-index: 100;">
+                            <!-- Filter Section -->
+                            <div style="margin-bottom: 24px; background: var(--color-bg-primary, #ffffff); padding: 20px; border-radius: 12px; border: 1px solid var(--color-border, #e2e8f0); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05); position: relative; z-index: 100;">
                                 <!-- Row 1: Modern Search Bar with Icon -->
                                 <div style="margin-bottom: 16px; position: relative;">
                                     <div style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9ca3af; pointer-events: none;">
-                                        <i class="fas fa-search"></i>
+                                        <i class="fas fa-search" aria-hidden="true"></i>
                                     </div>
-                                    <input type="text" id="filterSearch" placeholder="Cari Nomor Invoice" style="width: 100%; padding: 14px 14px 14px 42px; border: 2px solid rgba(209, 213, 219, 0.5); border-radius: 12px; font-size: 14px; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); font-weight: 500; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+                                    <input type="text" id="filterSearch" placeholder="Cari Nomor Invoice" style="width: 100%; padding: 12px 14px 12px 42px; border: 1px solid var(--color-border, #cbd5e1); border-radius: 10px; font-size: 14px; background: var(--color-bg-secondary, #f8fafc); transition: border-color 0.2s ease, box-shadow 0.2s ease; font-weight: 500;">
                                 </div>
                                 
                                 <style>
                                     #filterSearch:hover {
-                                        border-color: rgba(102, 126, 234, 0.4) !important;
-                                        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1) !important;
+                                        border-color: rgba(37, 99, 235, 0.4) !important;
+                                        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.08) !important;
                                     }
                                     
                                     #filterSearch:focus {
