@@ -8,7 +8,7 @@
    CARDS & CONTAINERS
    ============================================ */
 .card {
-    background-color: var(--color-bg-primary, #181c25);
+    background-color: var(--ds-surface-card, rgba(24, 28, 37, 0.74));
     border: 1px solid var(--color-border, rgba(255, 255, 255, 0.08));
     border-radius: 1rem;
     padding: 1.5rem;
@@ -98,7 +98,7 @@ html[data-dark-mode="true"] .card-footer {
    STAT CARDS
    ============================================ */
 .stat-card {
-    background-color: var(--color-bg-primary, #181c25);
+    background-color: var(--ds-surface-card, rgba(24, 28, 37, 0.74));
     border: 1px solid var(--color-border, rgba(255, 255, 255, 0.08));
     border-radius: 0.75rem;
     padding: 1rem 1.25rem;

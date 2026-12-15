@@ -62,12 +62,13 @@
             
             :root {
                 --ds-canvas-gradient:
-                    radial-gradient(ellipse 46% 36% at 92% 10%, rgba(59, 35, 87, 0.75) 0%, transparent 72%),
-                    radial-gradient(ellipse 44% 34% at 54% 96%, rgba(20, 37, 65, 0.8) 0%, transparent 70%),
-                    linear-gradient(180deg, #141323 0%, #0b0e15 38%, #0b0e15 100%);
-                --color-bg-primary: #181c25;
-                --color-bg-secondary: #1b2026;
-                --color-bg-tertiary: #23232f;
+                    radial-gradient(ellipse 38% 32% at 22% 8%, rgba(43, 41, 80, 0.85) 0%, transparent 72%),
+                    radial-gradient(ellipse 46% 36% at 92% 10%, rgba(54, 38, 77, 0.85) 0%, transparent 72%),
+                    radial-gradient(ellipse 48% 36% at 54% 94%, rgba(20, 37, 67, 0.88) 0%, transparent 70%),
+                    linear-gradient(180deg, #111224 0%, #0b0e15 45%, #0b0e15 100%);
+                --color-bg-primary: rgba(24, 28, 37, 0.74);
+                --color-bg-secondary: rgba(27, 32, 38, 0.74);
+                --color-bg-tertiary: rgba(35, 35, 47, 0.82);
                 --color-text-primary: #ffffff;
                 --color-text-secondary: #f1f5f9;
                 --color-text-tertiary: #9ca3af;
@@ -122,9 +123,9 @@
         if (isDark) {
             // Dark mode variables (design.md reference)
             root.setAttribute('data-dark-mode', 'true');
-            root.style.setProperty('--color-bg-primary', '#181c25');
-            root.style.setProperty('--color-bg-secondary', '#1b2026');
-            root.style.setProperty('--color-bg-tertiary', '#23232f');
+            root.style.setProperty('--color-bg-primary', 'rgba(24, 28, 37, 0.74)');
+            root.style.setProperty('--color-bg-secondary', 'rgba(27, 32, 38, 0.74)');
+            root.style.setProperty('--color-bg-tertiary', 'rgba(35, 35, 47, 0.82)');
             root.style.setProperty('--color-text-primary', '#ffffff');
             root.style.setProperty('--color-text-secondary', '#f1f5f9');
             root.style.setProperty('--color-text-tertiary', '#9ca3af');
@@ -147,8 +148,8 @@
     // Add no-transition class initially to prevent flashing on load
     document.documentElement.classList.add('no-transition');
     
-    // Initialize dark mode on page load
-    if (localStorage.getItem('dark_mode_enabled') === 'true') {
+    // Initialize reference dark theme by default (unless user explicitly chose light mode)
+    if (localStorage.getItem('dark_mode_enabled') !== 'false') {
         document.documentElement.setAttribute('data-dark-mode', 'true');
         window.applyDarkModeInlineStyles(true);
     } else {

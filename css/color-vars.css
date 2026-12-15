@@ -10,16 +10,18 @@
 :root {
     /* REFERENCE DESIGN TOKENS (design.md) */
     --ds-bg-canvas: #0b0e15;
-    --ds-bg-canvas-top: #141323;
-    --ds-bg-ambient-accent: #3b2357;
-    --ds-bg-ambient-bottom: #142541;
+    --ds-bg-canvas-top: #111224;
+    --ds-bg-ambient-left: #2b2950;
+    --ds-bg-ambient-accent: #36264d;
+    --ds-bg-ambient-bottom: #142543;
     --ds-canvas-gradient:
-        radial-gradient(ellipse 46% 36% at 92% 10%, rgba(59, 35, 87, 0.75) 0%, transparent 72%),
-        radial-gradient(ellipse 44% 34% at 54% 96%, rgba(20, 37, 65, 0.8) 0%, transparent 70%),
-        linear-gradient(180deg, #141323 0%, #0b0e15 38%, #0b0e15 100%);
-    --ds-surface-card: #181c25;
-    --ds-surface-card-alt: #1b2026;
-    --ds-surface-pill: #23232f;
+        radial-gradient(ellipse 38% 32% at 22% 8%, rgba(43, 41, 80, 0.85) 0%, transparent 72%),
+        radial-gradient(ellipse 46% 36% at 92% 10%, rgba(54, 38, 77, 0.85) 0%, transparent 72%),
+        radial-gradient(ellipse 48% 36% at 54% 94%, rgba(20, 37, 67, 0.88) 0%, transparent 70%),
+        linear-gradient(180deg, #111224 0%, #0b0e15 45%, #0b0e15 100%);
+    --ds-surface-card: rgba(24, 28, 37, 0.74);
+    --ds-surface-card-alt: rgba(27, 32, 38, 0.74);
+    --ds-surface-pill: rgba(35, 35, 47, 0.82);
     --ds-surface-active: #2e2f40;
     --ds-border-subtle: rgba(255, 255, 255, 0.08);
     --ds-border-control: rgba(255, 255, 255, 0.12);

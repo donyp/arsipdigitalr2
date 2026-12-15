@@ -346,14 +346,14 @@
             -webkit-backdrop-filter: blur(16px) !important;
         }
 
-        /* Override Tailwind classes in dark mode */
+        /* Override Tailwind classes in dark mode (translucent reference boxes) */
         html[data-dark-mode="true"] .bg-white {
-            background-color: var(--color-bg-secondary) !important;
+            background-color: var(--ds-surface-card, rgba(24, 28, 37, 0.74)) !important;
+            border-color: rgba(255, 255, 255, 0.08) !important;
         }
 
         html[data-dark-mode="true"] .bg-white\/80 {
-            background-color: var(--color-bg-secondary) !important;
-            opacity: 0.95;
+            background-color: var(--ds-surface-card, rgba(24, 28, 37, 0.74)) !important;
         }
 
         html[data-dark-mode="true"] .text-gray-900 {
@@ -2396,7 +2396,7 @@
                                         outline-offset: 1px;
                                         border-color: #2563eb !important;
                                         box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14) !important;
-                                        background: rgba(255, 255, 255, 1) !important;
+                                        background: var(--color-bg-tertiary, #23232f) !important;
                                     }
                                 </style>
 
