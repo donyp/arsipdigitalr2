@@ -1,0 +1,42 @@
+{
+ "count": 1,
+ "dsf": 1.5,
+ "crop": {
+  "x": 0,
+  "y": 0,
+  "w": 303,
+  "h": 814
+ },
+ "css_viewport": {
+  "width": 202,
+  "height": 543
+ },
+ "preflight": {
+  "status": "FAIL",
+  "reasons": [
+   "Screenshot resolution is too small (303x814 px); minimum recommended is 480x360 px."
+  ],
+  "shot_count": 1,
+  "disjoint_gaps": [],
+  "snippets": []
+ },
+ "shots": [
+  {
+   "index": 1,
+   "source": "C:\\Users\\ANKA BEKASI\\.gemini\\antigravity\\brain\\c12dfabd-b02c-45aa-9a1a-2e819b74a757\\.user_uploaded\\media_1797325400983_a9b1e14e.png",
+   "ref": "ref.png",
+   "raw_size": [
+    303,
+    814
+   ],
+   "size": [
+    303,
+    814
+   ],
+   "kind": "base",
+   "est_scroll_y_css": 0.0,
+   "sticky_header_px": 0,
+   "note": "top/base reference frame"
+  }
+ ]
+}

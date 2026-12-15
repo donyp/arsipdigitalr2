@@ -187,15 +187,16 @@
         // Icon sizing
         iconSize: '1.2rem',                  // 19.2px
         
-        // Colors (light mode default) - Using purple #3d3b6b
-        bgColor: '#ffffff',
-        textColor: '#3d3b6b',
-        textMutedColor: 'rgba(61, 59, 107, 0.7)',
-        hoverBg: 'rgba(61, 59, 107, 0.08)',
-        borderColor: '#e5e7eb',
-        activeTextColor: '#3d3b6b',
-        // Garis rail submenu (dropdown tree) - light
-        railColor: 'rgba(61, 59, 107, 0.18)'
+        // Colors (Dark Navy Sidebar Reference Theme)
+        bgColor: '#11151b',
+        bgGradient: 'linear-gradient(180deg, #1c1d40 0%, #11151b 38%, #11151d 100%)',
+        textColor: '#f1f5f9',
+        textMutedColor: '#9ca3af',
+        hoverBg: '#2e2f40',
+        borderColor: 'rgba(255, 255, 255, 0.08)',
+        activeTextColor: '#ffffff',
+        // Garis rail submenu (dropdown tree)
+        railColor: 'rgba(255, 255, 255, 0.14)'
     };
 
     // ============================================================
@@ -229,14 +230,15 @@
         }
 
         const colors = isDarkMode ? {
-            bgColor: '#0f172a',
-            textColor: '#f0f4f8',
-            textMutedColor: '#cbd5e1',
-            hoverBg: 'rgba(37, 99, 235, 0.15)',
-            borderColor: '#1e293b',
-            activeTextColor: '#60a5fa',
+            bgColor: '#11151b',
+            bgGradient: 'linear-gradient(180deg, #1c1d40 0%, #11151b 38%, #11151d 100%)',
+            textColor: '#f1f5f9',
+            textMutedColor: '#9ca3af',
+            hoverBg: '#2e2f40',
+            borderColor: 'rgba(255, 255, 255, 0.08)',
+            activeTextColor: '#ffffff',
             // Garis rail submenu (dropdown tree) - dark
-            railColor: 'rgba(148, 163, 184, 0.3)'
+            railColor: 'rgba(255, 255, 255, 0.14)'
         } : STYLES;
 
         // Build menu HTML
@@ -260,7 +262,7 @@
                 left: 0;
                 width: 16rem;
                 height: 100vh;
-                background-color: ${colors.bgColor};
+                background: ${colors.bgGradient || colors.bgColor};
                 border-right: 1px solid ${colors.borderColor};
                 display: flex;
                 flex-direction: column;
@@ -268,18 +270,29 @@
                 overflow: hidden;
                 transition: background-color 0.3s ease, border-color 0.3s ease;
             ">
-                <!-- Brand with ANKA Logo -->
+                <!-- Brand with ANKA Logo Pill -->
                 <div style="
-                    padding: 1rem 0.8rem;
+                    padding: 1.1rem 0.9rem 0.9rem;
                     border-bottom: 1px solid ${colors.borderColor};
                     flex-shrink: 0;
-                    height: 80px;
+                    height: 84px;
                     display: flex;
                     align-items: center;
                     justify-content: center;
                 ">
-                    <div class="logo-anka-light" style="width:140px;height:50px;background-size:contain;background-repeat:no-repeat;background-position:center;display:block;"></div>
-                    <div class="logo-anka-dark" style="width:140px;height:50px;background-size:contain;background-repeat:no-repeat;background-position:center;display:none;"></div>
+                    <div style="
+                        width: 184px;
+                        height: 50px;
+                        border-radius: 9999px;
+                        background: #ffffff;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        padding: 4px 14px;
+                    ">
+                        <div class="logo-anka-light" style="width:140px;height:42px;background-size:contain;background-repeat:no-repeat;background-position:center;display:block;"></div>
+                        <div class="logo-anka-dark" style="width:140px;height:42px;background-size:contain;background-repeat:no-repeat;background-position:center;display:none;"></div>
+                    </div>
                 </div>
 
                 <!-- Navigation Menu -->
@@ -295,40 +308,35 @@
                     ${menuHTML}
                 </nav>
 
-                <!-- Quick Actions Footer - HIDDEN: Moved to unified header -->
+                <!-- Footer Logout -->
                 <div style="
-                    padding: 0.8rem 0.6rem;
+                    padding: 0.75rem 0.75rem;
                     border-top: 1px solid ${colors.borderColor};
                     flex-shrink: 0;
-                    display: none;
+                    display: flex;
                     gap: 0.4rem;
                 ">
                     <button onclick="logout()" title="Logout" style="
                         flex: 1;
-                        padding: 0.5rem;
-                        background-color: #fecaca;
-                        color: #7f1d1d;
-                        border: none;
-                        border-radius: 0.4rem;
+                        min-height: 44px;
+                        padding: 0.6rem 0.9rem;
+                        background-color: transparent;
+                        color: #e2e8f0;
+                        border: 1px solid rgba(255, 255, 255, 0.12);
+                        border-radius: 9999px;
                         cursor: pointer;
-                        font-weight: 600;
-                        font-size: 0.75rem;
-                        transition: all 0.2s ease;
-                    " onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
-                        Logout
+                        font-weight: 500;
+                        font-size: 0.875rem;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 0.5rem;
+                        transition: background-color 0.2s ease, color 0.2s ease;
+                    " onmouseover="this.style.backgroundColor='rgba(239,68,68,0.16)';this.style.color='#fca5a5';" onmouseout="this.style.backgroundColor='transparent';this.style.color='#e2e8f0';">
+                        <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+                        <span>Logout</span>
                     </button>
-                    <button id="dark-mode-btn" onclick="toggleDarkMode()" title="Toggle Dark Mode" style="
-                        flex: 1;
-                        padding: 0.5rem;
-                        background-color: #dbeafe;
-                        color: #0c4a6e;
-                        border: none;
-                        border-radius: 0.4rem;
-                        cursor: pointer;
-                        font-weight: 600;
-                        font-size: 0.75rem;
-                        transition: all 0.2s ease;
-                    " onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
+                    <button id="dark-mode-btn" onclick="toggleDarkMode()" title="Toggle Dark Mode" style="display:none;">
                         ${isDarkMode ? '☀️' : '🌙'}
                     </button>
                 </div>
@@ -372,7 +380,7 @@
     function applyItemActiveStyle(item, isActive, colors, isChild) {
         if (!item) return;
         const c = colors || (localStorage.getItem('dark_mode_enabled') === 'true'
-            ? { hoverBg: 'rgba(37, 99, 235, 0.15)', activeTextColor: '#60a5fa', textColor: '#f0f4f8', textMutedColor: '#cbd5e1' }
+            ? { hoverBg: '#2e2f40', activeTextColor: '#ffffff', textColor: '#f1f5f9', textMutedColor: '#9ca3af' }
             : STYLES);
 
         if (isActive) {
@@ -461,7 +469,7 @@
                     text-decoration: none;
                     font-size: ${STYLES.menuItemFontSize};
                     line-height: ${STYLES.menuItemLineHeight};
-                    border-radius: 0.5rem;
+                    border-radius: 9999px;
                     cursor: pointer;
                     box-sizing: border-box;
                     font-family: inherit;
@@ -521,7 +529,7 @@
                         text-decoration: none;
                         font-size: ${STYLES.menuItemFontSize};
                         line-height: ${STYLES.menuItemLineHeight};
-                        border-radius: 0.5rem;
+                        border-radius: 9999px;
                         cursor: pointer;
                         box-sizing: border-box;
                         font-family: inherit;
@@ -577,7 +585,7 @@
                         text-decoration: none;
                         font-size: ${STYLES.menuItemFontSize};
                         line-height: ${STYLES.menuItemLineHeight};
-                        border-radius: 0.5rem;
+                        border-radius: 9999px;
                         cursor: pointer;
                         box-sizing: border-box;
                         font-family: inherit;
