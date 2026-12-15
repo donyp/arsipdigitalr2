@@ -15,7 +15,9 @@ function sanitizeString(value, maxLength = 500) {
         // Hapus null bytes
         .replace(/\0/g, '')
         // Hapus karakter kontrol (kecuali tab/newline yang valid)
-        .replace(/[\x01-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
+        .replace(/[\x01-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+        // Netralkan tag HTML sederhana (pertahanan berlapis; output tetap harus di-encode)
+        .replace(/[<>]/g, '');
 }
 
 // ============================================================
@@ -23,8 +25,11 @@ function sanitizeString(value, maxLength = 500) {
 // ============================================================
 function validateZonaId(value) {
     if (value === undefined || value === null || value === '') return null;
-    const parsed = parseInt(value, 10);
-    if (isNaN(parsed) || parsed <= 0 || parsed > 9999) return null;
+    const str = String(value).trim();
+    // Harus integer murni: tolak 'abc', '1.5', '1e3', dll.
+    if (!/^\d+$/.test(str)) return null;
+    const parsed = Number(str);
+    if (!Number.isInteger(parsed) || parsed <= 0 || parsed > 9999) return null;
     return parsed;
 }
 
@@ -35,12 +40,18 @@ function validateDate(value) {
     if (!value) return null;
     const str = String(value).trim();
     // Format: YYYY-MM-DD
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
-    const d = new Date(str);
-    if (isNaN(d.getTime())) return null;
+    const match = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match) return null;
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
     // Pastikan tahun masuk akal (antara 2000-2100)
-    const year = d.getFullYear();
     if (year < 2000 || year > 2100) return null;
+    // Round-trip: tolak tanggal yang dinormalisasi JS (mis. 2026-02-30 -> 2026-03-02)
+    const d = new Date(Date.UTC(year, month - 1, day));
+    if (d.getUTCFullYear() !== year || d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day) {
+        return null;
+    }
     return str;
 }
 
@@ -100,6 +111,8 @@ function validateId(value) {
 function sanitizeFilename(filename) {
     if (!filename) return 'upload';
     return String(filename)
+        // Hapus tag HTML (mis. file<script>.pdf -> file.pdf)
+        .replace(/<[^>]*>/g, '')
         // Hapus path separators (path traversal prevention)
         .replace(/[\/\\]/g, '_')
         // Hapus null bytes dan karakter berbahaya

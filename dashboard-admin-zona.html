@@ -110,7 +110,7 @@
         .driver-active-element {
             opacity: 1 !important;
             filter: none !important;
-            box-shadow: 0 0 0 3px #667eea, 0 0 20px 4px rgba(102, 126, 234, 0.6) !important;
+            box-shadow: 0 0 0 3px #3d3b6b, 0 0 20px 4px rgba(61, 59, 107, 0.6) !important;
             border-radius: 10px;
             z-index: 999999999 !important;
             background-color: var(--color-bg-secondary, #ffffff) !important;
@@ -988,7 +988,8 @@
         }
 
         .profile-edit-input:focus {
-            outline: none;
+            outline: 2px solid var(--color-accent, #2563eb);
+            outline-offset: 1px;
             border-color: var(--color-accent);
             box-shadow: 0 0 0 2px var(--color-accent-soft);
         }
@@ -1430,7 +1431,8 @@
         }
 
         .filter-group input:focus {
-            outline: none;
+            outline: 2px solid var(--color-accent, #2563eb);
+            outline-offset: 1px;
             border-color: var(--color-accent);
             box-shadow: 0 0 0 3px var(--color-focus-ring);
         }

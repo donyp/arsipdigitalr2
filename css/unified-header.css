@@ -193,7 +193,12 @@ html.dark-mode {
     border: none;
     color: var(--header-text);
     font-size: 14px;
-    outline: none;
+}
+
+.search-input:focus-visible {
+    outline: 2px solid var(--header-accent, #3b82f6);
+    outline-offset: 2px;
+    border-radius: 4px;
 }
 
 .search-input::placeholder {

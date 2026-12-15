@@ -35,8 +35,9 @@ input[type="tel"]:focus,
 textarea:focus,
 select:focus {
     border-color: var(--color-primary, #3b82f6);
-    box-shadow: 0 0 0 3px var(--color-status-info-bg, rgba(59, 130, 246, 0.1));
-    outline: none;
+    box-shadow: 0 0 0 3px var(--color-status-info-bg, rgba(59, 130, 246, 0.15));
+    outline: 2px solid var(--color-primary, #3b82f6);
+    outline-offset: 1px;
 }
 
 /* Disabled States */
@@ -258,9 +259,13 @@ input[type="range"] {
     height: 0.375rem;
     border-radius: 0.25rem;
     background: var(--color-border, #ddd);
-    outline: none;
     -webkit-appearance: none;
     appearance: none;
+}
+
+input[type="range"]:focus-visible {
+    outline: 2px solid var(--color-primary, #3b82f6);
+    outline-offset: 4px;
 }
 
 html[data-dark-mode="true"] input[type="range"] {

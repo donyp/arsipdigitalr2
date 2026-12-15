@@ -12,11 +12,13 @@
     border: 1px solid var(--color-border);
     border-radius: 0.5rem;
     padding: 1.5rem;
-    transition: all 0.3s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.card:hover {
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+.card-interactive:hover,
+a.card:hover {
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
 }
 
 html[data-dark-mode="true"] .card {
@@ -25,8 +27,9 @@ html[data-dark-mode="true"] .card {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
-html[data-dark-mode="true"] .card:hover {
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+html[data-dark-mode="true"] .card-interactive:hover,
+html[data-dark-mode="true"] a.card:hover {
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
 }
 
 /* Card variants */
@@ -101,7 +104,7 @@ html[data-dark-mode="true"] .card-footer {
     display: flex;
     align-items: flex-start;
     gap: 1rem;
-    transition: all 0.3s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 html[data-dark-mode="true"] .stat-card {
@@ -109,13 +112,13 @@ html[data-dark-mode="true"] .stat-card {
     border-color: var(--color-border);
 }
 
-.stat-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+.stat-card.card-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
 }
 
-html[data-dark-mode="true"] .stat-card:hover {
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+html[data-dark-mode="true"] .stat-card.card-interactive:hover {
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
 }
 
 .stat-icon {

@@ -778,6 +778,11 @@
                 transform: translate3d(4px, 0, 0) scale(1.08);
             }
 
+            /* Child item tidak boleh bergeser horizontal agar elbow submenu tetap presisi */
+            .sidebar-child-item:hover:not(.active) {
+                transform: translateX(0);
+            }
+
             /* Dropdown button expanded state */
             .sidebar-dropdown-btn.expanded {
                 background-color: var(--sidebar-hover-bg) !important;

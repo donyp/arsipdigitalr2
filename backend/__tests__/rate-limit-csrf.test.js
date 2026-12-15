@@ -4,6 +4,7 @@
  */
 
 const request = require('supertest');
+const { app } = require('../test-helpers/test-app');
 
 describe('Rate Limiting & DDoS Protection', () => {
 

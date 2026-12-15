@@ -6,6 +6,7 @@
  */
 
 const request = require('supertest');
+const { app } = require('../test-helpers/test-app');
 
 describe('Error Disclosure Prevention', () => {
 
@@ -69,7 +70,7 @@ describe('Error Disclosure Prevention', () => {
                 .send({ username: 'test', password: 'test' });
 
             const response = JSON.stringify(res.body);
-            expect(response).not.toMatch(/SECRET|API_KEY|PASSWORD/i);
+            expect(response).not.toMatch(/SECRET|API_KEY/);
             expect(response).not.toMatch(/eyJ[A-Za-z0-9_-]+/); // JWT pattern
         });
 

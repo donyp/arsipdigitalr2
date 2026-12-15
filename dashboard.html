@@ -10,62 +10,23 @@
     <script src="/js/dark-mode-init.js"></script>
     <!-- CONSOLE CLEANER - Filter logs to show only errors and important messages -->
     <script src="/js/console-cleaner.js"></script>
-    <script>
-        // Function to apply dark mode to dynamically created elements
-        function applyDarkModeToPopups() {
-            // Find all newly created popups/modals that might not have proper styling
-            document.querySelectorAll('div[role="dialog"], div.modal, div.popup, .action-menu').forEach(popup => {
-                if (popup.style.position === 'fixed' || popup.style.position === 'absolute') {
-                    if (localStorage.getItem('dark_mode_enabled') === 'true') {
-                        // Dark mode: apply dark background
-                        if (!popup.style.backgroundColor || popup.style.backgroundColor === 'white' || popup.style.backgroundColor === '#ffffff') {
-                            popup.style.backgroundColor = '#1e293b';
-                        }
-                        // Make all text white
-                        popup.querySelectorAll('*').forEach(el => {
-                            if (window.getComputedStyle(el).color === 'rgb(0, 0, 0)' || 
-                                window.getComputedStyle(el).color === '#000000' ||
-                                el.style.color === 'black' ||
-                                el.textContent.trim() && !el.children.length) {
-                                el.style.color = '#f1f5f9';
-                            }
-                        });
-                    }
-                }
-            });
-        }
-
-        // Watch for dynamically created elements
-        if (typeof window.dashboardObserver === 'undefined') {
-            window.dashboardObserver = new MutationObserver(mutations => {
-                applyDarkModeToPopups();
-            });
-        }
-
-        // Start observing when DOM is ready
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', () => {
-                window.dashboardObserver.observe(document.body, {
-                    childList: true,
-                    subtree: true,
-                    attributes: true
-                });
-            });
-        } else {
-            window.dashboardObserver.observe(document.body, {
-                childList: true,
-                subtree: true,
-                attributes: true
-            });
-        }
-    </script>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/tailwind.generated.css">
+    <script src="https://cdn.tailwindcss.com" defer></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/unified-header.css?v=2">
     <link rel="stylesheet" href="/css/color-vars.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="/js/vendor/sweetalert2.all.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="/js/vendor/sweetalert2.all.min.js" defer></script>
     <style>
+        /* Dark mode styling for dialogs/popups via CSS variables */
+        html[data-dark-mode="true"] div[role="dialog"],
+        html[data-dark-mode="true"] div.modal,
+        html[data-dark-mode="true"] div.popup,
+        html[data-dark-mode="true"] .action-menu {
+            background-color: var(--color-bg-secondary, #1e293b);
+            color: var(--color-text-primary, #f1f5f9);
+            border-color: var(--color-border, #334155);
+        }
         /* SMOOTH UX & ANIMATIONS */
         * {
             scroll-behavior: smooth;
@@ -1197,9 +1158,10 @@
         }
 
         .dropdown-trigger:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1), 0 4px 12px rgba(102, 126, 234, 0.2);
+            outline: 2px solid #2563eb;
+            outline-offset: 2px;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
         }
 
         .dropdown-trigger.active {
@@ -1277,6 +1239,10 @@
         }
 
         .dropdown-option {
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: left;
             padding: 12px 16px;
             display: flex;
             align-items: center;
@@ -1453,9 +1419,10 @@
 
         .filter-group select:focus,
         .filter-group input:focus {
-            outline: none;
+            outline: 2px solid var(--color-primary, #2563eb);
+            outline-offset: 1px;
             border-color: var(--color-primary);
-            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
         }
 
         .filter-actions {
@@ -2391,9 +2358,10 @@
                                 }
                                 
                                 select:focus {
-                                    outline: none;
+                                    outline: 2px solid #2563eb;
+                                    outline-offset: 1px;
                                     border-color: #3b82f6 !important;
-                                    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+                                    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
                                 }
                                 
                                 /* Option styling */
@@ -2428,9 +2396,10 @@
                                     }
                                     
                                     #filterSearch:focus {
-                                        outline: none;
-                                        border-color: #667eea !important;
-                                        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1), 0 4px 12px rgba(102, 126, 234, 0.15) !important;
+                                        outline: 2px solid #2563eb;
+                                        outline-offset: 1px;
+                                        border-color: #2563eb !important;
+                                        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14) !important;
                                         background: rgba(255, 255, 255, 1) !important;
                                     }
                                 </style>
@@ -2439,28 +2408,28 @@
                                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px;">
                                     <!-- Status filter - CUSTOM DROPDOWN -->
                                     <div style="display: flex; flex-direction: column;">
-                                        <label style="font-size: 12px; color: #1f2937; margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; display: flex; align-items: center; gap: 6px;"><i class="fas fa-filter filter-label-icon"></i>Status Bayar</label>
+                                        <label style="font-size: 12px; color: #1f2937; margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; display: flex; align-items: center; gap: 6px;"><i class="fas fa-filter filter-label-icon" aria-hidden="true"></i>Status Bayar</label>
                                         <div class="custom-dropdown" id="statusDropdown">
-                                            <button class="dropdown-trigger" onclick="toggleCustomDropdown(event, 'statusDropdown')">
+                                            <button type="button" aria-haspopup="listbox" class="dropdown-trigger" onclick="toggleCustomDropdown(event, 'statusDropdown')">
                                                 <span class="dropdown-label">Semua Status</span>
-                                                <svg class="dropdown-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <svg class="dropdown-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                     <path d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
                                                 </svg>
                                             </button>
                                             <div class="dropdown-menu" style="display: none;">
-                                                <div class="dropdown-options">
-                                                    <div class="dropdown-option selected" onclick="selectOption(event, 'statusDropdown', '', 'Semua Status')">
+                                                <div class="dropdown-options" role="listbox">
+                                                    <button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, 'statusDropdown', '', 'Semua Status')">
                                                         <span class="checkmark"></span>
                                                         <span>Semua Status</span>
-                                                    </div>
-                                                    <div class="dropdown-option" onclick="selectOption(event, 'statusDropdown', 'Belum Lunas', 'Belum Lunas')">
+                                                    </button>
+                                                    <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'statusDropdown', 'Belum Lunas', 'Belum Lunas')">
                                                         <span class="checkmark"></span>
                                                         <span>Belum Lunas</span>
-                                                    </div>
-                                                    <div class="dropdown-option" onclick="selectOption(event, 'statusDropdown', 'Lunas', 'Lunas')">
+                                                    </button>
+                                                    <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'statusDropdown', 'Lunas', 'Lunas')">
                                                         <span class="checkmark"></span>
                                                         <span>Lunas</span>
-                                                    </div>
+                                                    </button>
                                                 </div>
                                             </div>
                                         </div>
@@ -2469,32 +2438,32 @@
                                     
                                     <!-- Kategori filter - CUSTOM DROPDOWN -->
                                     <div style="display: flex; flex-direction: column;">
-                                        <label style="font-size: 12px; color: #1f2937; margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; display: flex; align-items: center; gap: 6px;"><i class="fas fa-list filter-label-icon"></i>Kategori</label>
+                                        <label style="font-size: 12px; color: #1f2937; margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; display: flex; align-items: center; gap: 6px;"><i class="fas fa-list filter-label-icon" aria-hidden="true"></i>Kategori</label>
                                         <div class="custom-dropdown" id="kategoriDropdown">
-                                            <button class="dropdown-trigger" onclick="toggleCustomDropdown(event, 'kategoriDropdown')">
+                                            <button type="button" aria-haspopup="listbox" class="dropdown-trigger" onclick="toggleCustomDropdown(event, 'kategoriDropdown')">
                                                 <span class="dropdown-label">Semua</span>
-                                                <svg class="dropdown-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <svg class="dropdown-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                     <path d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
                                                 </svg>
                                             </button>
                                             <div class="dropdown-menu" style="display: none;">
-                                                <div class="dropdown-options">
-                                                    <div class="dropdown-option selected" onclick="selectOption(event, 'kategoriDropdown', '', 'Semua')">
+                                                <div class="dropdown-options" role="listbox">
+                                                    <button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, 'kategoriDropdown', '', 'Semua')">
                                                         <span class="checkmark"></span>
                                                         <span>Semua</span>
-                                                    </div>
-                                                    <div class="dropdown-option" onclick="selectOption(event, 'kategoriDropdown', 'PPN', 'PPN')">
+                                                    </button>
+                                                    <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'kategoriDropdown', 'PPN', 'PPN')">
                                                         <span class="checkmark"></span>
                                                         <span>PPN</span>
-                                                    </div>
-                                                    <div class="dropdown-option" onclick="selectOption(event, 'kategoriDropdown', 'NON PPN', 'NON PPN')">
+                                                    </button>
+                                                    <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'kategoriDropdown', 'NON PPN', 'NON PPN')">
                                                         <span class="checkmark"></span>
                                                         <span>NON PPN</span>
-                                                    </div>
-                                                    <div class="dropdown-option" onclick="selectOption(event, 'kategoriDropdown', 'GUNGGUNG', 'GUNGGUNG')">
+                                                    </button>
+                                                    <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'kategoriDropdown', 'GUNGGUNG', 'GUNGGUNG')">
                                                         <span class="checkmark"></span>
                                                         <span>GUNGGUNG</span>
-                                                    </div>
+                                                    </button>
                                                 </div>
                                             </div>
                                         </div>
@@ -2503,28 +2472,28 @@
                                     
                                     <!-- Toko filter - CUSTOM DROPDOWN -->
                                     <div style="display: flex; flex-direction: column;">
-                                        <label style="font-size: 12px; color: #1f2937; margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; display: flex; align-items: center; gap: 6px;"><i class="fas fa-store text-blue-600"></i>Toko</label>
+                                        <label style="font-size: 12px; color: #1f2937; margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; display: flex; align-items: center; gap: 6px;"><i class="fas fa-store text-blue-600" aria-hidden="true"></i>Toko</label>
                                         <div class="custom-dropdown" id="tokoDropdown">
-                                            <button class="dropdown-trigger" onclick="toggleCustomDropdown(event, 'tokoDropdown')">
+                                            <button type="button" aria-haspopup="listbox" class="dropdown-trigger" onclick="toggleCustomDropdown(event, 'tokoDropdown')">
                                                 <span class="dropdown-label">Semua Toko</span>
-                                                <svg class="dropdown-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <svg class="dropdown-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                     <path d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
                                                 </svg>
                                             </button>
                                             <div class="dropdown-menu" style="display: none;">
-                                                <div class="dropdown-options">
-                                                    <div class="dropdown-option selected" onclick="selectOption(event, 'tokoDropdown', '', 'Semua Toko')">
+                                                <div class="dropdown-options" role="listbox">
+                                                    <button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, 'tokoDropdown', '', 'Semua Toko')">
                                                         <span class="checkmark"></span>
                                                         <span>Semua Toko</span>
-                                                    </div>
-                                                    <div class="dropdown-option" onclick="selectOption(event, 'tokoDropdown', 'Anka Pemalang', 'Anka Pemalang')">
+                                                    </button>
+                                                    <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'tokoDropdown', 'Anka Pemalang', 'Anka Pemalang')">
                                                         <span class="checkmark"></span>
                                                         <span>Anka Pemalang</span>
-                                                    </div>
-                                                    <div class="dropdown-option" onclick="selectOption(event, 'tokoDropdown', 'Anka Bekasi', 'Anka Bekasi')">
+                                                    </button>
+                                                    <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'tokoDropdown', 'Anka Bekasi', 'Anka Bekasi')">
                                                         <span class="checkmark"></span>
                                                         <span>Anka Bekasi</span>
-                                                    </div>
+                                                    </button>
                                                 </div>
                                             </div>
                                         </div>
@@ -2533,20 +2502,20 @@
 
                                     <!-- Tahun filter - CUSTOM DROPDOWN -->
                                     <div style="display: flex; flex-direction: column;">
-                                        <label style="font-size: 12px; color: #1f2937; margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; display: flex; align-items: center; gap: 6px;"><i class="fas fa-calendar-alt text-blue-600"></i>Tahun</label>
+                                        <label style="font-size: 12px; color: #1f2937; margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; display: flex; align-items: center; gap: 6px;"><i class="fas fa-calendar-alt text-blue-600" aria-hidden="true"></i>Tahun</label>
                                         <div class="custom-dropdown" id="tahunDropdown">
-                                            <button class="dropdown-trigger" onclick="toggleCustomDropdown(event, 'tahunDropdown')">
+                                            <button type="button" aria-haspopup="listbox" class="dropdown-trigger" onclick="toggleCustomDropdown(event, 'tahunDropdown')">
                                                 <span class="dropdown-label">Semua Tahun</span>
-                                                <svg class="dropdown-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <svg class="dropdown-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                     <path d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
                                                 </svg>
                                             </button>
                                             <div class="dropdown-menu" style="display: none;">
-                                                <div class="dropdown-options">
-                                                    <div class="dropdown-option selected" onclick="selectOption(event, 'tahunDropdown', '', 'Semua Tahun')">
+                                                <div class="dropdown-options" role="listbox">
+                                                    <button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, 'tahunDropdown', '', 'Semua Tahun')">
                                                         <span class="checkmark"></span>
                                                         <span>Semua Tahun</span>
-                                                    </div>
+                                                    </button>
                                                 </div>
                                             </div>
                                         </div>
@@ -2555,68 +2524,68 @@
 
                                     <!-- Bulan filter - CUSTOM DROPDOWN -->
                                     <div style="display: flex; flex-direction: column;">
-                                        <label style="font-size: 12px; color: #1f2937; margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; display: flex; align-items: center; gap: 6px;"><i class="fas fa-calendar text-blue-600"></i>Bulan</label>
+                                        <label style="font-size: 12px; color: #1f2937; margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; display: flex; align-items: center; gap: 6px;"><i class="fas fa-calendar text-blue-600" aria-hidden="true"></i>Bulan</label>
                                         <div class="custom-dropdown" id="bulanDropdown">
-                                            <button class="dropdown-trigger" onclick="toggleCustomDropdown(event, 'bulanDropdown')">
+                                            <button type="button" aria-haspopup="listbox" class="dropdown-trigger" onclick="toggleCustomDropdown(event, 'bulanDropdown')">
                                                 <span class="dropdown-label">Semua Bulan</span>
-                                                <svg class="dropdown-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <svg class="dropdown-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                     <path d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
                                                 </svg>
                                             </button>
                                             <div class="dropdown-menu" style="display: none;">
-                                                <div class="dropdown-options">
-                                                    <div class="dropdown-option selected" onclick="selectOption(event, 'bulanDropdown', '', 'Semua Bulan')">
+                                                <div class="dropdown-options" role="listbox">
+                                                    <button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, 'bulanDropdown', '', 'Semua Bulan')">
                                                         <span class="checkmark"></span>
                                                         <span>Semua Bulan</span>
-                                                    </div>
-                                                    <div class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '1', 'Januari')">
+                                                    </button>
+                                                    <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '1', 'Januari')">
                                                         <span class="checkmark"></span>
                                                         <span>Januari</span>
-                                                    </div>
-                                                    <div class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '2', 'Februari')">
+                                                    </button>
+                                                    <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '2', 'Februari')">
                                                         <span class="checkmark"></span>
                                                         <span>Februari</span>
-                                                    </div>
-                                                    <div class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '3', 'Maret')">
+                                                    </button>
+                                                    <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '3', 'Maret')">
                                                         <span class="checkmark"></span>
                                                         <span>Maret</span>
-                                                    </div>
-                                                    <div class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '4', 'April')">
+                                                    </button>
+                                                    <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '4', 'April')">
                                                         <span class="checkmark"></span>
                                                         <span>April</span>
-                                                    </div>
-                                                    <div class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '5', 'Mei')">
+                                                    </button>
+                                                    <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '5', 'Mei')">
                                                         <span class="checkmark"></span>
                                                         <span>Mei</span>
-                                                    </div>
-                                                    <div class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '6', 'Juni')">
+                                                    </button>
+                                                    <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '6', 'Juni')">
                                                         <span class="checkmark"></span>
                                                         <span>Juni</span>
-                                                    </div>
-                                                    <div class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '7', 'Juli')">
+                                                    </button>
+                                                    <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '7', 'Juli')">
                                                         <span class="checkmark"></span>
                                                         <span>Juli</span>
-                                                    </div>
-                                                    <div class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '8', 'Agustus')">
+                                                    </button>
+                                                    <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '8', 'Agustus')">
                                                         <span class="checkmark"></span>
                                                         <span>Agustus</span>
-                                                    </div>
-                                                    <div class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '9', 'September')">
+                                                    </button>
+                                                    <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '9', 'September')">
                                                         <span class="checkmark"></span>
                                                         <span>September</span>
-                                                    </div>
-                                                    <div class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '10', 'Oktober')">
+                                                    </button>
+                                                    <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '10', 'Oktober')">
                                                         <span class="checkmark"></span>
                                                         <span>Oktober</span>
-                                                    </div>
-                                                    <div class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '11', 'November')">
+                                                    </button>
+                                                    <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '11', 'November')">
                                                         <span class="checkmark"></span>
                                                         <span>November</span>
-                                                    </div>
-                                                    <div class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '12', 'Desember')">
+                                                    </button>
+                                                    <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'bulanDropdown', '12', 'Desember')">
                                                         <span class="checkmark"></span>
                                                         <span>Desember</span>
-                                                    </div>
+                                                    </button>
                                                 </div>
                                             </div>
                                         </div>

@@ -56,7 +56,7 @@ describe('Support Ticket System', () => {
       });
 
       invalidSubjects.forEach(subject => {
-        expect(subject && subject.length > 0).toBe(false);
+        expect(Boolean(subject && subject.length > 0)).toBe(false);
       });
     });
 
