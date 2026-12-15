@@ -47,10 +47,11 @@ html {
 }
 
 body {
-    background-color: var(--surface);
-    font-family: 'Inter', sans-serif;
+    background: var(--ds-canvas-gradient, #0b0e15);
+    background-attachment: fixed;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     min-height: 100vh;
-    color: var(--text);
+    color: var(--color-text-secondary, #f1f5f9);
 }
 
 @media (max-width: 768px) {

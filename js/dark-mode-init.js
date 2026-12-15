@@ -61,6 +61,10 @@
                ======================================== */
             
             :root {
+                --ds-canvas-gradient:
+                    radial-gradient(ellipse 46% 36% at 92% 10%, rgba(59, 35, 87, 0.75) 0%, transparent 72%),
+                    radial-gradient(ellipse 44% 34% at 54% 96%, rgba(20, 37, 65, 0.8) 0%, transparent 70%),
+                    linear-gradient(180deg, #141323 0%, #0b0e15 38%, #0b0e15 100%);
                 --color-bg-primary: #181c25;
                 --color-bg-secondary: #1b2026;
                 --color-bg-tertiary: #23232f;
@@ -76,8 +80,11 @@
                 font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             }
             
-            body {
-                background: radial-gradient(circle at 88% 8%, rgba(58, 36, 85, 0.45), transparent 42%), #0b0e15;
+            body,
+            body.bg-gray-50,
+            html[data-dark-mode="true"] body {
+                background: var(--ds-canvas-gradient) !important;
+                background-attachment: fixed !important;
                 color: #f1f5f9;
                 font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
                 min-height: 100vh;
@@ -98,11 +105,6 @@
                 --color-text-tertiary: #9ca3af;
                 --color-border: rgba(255, 255, 255, 0.08);
                 --color-border-dark: rgba(255, 255, 255, 0.14);
-            }
-            
-            html[data-dark-mode="true"] body {
-                background: radial-gradient(circle at 88% 8%, rgba(58, 36, 85, 0.45), transparent 42%), #0b0e15;
-                color: #f1f5f9;
             }
         `;
         document.head.insertBefore(style, document.head.firstChild);

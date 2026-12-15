@@ -10,8 +10,13 @@
 :root {
     /* REFERENCE DESIGN TOKENS (design.md) */
     --ds-bg-canvas: #0b0e15;
-    --ds-bg-canvas-top: #121327;
-    --ds-bg-ambient-accent: #34244b;
+    --ds-bg-canvas-top: #141323;
+    --ds-bg-ambient-accent: #3b2357;
+    --ds-bg-ambient-bottom: #142541;
+    --ds-canvas-gradient:
+        radial-gradient(ellipse 46% 36% at 92% 10%, rgba(59, 35, 87, 0.75) 0%, transparent 72%),
+        radial-gradient(ellipse 44% 34% at 54% 96%, rgba(20, 37, 65, 0.8) 0%, transparent 70%),
+        linear-gradient(180deg, #141323 0%, #0b0e15 38%, #0b0e15 100%);
     --ds-surface-card: #181c25;
     --ds-surface-card-alt: #1b2026;
     --ds-surface-pill: #23232f;

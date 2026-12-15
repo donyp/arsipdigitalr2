@@ -947,13 +947,15 @@
         }
 
         body {
-            background: var(--color-bg-primary);
+            background: var(--ds-canvas-gradient, #0b0e15);
+            background-attachment: fixed;
             color: var(--color-text-primary);
             transition: background 0.15s ease, color 0.15s ease;
         }
 
         body.bg-gray-50 {
-            background-color: var(--color-bg-primary) !important;
+            background: var(--ds-canvas-gradient, #0b0e15) !important;
+            background-attachment: fixed !important;
         }
 
         /* Ensure all content is visible */
