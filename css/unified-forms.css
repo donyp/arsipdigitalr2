@@ -12,11 +12,11 @@ input[type="search"],
 input[type="tel"],
 textarea,
 select {
-    background-color: var(--color-bg-primary, #ffffff);
-    color: var(--color-text-primary, #1f2937);
-    border: 1px solid var(--color-border, #ddd);
-    border-radius: 0.5rem;
-    padding: 0.625rem 0.75rem;
+    background-color: var(--color-bg-tertiary, #23232f);
+    color: var(--color-text-primary, #ffffff);
+    border: 1px solid var(--color-border-dark, rgba(255, 255, 255, 0.12));
+    border-radius: 0.75rem;
+    padding: 0.625rem 0.875rem;
     font-family: inherit;
     font-size: 0.9375rem;
     line-height: 1.5;

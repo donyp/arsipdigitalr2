@@ -3,11 +3,11 @@
    ============================================================ */
 
 :root {
-    --header-bg: #ffffff;
-    --header-border: #e5e7eb;
-    --header-text: #1f2937;
-    --header-text-secondary: #6b7280;
-    --header-accent: #667eea;
+    --header-bg: rgba(11, 14, 21, 0.78);
+    --header-border: rgba(255, 255, 255, 0.08);
+    --header-text: #ffffff;
+    --header-text-secondary: #9ca3af;
+    --header-accent: #60a5fa;
     --header-height: 80px;
 }
 
@@ -18,10 +18,10 @@ body {
 
 html[data-dark-mode="true"],
 html.dark-mode {
-    --header-bg: #1e293b;
-    --header-border: #334155;
+    --header-bg: rgba(11, 14, 21, 0.78);
+    --header-border: rgba(255, 255, 255, 0.08);
     --header-text: #ffffff;
-    --header-text-secondary: #cbd5e1;
+    --header-text-secondary: #9ca3af;
 }
 
 /* Main Header Container - positioned on right side only, below sidebar brand */
@@ -164,22 +164,22 @@ html.dark-mode {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 16px;
-    background: rgba(102, 126, 234, 0.05);
-    border: 1px solid rgba(102, 126, 234, 0.2);
-    border-radius: 8px;
-    transition: all 0.3s ease;
+    padding: 8px 16px;
+    background: var(--ds-surface-pill, #23232f);
+    border: 1px solid var(--ds-border-control, rgba(255, 255, 255, 0.12));
+    border-radius: 9999px;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .search-box:hover {
-    border-color: rgba(102, 126, 234, 0.4);
-    background: rgba(102, 126, 234, 0.08);
+    border-color: rgba(255, 255, 255, 0.22);
+    background: #282836;
 }
 
 .search-box:focus-within {
     border-color: var(--header-accent);
-    background: rgba(102, 126, 234, 0.12);
-    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    background: #282836;
+    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.16);
 }
 
 .search-box i {

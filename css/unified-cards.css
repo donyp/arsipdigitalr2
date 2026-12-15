@@ -8,10 +8,11 @@
    CARDS & CONTAINERS
    ============================================ */
 .card {
-    background-color: var(--color-bg-primary);
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
+    background-color: var(--color-bg-primary, #181c25);
+    border: 1px solid var(--color-border, rgba(255, 255, 255, 0.08));
+    border-radius: 1rem;
     padding: 1.5rem;
+    color: var(--color-text-secondary, #f1f5f9);
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -97,13 +98,14 @@ html[data-dark-mode="true"] .card-footer {
    STAT CARDS
    ============================================ */
 .stat-card {
-    background-color: var(--color-bg-primary);
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
-    padding: 1.5rem;
+    background-color: var(--color-bg-primary, #181c25);
+    border: 1px solid var(--color-border, rgba(255, 255, 255, 0.08));
+    border-radius: 0.75rem;
+    padding: 1rem 1.25rem;
     display: flex;
     align-items: flex-start;
     gap: 1rem;
+    color: var(--color-text-primary, #ffffff);
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 

@@ -57,48 +57,51 @@
             }
             
             /* ========================================
-               LIGHT MODE (DEFAULT)
+               REFERENCE THEME (DEFAULT DARK - design.md)
                ======================================== */
             
             :root {
-                --color-bg-primary: #ffffff;
-                --color-bg-secondary: #f8f9fa;
-                --color-bg-tertiary: #f0f2f5;
-                --color-text-primary: #0a0e27;
-                --color-text-secondary: #4a5568;
-                --color-text-tertiary: #718096;
-                --color-border: #d2d6dc;
-                --color-border-dark: #bcc1cc;
+                --color-bg-primary: #181c25;
+                --color-bg-secondary: #1b2026;
+                --color-bg-tertiary: #23232f;
+                --color-text-primary: #ffffff;
+                --color-text-secondary: #f1f5f9;
+                --color-text-tertiary: #9ca3af;
+                --color-border: rgba(255, 255, 255, 0.08);
+                --color-border-dark: rgba(255, 255, 255, 0.14);
             }
             
             html {
-                background-color: #ffffff;
+                background-color: #0b0e15;
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             }
             
             body {
-                background-color: #f8f9fa;
-                color: #0a0e27;
+                background: radial-gradient(circle at 88% 8%, rgba(58, 36, 85, 0.45), transparent 42%), #0b0e15;
+                color: #f1f5f9;
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                min-height: 100vh;
             }
             
             /* ========================================
-               DARK MODE
+               DARK MODE (EXPLICIT)
                ======================================== */
             
             html[data-dark-mode="true"] {
-                background-color: #0f172a;
+                background-color: #0b0e15;
                 color: #f1f5f9;
-                --color-bg-primary: #0f172a;
-                --color-bg-secondary: #1e293b;
-                --color-bg-tertiary: #334155;
-                --color-text-primary: #f1f5f9;
-                --color-text-secondary: #cbd5e1;
-                --color-text-tertiary: #94a3b8;
-                --color-border: #475569;
-                --color-border-dark: #64748b;
+                --color-bg-primary: #181c25;
+                --color-bg-secondary: #1b2026;
+                --color-bg-tertiary: #23232f;
+                --color-text-primary: #ffffff;
+                --color-text-secondary: #f1f5f9;
+                --color-text-tertiary: #9ca3af;
+                --color-border: rgba(255, 255, 255, 0.08);
+                --color-border-dark: rgba(255, 255, 255, 0.14);
             }
             
             html[data-dark-mode="true"] body {
-                background-color: #0f172a;
+                background: radial-gradient(circle at 88% 8%, rgba(58, 36, 85, 0.45), transparent 42%), #0b0e15;
                 color: #f1f5f9;
             }
         `;
@@ -115,16 +118,16 @@
         const root = document.documentElement;
         
         if (isDark) {
-            // Dark mode variables
+            // Dark mode variables (design.md reference)
             root.setAttribute('data-dark-mode', 'true');
-            root.style.setProperty('--color-bg-primary', '#0f172a');
-            root.style.setProperty('--color-bg-secondary', '#1e293b');
-            root.style.setProperty('--color-bg-tertiary', '#334155');
-            root.style.setProperty('--color-text-primary', '#f1f5f9');
-            root.style.setProperty('--color-text-secondary', '#cbd5e1');
-            root.style.setProperty('--color-text-tertiary', '#94a3b8');
-            root.style.setProperty('--color-border', '#475569');
-            root.style.setProperty('--color-border-dark', '#64748b');
+            root.style.setProperty('--color-bg-primary', '#181c25');
+            root.style.setProperty('--color-bg-secondary', '#1b2026');
+            root.style.setProperty('--color-bg-tertiary', '#23232f');
+            root.style.setProperty('--color-text-primary', '#ffffff');
+            root.style.setProperty('--color-text-secondary', '#f1f5f9');
+            root.style.setProperty('--color-text-tertiary', '#9ca3af');
+            root.style.setProperty('--color-border', 'rgba(255, 255, 255, 0.08)');
+            root.style.setProperty('--color-border-dark', 'rgba(255, 255, 255, 0.14)');
         } else {
             // Light mode variables (improved contrast)
             root.setAttribute('data-dark-mode', 'false');

@@ -8,12 +8,24 @@
    LIGHT MODE (DEFAULT) - :root selector
    ============================================ */
 :root {
+    /* REFERENCE DESIGN TOKENS (design.md) */
+    --ds-bg-canvas: #0b0e15;
+    --ds-bg-canvas-top: #121327;
+    --ds-bg-ambient-accent: #34244b;
+    --ds-surface-card: #181c25;
+    --ds-surface-card-alt: #1b2026;
+    --ds-surface-pill: #23232f;
+    --ds-surface-active: #2e2f40;
+    --ds-border-subtle: rgba(255, 255, 255, 0.08);
+    --ds-border-control: rgba(255, 255, 255, 0.12);
+    --ds-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
     /* PRIMARY COLORS */
-    --color-primary: #667eea;
-    --color-primary-light: #8b9ef7;
-    --color-primary-dark: #5568d3;
-    --color-primary-gradient-start: #667eea;
-    --color-primary-gradient-end: #764ba2;
+    --color-primary: #60a5fa;
+    --color-primary-light: #93c5fd;
+    --color-primary-dark: #2563eb;
+    --color-primary-gradient-start: #1c1d40;
+    --color-primary-gradient-end: #34244b;
 
     /* ACCENT COLORS */
     --color-accent-purple: #8b5cf6;
