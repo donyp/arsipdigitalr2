@@ -2071,29 +2071,64 @@
             color: var(--az-text-muted) !important;
         }
 
+        /* Header Action Group Box */
+        .header-action-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px;
+            border-radius: 16px;
+            background: var(--az-glass-bg) !important;
+            border: 1px solid var(--az-glass-border) !important;
+            backdrop-filter: blur(20px) saturate(160%) !important;
+            -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+            box-shadow: var(--az-glass-shadow) !important;
+        }
+
         /* Header Action Buttons */
         .theme-toggle,
         .btn-action {
-            background: var(--az-glass-bg) !important;
-            border: 1px solid var(--az-glass-border) !important;
-            backdrop-filter: blur(18px) saturate(155%) !important;
-            -webkit-backdrop-filter: blur(18px) saturate(155%) !important;
-            border-radius: 12px !important;
+            background: var(--az-glass-bg-soft) !important;
+            border: 1px solid var(--az-glass-border-subtle) !important;
+            backdrop-filter: blur(12px) !important;
+            -webkit-backdrop-filter: blur(12px) !important;
+            border-radius: 11px !important;
             color: var(--az-text-main) !important;
-            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.10) !important;
-            transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+            box-shadow: none !important;
+            transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease !important;
         }
 
         .theme-toggle:hover,
         .btn-action:hover {
-            transform: translateY(-2px);
+            transform: translateY(-1px);
+            background: rgba(59, 130, 246, 0.14) !important;
             border-color: rgba(96, 165, 250, 0.45) !important;
-            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.18) !important;
         }
 
         .btn-logout-action:hover {
+            background: rgba(239, 68, 68, 0.16) !important;
             border-color: rgba(248, 113, 113, 0.55) !important;
             color: #f87171 !important;
+        }
+
+        /* Role Green Glass Badge */
+        .role-badge-green {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 10px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(52, 211, 153, 0.32);
+            color: #059669;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        html[data-dark-mode="true"] .role-badge-green,
+        body.dark-mode .role-badge-green {
+            color: #34d399;
         }
 
         /* Stat Cards (Glassmorphism) */
@@ -2174,8 +2209,10 @@
             opacity: 0.8 !important;
         }
 
-        /* Filter Section */
+        /* Filter Section (z-index higher than table-container so dropdowns never clip behind it) */
         .filter-section {
+            position: relative;
+            z-index: 30;
             background: var(--az-glass-bg) !important;
             border: 1px solid var(--az-glass-border) !important;
             box-shadow: var(--az-glass-shadow) !important;
@@ -2211,6 +2248,7 @@
         }
 
         .dropdown-menu {
+            z-index: 120 !important;
             background: rgba(255, 255, 255, 0.94) !important;
             border: 1px solid rgba(15, 23, 42, 0.12) !important;
             border-radius: 12px !important;
@@ -2218,13 +2256,38 @@
             -webkit-backdrop-filter: blur(22px) !important;
             box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14) !important;
             margin-top: 4px !important;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+        }
+
+        .dropdown-menu::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .dropdown-menu::-webkit-scrollbar-track {
+            background: transparent !important;
+        }
+
+        .dropdown-menu::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.45);
+            border-radius: 9999px;
         }
 
         html[data-dark-mode="true"] .dropdown-menu,
         body.dark-mode .dropdown-menu {
-            background: rgba(15, 23, 42, 0.92) !important;
+            background: rgba(15, 23, 42, 0.94) !important;
             border-color: rgba(255, 255, 255, 0.14) !important;
-            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48) !important;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55) !important;
+        }
+
+        html[data-dark-mode="true"] .dropdown-item,
+        body.dark-mode .dropdown-item {
+            color: #e2e8f0 !important;
+        }
+
+        html[data-dark-mode="true"] .dropdown-item:hover,
+        body.dark-mode .dropdown-item:hover {
+            background: rgba(59, 130, 246, 0.16) !important;
         }
 
         body:not(.dark-mode) .btn-apply,
@@ -2259,8 +2322,10 @@
             background: rgba(239, 68, 68, 0.26) !important;
         }
 
-        /* Table Container */
+        /* Table Container (Full Glass) */
         .table-container {
+            position: relative;
+            z-index: 10;
             background: var(--az-glass-bg) !important;
             border: 1px solid var(--az-glass-border) !important;
             box-shadow: var(--az-glass-shadow) !important;
@@ -2269,15 +2334,27 @@
             border-radius: 18px !important;
         }
 
-        .table-container table thead th {
-            background: rgba(15, 23, 42, 0.04) !important;
-            color: var(--az-text-muted) !important;
-            border-bottom: 1px solid var(--az-glass-border-subtle) !important;
+        .table-container table,
+        .table-container tbody,
+        .table-container .empty-state,
+        .table-container .pagination-container {
+            background: transparent !important;
+            background-color: transparent !important;
         }
 
-        html[data-dark-mode="true"] .table-container table thead th,
-        body.dark-mode .table-container table thead th {
+        .table-container thead {
+            background: rgba(15, 23, 42, 0.04) !important;
+        }
+
+        html[data-dark-mode="true"] .table-container thead,
+        body.dark-mode .table-container thead {
             background: rgba(255, 255, 255, 0.04) !important;
+        }
+
+        .table-container table thead th {
+            background: transparent !important;
+            color: var(--az-text-muted) !important;
+            border-bottom: 1px solid var(--az-glass-border-subtle) !important;
         }
 
         .table-container table tbody td {
@@ -2289,7 +2366,55 @@
             background: rgba(59, 130, 246, 0.07) !important;
         }
 
-        /* Profile Modal & Info Cards */
+        .table-container .empty-state-icon svg path {
+            fill: #64748b !important;
+        }
+
+        html[data-dark-mode="true"] .table-container .empty-state-icon svg path,
+        body.dark-mode .table-container .empty-state-icon svg path {
+            fill: #cbd5e1 !important;
+        }
+
+        .table-container .empty-state-title {
+            color: var(--az-text-main) !important;
+        }
+
+        .table-container .empty-state-desc,
+        .table-container .pagination-info {
+            color: var(--az-text-muted) !important;
+        }
+
+        .table-container .pagination-container {
+            border-top: 1px solid var(--az-glass-border-subtle) !important;
+        }
+
+        body:not(.dark-mode) .btn-page,
+        body.dark-mode .btn-page,
+        html.dark-mode .btn-page {
+            background: var(--az-input-bg) !important;
+            border: 1px solid var(--az-input-border) !important;
+            color: var(--az-text-main) !important;
+            border-radius: 10px !important;
+            padding: 7px 14px !important;
+        }
+
+        .btn-page:hover:not(:disabled) {
+            background: rgba(59, 130, 246, 0.16) !important;
+            border-color: rgba(96, 165, 250, 0.45) !important;
+        }
+
+        /* Profile Modal & Info Cards (Full Glass) */
+        .profile-modal-overlay {
+            background: rgba(15, 23, 42, 0.42) !important;
+            backdrop-filter: blur(8px) !important;
+            -webkit-backdrop-filter: blur(8px) !important;
+        }
+
+        html[data-dark-mode="true"] .profile-modal-overlay,
+        body.dark-mode .profile-modal-overlay {
+            background: rgba(4, 8, 20, 0.68) !important;
+        }
+
         .profile-card {
             background: var(--az-glass-bg) !important;
             border: 1px solid var(--az-glass-border) !important;
@@ -2299,10 +2424,141 @@
             border-radius: 22px !important;
         }
 
+        .profile-card::before {
+            display: none !important;
+        }
+
+        .profile-avatar {
+            background: linear-gradient(135deg, #2563eb, #4f46e5) !important;
+            border: 2px solid rgba(255, 255, 255, 0.25) !important;
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.30) !important;
+        }
+
+        .profile-name {
+            background: none !important;
+            -webkit-text-fill-color: var(--az-text-main) !important;
+            color: var(--az-text-main) !important;
+        }
+
+        .profile-role {
+            background: rgba(16, 185, 129, 0.14) !important;
+            border: 1px solid rgba(52, 211, 153, 0.32) !important;
+            color: #059669 !important;
+            padding: 3px 10px !important;
+            border-radius: 9999px !important;
+        }
+
+        html[data-dark-mode="true"] .profile-role,
+        body.dark-mode .profile-role {
+            color: #34d399 !important;
+        }
+
         .profile-info-card {
             background: var(--az-glass-bg-soft) !important;
             border: 1px solid var(--az-glass-border-subtle) !important;
             border-radius: 14px !important;
+        }
+
+        .profile-info-icon {
+            background: rgba(59, 130, 246, 0.14) !important;
+            border: 1px solid rgba(96, 165, 250, 0.28) !important;
+            color: #3b82f6 !important;
+            border-radius: 10px !important;
+        }
+
+        html[data-dark-mode="true"] .profile-info-icon,
+        body.dark-mode .profile-info-icon {
+            color: #60a5fa !important;
+        }
+
+        .profile-info-label {
+            color: var(--az-text-muted) !important;
+        }
+
+        .profile-info-value {
+            color: var(--az-text-main) !important;
+        }
+
+        .profile-btn {
+            background: var(--az-glass-bg-soft) !important;
+            border: 1px solid var(--az-glass-border-subtle) !important;
+            color: var(--az-text-main) !important;
+            border-radius: 11px !important;
+        }
+
+        .profile-btn:hover:not(:disabled) {
+            background: rgba(59, 130, 246, 0.16) !important;
+            border-color: rgba(96, 165, 250, 0.45) !important;
+        }
+
+        /* Announcement Modals (Full Glass, Dark & Light Aware) */
+        .announcement-modal,
+        .announcement-detail-modal {
+            background: rgba(15, 23, 42, 0.42) !important;
+            backdrop-filter: blur(8px) !important;
+            -webkit-backdrop-filter: blur(8px) !important;
+        }
+
+        html[data-dark-mode="true"] .announcement-modal,
+        body.dark-mode .announcement-modal,
+        html[data-dark-mode="true"] .announcement-detail-modal,
+        body.dark-mode .announcement-detail-modal {
+            background: rgba(4, 8, 20, 0.68) !important;
+        }
+
+        .announcement-modal-content,
+        .announcement-detail-content {
+            background: var(--az-glass-bg) !important;
+            border: 1px solid var(--az-glass-border) !important;
+            box-shadow: var(--az-glass-shadow) !important;
+            backdrop-filter: blur(26px) saturate(165%) !important;
+            -webkit-backdrop-filter: blur(26px) saturate(165%) !important;
+            border-radius: 22px !important;
+            color: var(--az-text-main) !important;
+        }
+
+        .announcement-modal-header,
+        .announcement-detail-header {
+            border-bottom: 1px solid var(--az-glass-border-subtle) !important;
+        }
+
+        .announcement-modal-title,
+        .announcement-detail-title,
+        .announcement-item-title {
+            color: var(--az-text-main) !important;
+        }
+
+        .announcement-item {
+            border-bottom: 1px solid var(--az-glass-border-subtle) !important;
+        }
+
+        .announcement-item:hover {
+            background: rgba(59, 130, 246, 0.08) !important;
+        }
+
+        .announcement-item-message,
+        .announcement-detail-body,
+        .announcement-item-date {
+            color: var(--az-text-muted) !important;
+        }
+
+        .announcement-modal-close,
+        .announcement-detail-close {
+            color: var(--az-text-muted) !important;
+            background: var(--az-glass-bg-soft) !important;
+            border: 1px solid var(--az-glass-border-subtle) !important;
+            border-radius: 10px !important;
+            width: 32px !important;
+            height: 32px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+
+        .announcement-modal-close:hover,
+        .announcement-detail-close:hover {
+            color: var(--az-text-main) !important;
+            background: rgba(59, 130, 246, 0.14) !important;
         }
 
         /* SweetAlert2 Glass */
@@ -2464,7 +2720,7 @@
                         <p id="welcome-info">Informasi data zona anda</p>
                     </div>
                     
-                    <div style="display: flex; align-items: center; gap: 12px;">
+                    <div class="header-action-group">
                         <button class="theme-toggle" id="themeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
                             <i class="fas fa-moon"></i>
                         </button>
@@ -2497,7 +2753,6 @@
                         <div class="stat-content">
                             <div class="stat-label">Total Invoice</div>
                             <p class="stat-value" id="statTotalInvoice">0</p>
-                            <div class="stat-description">Semua invoice dari zona ini</div>
                         </div>
                     </div>
 
@@ -2508,7 +2763,6 @@
                         <div class="stat-content">
                             <div class="stat-label">Lunas</div>
                             <p class="stat-value" id="statLunas">0</p>
-                            <div class="stat-description">Invoice yang sudah dibayar</div>
                         </div>
                     </div>
 
@@ -2519,7 +2773,6 @@
                         <div class="stat-content">
                             <div class="stat-label">Belum Lunas</div>
                             <p class="stat-value" id="statBelumLunas">0</p>
-                            <div class="stat-description">Menunggu pembayaran</div>
                         </div>
                     </div>
 
@@ -2531,7 +2784,6 @@
                         <div class="stat-content">
                             <div class="stat-label">Total Pengambilan</div>
                             <p class="stat-value" id="statTotalPengambilan">Rp 0</p>
-                            <div class="stat-description">Total semua invoice</div>
                         </div>
                     </div>
 
@@ -2542,7 +2794,6 @@
                         <div class="stat-content">
                             <div class="stat-label">Total Pembayaran Lunas</div>
                             <p class="stat-value" id="statPembayaranLunas">Rp 0</p>
-                            <div class="stat-description">Invoice yang sudah dibayar</div>
                         </div>
                     </div>
 
@@ -2553,7 +2804,6 @@
                         <div class="stat-content">
                             <div class="stat-label">Total Belum Lunas</div>
                             <p class="stat-value" id="statTotalBelumLunas">Rp 0</p>
-                            <div class="stat-description">Piutang pending</div>
                         </div>
                     </div>
                 </div>
@@ -4047,10 +4297,15 @@
         // DARK MODE TOGGLE
         // ============================================
         function toggleDarkMode() {
-            // Toggle on both body and html elements
+            // Toggle on both body and html elements (keep data-dark-mode in sync)
             const isDarkMode = document.body.classList.toggle('dark-mode');
-            document.documentElement.classList.toggle('dark-mode');
-            localStorage.setItem('dark_mode_enabled', isDarkMode);
+            document.documentElement.classList.toggle('dark-mode', isDarkMode);
+            if (isDarkMode) {
+                document.documentElement.setAttribute('data-dark-mode', 'true');
+            } else {
+                document.documentElement.removeAttribute('data-dark-mode');
+            }
+            localStorage.setItem('dark_mode_enabled', isDarkMode ? 'true' : 'false');
             updateThemeToggleButton();
         }
 
@@ -4071,9 +4326,11 @@
             if (isDarkModeEnabled) {
                 document.body.classList.add('dark-mode');
                 document.documentElement.classList.add('dark-mode');
+                document.documentElement.setAttribute('data-dark-mode', 'true');
             } else {
                 document.body.classList.remove('dark-mode');
                 document.documentElement.classList.remove('dark-mode');
+                document.documentElement.removeAttribute('data-dark-mode');
             }
             
             updateThemeToggleButton();
@@ -4226,7 +4483,16 @@
                 }
 
                 const welcomeInfoEl = document.getElementById('welcome-info');
-                if (welcomeInfoEl) welcomeInfoEl.textContent = `Informasi rincian invoice zona ${zonaId}`;
+                if (welcomeInfoEl) {
+                    const dateStr = new Date().toLocaleDateString('id-ID', {
+                        weekday: 'long',
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric'
+                    });
+                    const roleLabel = zonaId !== 'N/A' ? `Admin Zona ${zonaId}` : 'Admin Zona';
+                    welcomeInfoEl.innerHTML = `${dateStr} <span style="margin: 0 6px; opacity: 0.45;">·</span> <span class="role-badge-green">${roleLabel}</span>`;
+                }
 
                 // Load and display unread announcement count
                 console.log('[Admin Zone] Loading unread announcement count...');
