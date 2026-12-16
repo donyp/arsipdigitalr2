@@ -191,16 +191,18 @@
         // Icon sizing
         iconSize: '1rem',                   // 16px
         
-        // Colors (Dark Navy Translucent Floating Sidebar Reference)
-        bgColor: 'rgba(17, 21, 30, 0.52)',
-        bgGradient: 'rgba(17, 21, 30, 0.52)',
-        textColor: '#f1f5f9',
-        textMutedColor: '#9ca3af',
-        hoverBg: '#2e2f40',
-        borderColor: 'rgba(255, 255, 255, 0.08)',
-        activeTextColor: '#ffffff',
+        // Colors (Light Mode White-Blue Glass Default)
+        isDark: false,
+        bgColor: 'rgba(255, 255, 255, 0.62)',
+        bgGradient: 'rgba(255, 255, 255, 0.62)',
+        textColor: '#1e293b',
+        textMutedColor: '#64748b',
+        hoverBg: 'rgba(59, 130, 246, 0.12)',
+        borderColor: 'rgba(15, 23, 42, 0.08)',
+        activeTextColor: '#1d4ed8',
+        indicatorColor: '#3b82f6',
         // Garis rail submenu (dropdown tree)
-        railColor: 'rgba(255, 255, 255, 0.14)'
+        railColor: 'rgba(15, 23, 42, 0.14)'
     };
 
     // ============================================================
@@ -234,13 +236,15 @@
         }
 
         const colors = isDarkMode ? {
-            bgColor: 'rgba(17, 21, 27, 0.68)',
-            bgGradient: 'rgba(17, 21, 27, 0.68)',
+            isDark: true,
+            bgColor: 'rgba(17, 21, 30, 0.52)',
+            bgGradient: 'rgba(17, 21, 30, 0.52)',
             textColor: '#f1f5f9',
             textMutedColor: '#9ca3af',
             hoverBg: '#2e2f40',
-            borderColor: 'rgba(255, 255, 255, 0.08)',
+            borderColor: 'rgba(255, 255, 255, 0.09)',
             activeTextColor: '#ffffff',
+            indicatorColor: '#a78bfa',
             // Garis rail submenu (dropdown tree) - dark
             railColor: 'rgba(255, 255, 255, 0.14)'
         } : STYLES;
@@ -318,8 +322,8 @@
                         min-height: 38px;
                         padding: 0.5rem 0.8rem;
                         background-color: transparent;
-                        color: #e2e8f0;
-                        border: 1px solid rgba(255, 255, 255, 0.12);
+                        color: ${colors.isDark ? '#e2e8f0' : '#dc2626'};
+                        border: 1px solid ${colors.isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(220, 38, 38, 0.22)'};
                         border-radius: 9999px;
                         cursor: pointer;
                         font-weight: 500;
@@ -329,7 +333,7 @@
                         justify-content: center;
                         gap: 0.5rem;
                         transition: background-color 0.2s ease, color 0.2s ease;
-                    " onmouseover="this.style.backgroundColor='rgba(239,68,68,0.16)';this.style.color='#fca5a5';" onmouseout="this.style.backgroundColor='transparent';this.style.color='#e2e8f0';">
+                    " onmouseover="this.style.backgroundColor='${colors.isDark ? 'rgba(239,68,68,0.16)' : 'rgba(239,68,68,0.10)'}';this.style.color='${colors.isDark ? '#fca5a5' : '#b91c1c'}';" onmouseout="this.style.backgroundColor='transparent';this.style.color='${colors.isDark ? '#e2e8f0' : '#dc2626'}';">
                         <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
                         <span>Logout</span>
                     </button>
@@ -707,8 +711,8 @@
     // INJECT CSS INTO HEAD
     // ============================================================
     function injectSidebarCSS(colors) {
-        // Check if already injected
-        if (document.getElementById('sidebar-css')) return;
+        const existingStyle = document.getElementById('sidebar-css');
+        if (existingStyle) existingStyle.remove();
 
         const css = `
             /* CSS Variables for colors */
@@ -926,15 +930,15 @@
             .sidebar-child-item.active {
                 background-color: transparent !important;
                 border-left-color: transparent !important;
-                color: #ffffff !important;
+                color: var(--sidebar-active-color, ${colors.activeTextColor}) !important;
             }
 
             .sidebar-child-item:hover:not(.active) {
-                background-color: rgba(255, 255, 255, 0.03) !important;
-                color: #ffffff !important;
+                background-color: ${colors.isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(15, 23, 42, 0.04)'} !important;
+                color: var(--sidebar-active-color, ${colors.activeTextColor}) !important;
             }
 
-            /* Indikator aktif submenu: bar vertikal #a78bfa nempel di rail & meluncur halus atas-bawah */
+            /* Indikator aktif submenu: bar vertikal nempel di rail & meluncur halus atas-bawah */
             .sidebar-rail-indicator {
                 position: absolute;
                 left: calc(1.2rem - 1px);
@@ -942,7 +946,7 @@
                 width: 3px;
                 height: 15px;
                 border-radius: 9999px;
-                background-color: #a78bfa;
+                background-color: ${colors.indicatorColor || '#3b82f6'};
                 opacity: 0;
                 transform: translate3d(0, 0, 0);
                 transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;

@@ -5,9 +5,9 @@
 :root {
     --header-bg: transparent;
     --header-border: transparent;
-    --header-text: #ffffff;
-    --header-text-secondary: #9ca3af;
-    --header-accent: #60a5fa;
+    --header-text: #0f172a;
+    --header-text-secondary: #475569;
+    --header-accent: #3b82f6;
     --header-height: 80px;
 }
 

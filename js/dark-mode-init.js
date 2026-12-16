@@ -62,18 +62,24 @@
             
             :root {
                 --ds-canvas-gradient:
-                    radial-gradient(ellipse 55% 48% at 12% 6%, rgba(88, 80, 210, 0.52) 0%, rgba(56, 49, 138, 0.24) 45%, transparent 76%),
-                    radial-gradient(ellipse 58% 46% at 88% 8%, rgba(139, 68, 198, 0.48) 0%, rgba(88, 44, 132, 0.22) 45%, transparent 76%),
-                    radial-gradient(ellipse 68% 52% at 54% 96%, rgba(42, 108, 196, 0.50) 0%, rgba(25, 62, 118, 0.22) 48%, transparent 78%),
-                    linear-gradient(180deg, #161733 0%, #0d101b 46%, #0b0f1c 100%);
-                --color-bg-primary: rgba(20, 23, 34, 0.46);
-                --color-bg-secondary: rgba(22, 26, 38, 0.48);
-                --color-bg-tertiary: rgba(30, 33, 46, 0.54);
-                --color-text-primary: #ffffff;
-                --color-text-secondary: #f1f5f9;
-                --color-text-tertiary: #9ca3af;
-                --color-border: rgba(255, 255, 255, 0.08);
-                --color-border-dark: rgba(255, 255, 255, 0.14);
+                    radial-gradient(ellipse 58% 48% at 12% 6%, rgba(147, 197, 253, 0.55) 0%, rgba(191, 219, 254, 0.28) 45%, transparent 76%),
+                    radial-gradient(ellipse 60% 46% at 88% 8%, rgba(165, 180, 252, 0.45) 0%, rgba(199, 210, 254, 0.22) 45%, transparent 76%),
+                    radial-gradient(ellipse 68% 52% at 54% 96%, rgba(125, 211, 252, 0.42) 0%, rgba(186, 230, 253, 0.20) 48%, transparent 78%),
+                    linear-gradient(180deg, #f8fbff 0%, #eff6ff 48%, #e8f1fd 100%);
+                --ds-surface-card: rgba(255, 255, 255, 0.62);
+                --ds-surface-card-alt: rgba(255, 255, 255, 0.56);
+                --ds-surface-pill: rgba(241, 245, 249, 0.72);
+                --ds-border-subtle: rgba(15, 23, 42, 0.08);
+                --ds-glass-blur: blur(18px) saturate(145%);
+                --ds-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 8px 24px rgba(15, 23, 42, 0.06);
+                --color-bg-primary: rgba(255, 255, 255, 0.62);
+                --color-bg-secondary: rgba(255, 255, 255, 0.56);
+                --color-bg-tertiary: rgba(241, 245, 249, 0.72);
+                --color-text-primary: #0f172a;
+                --color-text-secondary: #334155;
+                --color-text-tertiary: #64748b;
+                --color-border: rgba(15, 23, 42, 0.08);
+                --color-border-dark: rgba(15, 23, 42, 0.14);
             }
             
             html {
@@ -105,11 +111,22 @@
                ======================================== */
             
             html[data-dark-mode="true"] {
+                --ds-canvas-gradient:
+                    radial-gradient(ellipse 55% 48% at 12% 6%, rgba(88, 80, 210, 0.52) 0%, rgba(56, 49, 138, 0.24) 45%, transparent 76%),
+                    radial-gradient(ellipse 58% 46% at 88% 8%, rgba(139, 68, 198, 0.48) 0%, rgba(88, 44, 132, 0.22) 45%, transparent 76%),
+                    radial-gradient(ellipse 68% 52% at 54% 96%, rgba(42, 108, 196, 0.50) 0%, rgba(25, 62, 118, 0.22) 48%, transparent 78%),
+                    linear-gradient(180deg, #161733 0%, #0d101b 46%, #0b0f1c 100%);
+                --ds-surface-card: rgba(20, 23, 34, 0.46);
+                --ds-surface-card-alt: rgba(22, 26, 38, 0.48);
+                --ds-surface-pill: rgba(30, 33, 46, 0.54);
+                --ds-border-subtle: rgba(255, 255, 255, 0.09);
+                --ds-glass-blur: blur(18px) saturate(145%);
+                --ds-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.22);
                 background-color: #0b0e15;
                 color: #f1f5f9;
-                --color-bg-primary: #181c25;
-                --color-bg-secondary: #1b2026;
-                --color-bg-tertiary: #23232f;
+                --color-bg-primary: rgba(20, 23, 34, 0.46);
+                --color-bg-secondary: rgba(22, 26, 38, 0.48);
+                --color-bg-tertiary: rgba(30, 33, 46, 0.54);
                 --color-text-primary: #ffffff;
                 --color-text-secondary: #f1f5f9;
                 --color-text-tertiary: #9ca3af;
@@ -130,8 +147,14 @@
         const root = document.documentElement;
         
         if (isDark) {
-            // Dark mode variables (design.md reference)
+            // Dark mode variables (blue-black / indigo-violet glass)
             root.setAttribute('data-dark-mode', 'true');
+            root.style.setProperty('--ds-canvas-gradient', 'radial-gradient(ellipse 55% 48% at 12% 6%, rgba(88, 80, 210, 0.52) 0%, rgba(56, 49, 138, 0.24) 45%, transparent 76%), radial-gradient(ellipse 58% 46% at 88% 8%, rgba(139, 68, 198, 0.48) 0%, rgba(88, 44, 132, 0.22) 45%, transparent 76%), radial-gradient(ellipse 68% 52% at 54% 96%, rgba(42, 108, 196, 0.50) 0%, rgba(25, 62, 118, 0.22) 48%, transparent 78%), linear-gradient(180deg, #161733 0%, #0d101b 46%, #0b0f1c 100%)');
+            root.style.setProperty('--ds-surface-card', 'rgba(20, 23, 34, 0.46)');
+            root.style.setProperty('--ds-surface-card-alt', 'rgba(22, 26, 38, 0.48)');
+            root.style.setProperty('--ds-surface-pill', 'rgba(30, 33, 46, 0.54)');
+            root.style.setProperty('--ds-border-subtle', 'rgba(255, 255, 255, 0.09)');
+            root.style.setProperty('--ds-glass-shadow', 'inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.22)');
             root.style.setProperty('--color-bg-primary', 'rgba(20, 23, 34, 0.46)');
             root.style.setProperty('--color-bg-secondary', 'rgba(22, 26, 38, 0.48)');
             root.style.setProperty('--color-bg-tertiary', 'rgba(30, 33, 46, 0.54)');
@@ -141,16 +164,22 @@
             root.style.setProperty('--color-border', 'rgba(255, 255, 255, 0.08)');
             root.style.setProperty('--color-border-dark', 'rgba(255, 255, 255, 0.14)');
         } else {
-            // Light mode variables (improved contrast)
+            // Light mode variables (white-blue gradient + white glass)
             root.setAttribute('data-dark-mode', 'false');
-            root.style.setProperty('--color-bg-primary', '#ffffff');
-            root.style.setProperty('--color-bg-secondary', '#f8f9fa');
-            root.style.setProperty('--color-bg-tertiary', '#f0f2f5');
-            root.style.setProperty('--color-text-primary', '#0a0e27');
-            root.style.setProperty('--color-text-secondary', '#4a5568');
-            root.style.setProperty('--color-text-tertiary', '#718096');
-            root.style.setProperty('--color-border', '#d2d6dc');
-            root.style.setProperty('--color-border-dark', '#bcc1cc');
+            root.style.setProperty('--ds-canvas-gradient', 'radial-gradient(ellipse 58% 48% at 12% 6%, rgba(147, 197, 253, 0.55) 0%, rgba(191, 219, 254, 0.28) 45%, transparent 76%), radial-gradient(ellipse 60% 46% at 88% 8%, rgba(165, 180, 252, 0.45) 0%, rgba(199, 210, 254, 0.22) 45%, transparent 76%), radial-gradient(ellipse 68% 52% at 54% 96%, rgba(125, 211, 252, 0.42) 0%, rgba(186, 230, 253, 0.20) 48%, transparent 78%), linear-gradient(180deg, #f8fbff 0%, #eff6ff 48%, #e8f1fd 100%)');
+            root.style.setProperty('--ds-surface-card', 'rgba(255, 255, 255, 0.62)');
+            root.style.setProperty('--ds-surface-card-alt', 'rgba(255, 255, 255, 0.56)');
+            root.style.setProperty('--ds-surface-pill', 'rgba(241, 245, 249, 0.72)');
+            root.style.setProperty('--ds-border-subtle', 'rgba(15, 23, 42, 0.08)');
+            root.style.setProperty('--ds-glass-shadow', 'inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 8px 24px rgba(15, 23, 42, 0.06)');
+            root.style.setProperty('--color-bg-primary', 'rgba(255, 255, 255, 0.62)');
+            root.style.setProperty('--color-bg-secondary', 'rgba(255, 255, 255, 0.56)');
+            root.style.setProperty('--color-bg-tertiary', 'rgba(241, 245, 249, 0.72)');
+            root.style.setProperty('--color-text-primary', '#0f172a');
+            root.style.setProperty('--color-text-secondary', '#334155');
+            root.style.setProperty('--color-text-tertiary', '#64748b');
+            root.style.setProperty('--color-border', 'rgba(15, 23, 42, 0.08)');
+            root.style.setProperty('--color-border-dark', 'rgba(15, 23, 42, 0.14)');
         }
     };
 
