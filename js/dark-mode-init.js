@@ -81,6 +81,7 @@
                 background-attachment: fixed !important;
                 min-height: 100%;
                 height: auto !important;
+                overflow-y: auto;
                 font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             }
             
@@ -90,7 +91,7 @@
                 background: transparent !important;
                 color: #f1f5f9;
                 font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-                min-height: 100%;
+                min-height: 0 !important;
                 height: auto !important;
             }
 
