@@ -99,6 +99,8 @@ class ChatWebSocketServer {
 
             ws.userId = userId;
             ws.userName = decoded.name || decoded.username || decoded.email || 'User';
+            ws.isAlive = true;
+            ws.on('pong', () => { ws.isAlive = true; });
 
             if (!this.userSockets.has(userId)) {
                 this.userSockets.set(userId, new Set());
@@ -146,14 +148,48 @@ class ChatWebSocketServer {
             });
         });
 
-        // Heartbeat every 30s
+        // Heartbeat every 15s with dead-socket termination for instant offline detection
         this.heartbeatInterval = setInterval(() => {
+            let changed = false;
             this.wss.clients.forEach((ws) => {
+                if (ws.isAlive === false) {
+                    const uid = ws.userId;
+                    if (uid && this.userSockets.has(uid)) {
+                        const set = this.userSockets.get(uid);
+                        set.delete(ws);
+                        if (set.size === 0) {
+                            this.userSockets.delete(uid);
+                            this.lastSeenMap.set(uid, new Date().toISOString());
+                            changed = true;
+                        }
+                    }
+                    return ws.terminate();
+                }
+                ws.isAlive = false;
                 if (ws.readyState === WebSocket.OPEN) {
                     ws.ping();
                 }
             });
-        }, 30000);
+            if (changed) {
+                this.saveLastSeen();
+                this.sendPresenceToAll();
+            }
+        }, 15000);
+    }
+
+    disconnectUser(userId) {
+        const uid = String(userId || '');
+        if (!uid) return;
+        const set = this.userSockets.get(uid);
+        if (set) {
+            set.forEach((ws) => {
+                try { ws.close(1000, 'Logout'); } catch (_) { try { ws.terminate(); } catch (__) {} }
+            });
+            this.userSockets.delete(uid);
+        }
+        this.lastSeenMap.set(uid, new Date().toISOString());
+        this.saveLastSeen();
+        this.sendPresenceToAll();
     }
 
     getOnlineUserIds() {

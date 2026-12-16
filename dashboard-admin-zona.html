@@ -4352,6 +4352,11 @@
 
             confirmPromise.then(async (result) => {
                 if (result.isConfirmed) {
+                    window.__chatPresenceUnloading = true;
+                    if (window.__globalChatWs) {
+                        try { window.__globalChatWs.close(1000, 'Logout'); } catch (_) {}
+                        window.__globalChatWs = null;
+                    }
                     try {
                         // Get JTI from token before clearing
                         const token = localStorage.getItem('jwt_token');

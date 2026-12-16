@@ -1307,6 +1307,11 @@
                 });
             }
             if (!confirmed) return;
+            window.__chatPresenceUnloading = true;
+            if (window.__globalChatWs) {
+                try { window.__globalChatWs.close(1000, 'Logout'); } catch (_) {}
+                window.__globalChatWs = null;
+            }
             try {
                 const token = localStorage.getItem('jwt_token');
                 if (token) {
@@ -1324,6 +1329,40 @@
             try { sessionStorage.removeItem('user_password'); } catch (_) {}
             window.location.href = '/login';
         };
+    }
+
+    // Fallback global presence for pages that load sidebar.js without auth.js (e.g., dashboard-moderator, monitoring)
+    if (typeof window !== 'undefined' && !window.__globalChatPresenceInit) {
+        const p = window.location.pathname || '';
+        const token = localStorage.getItem('jwt_token') || localStorage.getItem('token') || '';
+        if (token && p !== '/' && p !== '/login' && p !== '/index.html' && p !== '/forgot-password' && p !== '/reset-password') {
+            window.__globalChatPresenceInit = true;
+            const connectSidebarWs = () => {
+                if (window.__chatPresenceUnloading) return;
+                const t = localStorage.getItem('jwt_token') || localStorage.getItem('token') || '';
+                if (!t) return;
+                if (window.__globalChatWs && (window.__globalChatWs.readyState === WebSocket.OPEN || window.__globalChatWs.readyState === WebSocket.CONNECTING)) return;
+                try {
+                    const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                    const ws = new WebSocket(`${proto}//${window.location.host}/ws/chat?token=${encodeURIComponent(t)}`);
+                    window.__globalChatWs = ws;
+                    ws.onclose = () => {
+                        if (!window.__chatPresenceUnloading && (localStorage.getItem('jwt_token') || localStorage.getItem('token'))) {
+                            setTimeout(connectSidebarWs, 3000);
+                        }
+                    };
+                } catch (_) {}
+            };
+            const closeSidebarWs = () => {
+                window.__chatPresenceUnloading = true;
+                if (window.__globalChatWs) {
+                    try { window.__globalChatWs.close(1000, 'Page closed'); } catch (_) {}
+                }
+            };
+            window.addEventListener('pagehide', closeSidebarWs);
+            window.addEventListener('beforeunload', closeSidebarWs);
+            connectSidebarWs();
+        }
     }
 
 })();

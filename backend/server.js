@@ -2324,6 +2324,9 @@ app.post('/api/auth/verify-admin', async (req, res) => {
 // POST /api/auth/logout (stateless — just for audit logging)
 app.post('/api/auth/logout', authenticateToken, async (req, res) => {
     try {
+        if (global.chatWebSocket && req.user) {
+            global.chatWebSocket.disconnectUser(req.user.id || req.user.userId);
+        }
         // Log audit
         const { ipAddress } = AuditLogger.extractClientInfo(req);
         await auditLogger.log({
@@ -2397,6 +2400,9 @@ app.get('/api/auth/me/password', authenticateToken, async (req, res) => {
 // POST /api/logout - Terminate session
 app.post('/api/logout', authenticateToken, async (req, res) => {
     try {
+        if (global.chatWebSocket && req.user) {
+            global.chatWebSocket.disconnectUser(req.user.id || req.user.userId);
+        }
         const { session_id } = req.body;
         const jti = req.user.jti;  // JTI from JWT token
         

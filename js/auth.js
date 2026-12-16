@@ -315,6 +315,12 @@ async function logout() {
 
     // If user confirmed logout
     if (result.isConfirmed) {
+        // Immediately mark offline in realtime presence
+        window.__chatPresenceUnloading = true;
+        if (window.__globalChatWs) {
+            try { window.__globalChatWs.close(1000, 'Logout'); } catch (_) {}
+            window.__globalChatWs = null;
+        }
         // Stop session keep-alive first
         if (typeof stopSessionKeepalive === 'function') {
             stopSessionKeepalive();
@@ -628,7 +634,7 @@ function getZoneLabel(zonaId) {
 (function initGlobalChatPresence() {
     if (typeof window === 'undefined' || window.__globalChatPresenceInit) return;
     const p = window.location.pathname || '';
-    if (p === '/' || p === '/login' || p === '/forgot-password' || p === '/reset-password') return;
+    if (p === '/' || p === '/login' || p === '/index.html' || p === '/forgot-password' || p === '/reset-password') return;
 
     const getJwt = () => localStorage.getItem('jwt_token') || localStorage.getItem('token') || '';
     if (!getJwt()) return;
@@ -636,7 +642,22 @@ function getZoneLabel(zonaId) {
     window.__globalChatPresenceInit = true;
     window.__chatOnlineUserIds = window.__chatOnlineUserIds || [];
 
+    function closePresenceWs() {
+        window.__chatPresenceUnloading = true;
+        if (window.__globalChatWs) {
+            try {
+                if (window.__globalChatWs.readyState === WebSocket.OPEN || window.__globalChatWs.readyState === WebSocket.CONNECTING) {
+                    window.__globalChatWs.close(1000, 'Page closed');
+                }
+            } catch (_) {}
+        }
+    }
+
+    window.addEventListener('pagehide', closePresenceWs);
+    window.addEventListener('beforeunload', closePresenceWs);
+
     function connect() {
+        if (window.__chatPresenceUnloading) return;
         const token = getJwt();
         if (!token) return;
         const existing = window.__globalChatWs;
@@ -664,7 +685,9 @@ function getZoneLabel(zonaId) {
 
             ws.onclose = () => {
                 window.dispatchEvent(new CustomEvent('chat-ws-status', { detail: { online: false } }));
-                setTimeout(connect, 3000);
+                if (!window.__chatPresenceUnloading && getJwt()) {
+                    setTimeout(connect, 3000);
+                }
             };
         } catch (_) {}
     }
