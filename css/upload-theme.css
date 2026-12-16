@@ -271,10 +271,10 @@ body.swal2-shown {
 }
 
 html[data-dark-mode="true"] .swal2-popup {
-    background: rgba(20, 23, 34, 0.82) !important;
+    background: rgba(34, 36, 44, 0.84) !important;
     border: 1px solid rgba(255, 255, 255, 0.10) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 48px rgba(0, 0, 0, 0.45) !important;
-    color: #f1f5f9 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 48px rgba(0, 0, 0, 0.45) !important;
+    color: #f4f4f5 !important;
 }
 
 .swal2-title {

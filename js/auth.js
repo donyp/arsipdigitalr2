@@ -223,8 +223,8 @@ function showLogoutConfirmModal() {
         overlay.style.backdropFilter = 'blur(8px)';
         overlay.style.webkitBackdropFilter = 'blur(8px)';
 
-        const cardBg = isDark ? 'rgba(16, 22, 42, 0.86)' : 'rgba(255, 255, 255, 0.88)';
-        const cardBorder = isDark ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid rgba(15, 23, 42, 0.10)';
+        const cardBg = isDark ? 'rgba(34, 36, 44, 0.86)' : 'rgba(243, 244, 247, 0.88)';
+        const cardBorder = isDark ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid rgba(24, 24, 27, 0.10)';
         const cardShadow = isDark
             ? '0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08)'
             : '0 20px 50px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85)';
