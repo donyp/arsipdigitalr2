@@ -71,12 +71,6 @@ function createUnifiedHeader(options = {}) {
                 </button>
                 ` : ''}
                 
-                ${showLogout ? `
-                <button class="header-btn logout-btn" onclick="logout()" title="Logout">
-                    <i class="fas fa-sign-out-alt"></i>
-                </button>
-                ` : ''}
-                
                 ${customButtons.map((btn, idx) => `
                 <button 
                     class="header-btn custom-btn" 
