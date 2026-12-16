@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     
     <script src="/js/dark-mode-init.js"></script><meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kendaraan | Armada Kendaraan</title>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/color-vars.css">
@@ -1497,7 +1497,7 @@
                         <td><strong>${doc.plate_number}</strong><br><small>${vehicle?.vehicle_name || 'N/A'}</small></td>
                         <td>${doc.document_type}</td>
                         <td>${new Date(doc.expiration_date).toLocaleDateString('id-ID')}</td>
-                        <td>${doc.is_expired ? '❌ EXPIRED' : doc.days_until_expiration + ' hari'}</td>
+                        <td>${doc.is_expired ? 'âŒ EXPIRED' : doc.days_until_expiration + ' hari'}</td>
                         <td><span class="status-badge ${statusClass}">${status}</span></td>
                         <td>
                             <button class="btn btn-secondary" style="font-size: 12px; padding: 6px 10px;" onclick="editDocument('${doc.id}')">Edit</button>
@@ -1588,7 +1588,7 @@
             let html = `
                 <div class="alert error">
                     <i class="fas fa-times-circle"></i>
-                    <span>⚠️ ${expiredDocs.length} dokumen sudah expired! Segera perpanjang!</span>
+                    <span>âš ï¸ ${expiredDocs.length} dokumen sudah expired! Segera perpanjang!</span>
                 </div>
                 <table class="documents-table">
                     <thead>
@@ -1665,12 +1665,12 @@
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
                 const result = await response.json();
-                Notify.success('✅ ' + result.message);
+                Notify.success('âœ… ' + result.message);
                 closeVehicleModal();
                 await loadDashboard();
             } catch (error) {
                 console.error('Error saving vehicle:', error);
-                Notify.error('❌ Gagal menyimpan kendaraan');
+                Notify.error('âŒ Gagal menyimpan kendaraan');
             }
         }
 
@@ -1774,12 +1774,12 @@
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
                 const result = await response.json();
-                Notify.success('✅ ' + result.message);
+                Notify.success('âœ… ' + result.message);
                 closeDocumentModal();
                 await loadDashboard();
             } catch (error) {
                 console.error('Error saving document:', error);
-                Notify.error('❌ Gagal menyimpan dokumen');
+                Notify.error('âŒ Gagal menyimpan dokumen');
             }
         }
 
@@ -1824,23 +1824,23 @@
 
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-                Notify.success('✅ Maintenance record berhasil ditambahkan');
+                Notify.success('âœ… Maintenance record berhasil ditambahkan');
                 closeMaintenanceModal();
                 await loadDashboard();
             } catch (error) {
                 console.error('Error saving maintenance:', error);
-                Notify.error('❌ Gagal menyimpan maintenance record');
+                Notify.error('âŒ Gagal menyimpan maintenance record');
             }
         }
 
         function renewDocument(documentId) {
             Notify.confirmDelete('Perpanjang Dokumen?', 'Apakah Anda ingin memperbarui tanggal expired dokumen ini?', () => {
-                Notify.success('✅ Dokumen berhasil diperbarui');
+                Notify.success('âœ… Dokumen berhasil diperbarui');
             });
         }
 
         function editDocument(documentId) {
-            Notify.warning('⚠️ Fitur edit dokumen sedang dikembangkan');
+            Notify.warning('âš ï¸ Fitur edit dokumen sedang dikembangkan');
         }
 
         function deleteDocument(documentId) {
@@ -1853,7 +1853,7 @@
 
                     if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-                    Notify.success('✅ Dokumen berhasil dihapus');
+                    Notify.success('âœ… Dokumen berhasil dihapus');
                     
                     // Remove document from allDocuments array immediately
                     allDocuments = allDocuments.filter(d => d.id !== documentId);
@@ -1871,7 +1871,7 @@
                     renderStats();
                 } catch (error) {
                     console.error('Error deleting document:', error);
-                    Notify.error('❌ Gagal menghapus dokumen');
+                    Notify.error('âŒ Gagal menghapus dokumen');
                 }
             });
         }
@@ -1909,23 +1909,23 @@
             } else {
                 docsContainer.innerHTML = vehicleDocs.map(doc => {
                     let statusClass = 'valid';
-                    let statusLabel = '✅ Masih Berlaku';
+                    let statusLabel = 'âœ… Masih Berlaku';
                     let statusColor = 'var(--color-success)';
 
                     if (doc.is_expired) {
                         statusClass = 'expired';
-                        statusLabel = '❌ Kadaluarsa';
+                        statusLabel = 'âŒ Kadaluarsa';
                         statusColor = 'var(--color-error)';
                     } else if (doc.days_until_expiration <= 30) {
                         statusClass = 'expiring';
-                        statusLabel = `⚠️ Akan Expired (${doc.days_until_expiration} hari)`;
+                        statusLabel = `âš ï¸ Akan Expired (${doc.days_until_expiration} hari)`;
                         statusColor = 'var(--color-warning)';
                     }
 
                     const docTypeLabel = {
-                        'KIR': '🔍 KIR',
-                        'PAJAK_STNK': '💰 PAJAK STNK',
-                        'PLAT': '🏷️ PLAT'
+                        'KIR': 'ðŸ” KIR',
+                        'PAJAK_STNK': 'ðŸ’° PAJAK STNK',
+                        'PLAT': 'ðŸ·ï¸ PLAT'
                     }[doc.document_type] || doc.document_type;
 
                     return `
@@ -1940,9 +1940,9 @@
                                 <span class="status-badge ${statusClass}">${statusLabel}</span>
                             </div>
                             <div style="font-size: 13px; color: var(--color-text-secondary); line-height: 1.6;">
-                                <div>📅 Berlaku: ${new Date(doc.issue_date).toLocaleDateString('id-ID')} - ${new Date(doc.expiration_date).toLocaleDateString('id-ID')}</div>
-                                <div>🏛️ Diterbitkan oleh: ${doc.issued_by || 'N/A'}</div>
-                                ${doc.renewal_status ? `<div>📋 Status perpanjangan: ${doc.renewal_status}</div>` : ''}
+                                <div>ðŸ“… Berlaku: ${new Date(doc.issue_date).toLocaleDateString('id-ID')} - ${new Date(doc.expiration_date).toLocaleDateString('id-ID')}</div>
+                                <div>ðŸ›ï¸ Diterbitkan oleh: ${doc.issued_by || 'N/A'}</div>
+                                ${doc.renewal_status ? `<div>ðŸ“‹ Status perpanjangan: ${doc.renewal_status}</div>` : ''}
                             </div>
                         </div>
                     `;

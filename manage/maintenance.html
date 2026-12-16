@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -6,7 +6,7 @@
     <title>Maintenance Mode Control | Arsip Digital ANKA</title>
     <script src="/js/dark-mode-init.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNiIgZmlsbD0iIzdjM2FlZCIvPjx0ZXh0IHg9IjE2IiB5PSIyMyIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+QTwvdGV4dD48L3N2Zz4=">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/tailwind.generated.css">
     <link rel="stylesheet" href="../css/style.css">
@@ -429,7 +429,7 @@
                 <p style="margin: 5px 0 0 0; color: var(--color-text-secondary); font-size: 14px;">Manage system maintenance and access control</p>
             </div>
             <a href="/dashboard" class="back-button">
-                <span>←</span>
+                <span>â†</span>
                 <span>Back to Dashboard</span>
             </a>
         </div>
@@ -443,7 +443,7 @@
             <!-- Maintenance Control Card -->
             <div class="card">
                 <h2>
-                    <span>⚙️</span>
+                    <span>âš™ï¸</span>
                     <span>Maintenance Control</span>
                 </h2>
 
@@ -497,7 +497,7 @@
             <!-- Force Logout Card -->
             <div class="card">
                 <h2>
-                    <span>🔐</span>
+                    <span>ðŸ”</span>
                     <span>Disconnect All Users</span>
                 </h2>
 
@@ -522,7 +522,7 @@
                 </div>
 
                 <p style="margin: 20px 0 0 0; color: var(--color-text-secondary); font-size: 12px;">
-                    ⚠️ This will immediately disconnect all users. Your current session will remain active.
+                    âš ï¸ This will immediately disconnect all users. Your current session will remain active.
                 </p>
             </div>
         </div>
@@ -530,7 +530,7 @@
         <!-- Access Logs Card -->
         <div class="card">
             <h2>
-                <span>📋</span>
+                <span>ðŸ“‹</span>
                 <span>Access Logs</span>
                 <span class="loading" id="logsLoading" style="display: none;"></span>
             </h2>
@@ -611,7 +611,7 @@
             const countdownWarning = document.getElementById('countdownWarning');
 
             if (isActive) {
-                badge.innerHTML = '<span style="color: var(--color-danger);">●</span> MAINTENANCE ACTIVE';
+                badge.innerHTML = '<span style="color: var(--color-danger);">â—</span> MAINTENANCE ACTIVE';
                 badge.className = 'status-badge status-active';
                 startSection.style.display = 'none';
                 stopSection.style.display = 'block';
@@ -627,7 +627,7 @@
                     updateCountdown(data.estimatedEnd);
                 }
             } else {
-                badge.innerHTML = '<span style="color: var(--color-success);">●</span> INACTIVE';
+                badge.innerHTML = '<span style="color: var(--color-success);">â—</span> INACTIVE';
                 badge.className = 'status-badge status-inactive';
                 startSection.style.display = 'block';
                 stopSection.style.display = 'none';
@@ -938,7 +938,7 @@
 
                 // Detect when maintenance transitions from ACTIVE to INACTIVE
                 if (previousMaintenanceState && !currentMaintenanceState) {
-                    console.log('[Maintenance Dashboard] ✅ Maintenance just ended - auto-refreshing page');
+                    console.log('[Maintenance Dashboard] âœ… Maintenance just ended - auto-refreshing page');
                     previousMaintenanceState = currentMaintenanceState;
                     
                     // Refresh page after a short delay

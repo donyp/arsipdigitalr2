@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     
     <base href="/">
     <meta charset="UTF-8">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNiIgZmlsbD0iIzdjM2FlZCIvPjx0ZXh0IHg9IjE2IiB5PSIyMyIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+QTwvdGV4dD48L3N2Zz4=">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="cache-control" content="no-cache, no-store, must-revalidate">
     <meta name="pragma" content="no-cache">
@@ -16,7 +16,7 @@
     <!-- Onboarding Tour (Driver.js) - non-blocking -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css" media="print" onload="this.media='all'">
     <style>
-        /* Onboarding Tour popover — modern glassmorphism (dark/light aware) */
+        /* Onboarding Tour popover â€” modern glassmorphism (dark/light aware) */
         .driver-popover,
         .driver-popover.onboarding-popover {
             background: rgba(255, 255, 255, 0.88) !important;
@@ -2886,7 +2886,7 @@
                             <div class="profile-info-content">
                                 <div class="profile-info-label">Password</div>
                                 <div class="profile-password-display-wrapper" id="profilePasswordDisplayWrapper">
-                                    <div class="profile-info-value" id="profilePassword">••••••••</div>
+                                    <div class="profile-info-value" id="profilePassword">â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢</div>
                                     <button type="button" class="profile-password-toggle" id="profilePasswordToggle" onclick="window.toggleProfilePasswordVisibility()" title="Reveal password">
                                         <i class="fas fa-eye"></i>
                                     </button>
@@ -2984,7 +2984,7 @@
             <div class="welcome-section">
                 <div class="welcome-header">
                     <div class="welcome-text">
-                        <h2 id="welcome-name">Selamat siang, Admin 👋</h2>
+                        <h2 id="welcome-name">Selamat siang, Admin ðŸ‘‹</h2>
                         <p id="welcome-info">Informasi data zona anda</p>
                     </div>
                     
@@ -3115,7 +3115,7 @@
                             <div class="dropdown-menu">
                                 <div class="dropdown-options" role="listbox">
                                     <button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, 'tokoDropdown', '', 'Semua Toko')">
-                                        <span class="checkmark">✓</span>
+                                        <span class="checkmark">âœ“</span>
                                         <span>Semua Toko</span>
                                     </button>
                                 </div>
@@ -3137,7 +3137,7 @@
                             <div class="dropdown-menu">
                                 <div class="dropdown-options" role="listbox">
                                     <button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, 'supplierDropdown', '', 'Semua Supplier')">
-                                        <span class="checkmark">✓</span>
+                                        <span class="checkmark">âœ“</span>
                                         <span>Semua Supplier</span>
                                     </button>
                                 </div>
@@ -3159,7 +3159,7 @@
                             <div class="dropdown-menu">
                                 <div class="dropdown-options" role="listbox">
                                     <button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, 'keteranganDropdown', '', 'Semua')">
-                                        <span class="checkmark">✓</span>
+                                        <span class="checkmark">âœ“</span>
                                         <span>Semua</span>
                                     </button>
                                     <button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'keteranganDropdown', 'PPN', 'PPN')">
@@ -3193,7 +3193,7 @@
                             <div class="dropdown-menu">
                                 <div class="dropdown-options" role="listbox">
                                     <button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, 'yearDropdown', '', 'Semua Tahun')">
-                                        <span class="checkmark">✓</span>
+                                        <span class="checkmark">âœ“</span>
                                         <span>Semua Tahun</span>
                                     </button>
                                 </div>
@@ -3215,7 +3215,7 @@
                             <div class="dropdown-menu">
                                 <div class="dropdown-options" role="listbox">
                                     <button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, 'monthDropdown', '', 'Semua Bulan')">
-                                        <span class="checkmark">✓</span>
+                                        <span class="checkmark">âœ“</span>
                                         <span>Semua Bulan</span>
                                     </button>
                                 </div>
@@ -3387,7 +3387,7 @@
             const selectedOption = event.currentTarget;
             selectedOption.classList.add('selected');
             const checkmark = selectedOption.querySelector('.checkmark');
-            if (checkmark) checkmark.textContent = '✓';
+            if (checkmark) checkmark.textContent = 'âœ“';
             
             // Close dropdown
             if (menu) menu.style.display = 'none';
@@ -3443,7 +3443,7 @@
                                 opt.classList.add('selected');
                                 const checkmark = opt.querySelector('.checkmark');
                                 if (checkmark) {
-                                    checkmark.textContent = '✓';
+                                    checkmark.textContent = 'âœ“';
                                 }
                             }
                         });
@@ -3601,7 +3601,7 @@
                 const yearOptions = yearDropdown.querySelector('.dropdown-options');
                 const years = Array.from(yearsSet).sort((a, b) => b - a);
                 
-                let yearHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'yearDropdown\', \'\', \'Semua Tahun\')"><span class="checkmark">✓</span><span>Semua Tahun</span></button>';
+                let yearHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'yearDropdown\', \'\', \'Semua Tahun\')"><span class="checkmark">âœ“</span><span>Semua Tahun</span></button>';
                 years.forEach(year => {
                     yearHTML += `<button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'yearDropdown', '${year}', '${year}')"><span class="checkmark"></span><span>${year}</span></button>`;
                 });
@@ -3616,7 +3616,7 @@
                     '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
                 };
                 
-                let monthHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'monthDropdown\', \'\', \'Semua Bulan\')"><span class="checkmark">✓</span><span>Semua Bulan</span></button>';
+                let monthHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'monthDropdown\', \'\', \'Semua Bulan\')"><span class="checkmark">âœ“</span><span>Semua Bulan</span></button>';
                 const months = Array.from(monthsSet).sort();
                 months.forEach(month => {
                     monthHTML += `<button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'monthDropdown', '${month}', '${monthNames[month]}')"><span class="checkmark"></span><span>${monthNames[month]}</span></button>`;
@@ -3628,7 +3628,7 @@
                 const tokoDropdown = document.getElementById('tokoDropdown');
                 const tokoOptions = tokoDropdown.querySelector('.dropdown-options');
                 
-                let tokoHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'tokoDropdown\', \'\', \'Semua Toko\')"><span class="checkmark">✓</span><span>Semua Toko</span></button>';
+                let tokoHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'tokoDropdown\', \'\', \'Semua Toko\')"><span class="checkmark">âœ“</span><span>Semua Toko</span></button>';
                 tokoList.forEach(toko => {
                     const escaped = toko.replace(/'/g, "\\'");
                     tokoHTML += `<button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'tokoDropdown', '${escaped}', '${escaped}')"><span class="checkmark"></span><span>${toko}</span></button>`;
@@ -3640,7 +3640,7 @@
                 const supplierDropdown = document.getElementById('supplierDropdown');
                 const supplierOptions = supplierDropdown.querySelector('.dropdown-options');
                 
-                let supplierHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'supplierDropdown\', \'\', \'Semua Supplier\')"><span class="checkmark">✓</span><span>Semua Supplier</span></button>';
+                let supplierHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'supplierDropdown\', \'\', \'Semua Supplier\')"><span class="checkmark">âœ“</span><span>Semua Supplier</span></button>';
                 suppliers.forEach(supplier => {
                     const escaped = supplier.replace(/'/g, "\\'");
                     supplierHTML += `<button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'supplierDropdown', '${escaped}', '${escaped}')"><span class="checkmark"></span><span>${supplier}</span></button>`;
@@ -3775,7 +3775,7 @@
                 const yearOptions = yearDropdown.querySelector('.dropdown-options');
                 const years = Array.from(yearsSet).sort((a, b) => b - a);
                 
-                let yearHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'yearDropdown\', \'\', \'Semua Tahun\')"><span class="checkmark">✓</span><span>Semua Tahun</span></button>';
+                let yearHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'yearDropdown\', \'\', \'Semua Tahun\')"><span class="checkmark">âœ“</span><span>Semua Tahun</span></button>';
                 years.forEach(year => {
                     yearHTML += `<button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'yearDropdown', '${year}', '${year}')"><span class="checkmark"></span><span>${year}</span></button>`;
                 });
@@ -3790,7 +3790,7 @@
                     '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
                 };
                 
-                let monthHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'monthDropdown\', \'\', \'Semua Bulan\')"><span class="checkmark">✓</span><span>Semua Bulan</span></button>';
+                let monthHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'monthDropdown\', \'\', \'Semua Bulan\')"><span class="checkmark">âœ“</span><span>Semua Bulan</span></button>';
                 const months = Array.from(monthsSet).sort();
                 months.forEach(month => {
                     monthHTML += `<button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'monthDropdown', '${month}', '${monthNames[month]}')"><span class="checkmark"></span><span>${monthNames[month]}</span></button>`;
@@ -3802,7 +3802,7 @@
                 const tokoDropdown = document.getElementById('tokoDropdown');
                 const tokoOptions = tokoDropdown.querySelector('.dropdown-options');
                 
-                let tokoHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'tokoDropdown\', \'\', \'Semua Toko\')"><span class="checkmark">✓</span><span>Semua Toko</span></button>';
+                let tokoHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'tokoDropdown\', \'\', \'Semua Toko\')"><span class="checkmark">âœ“</span><span>Semua Toko</span></button>';
                 tokoList.forEach(toko => {
                     const escaped = toko.replace(/'/g, "\\'");
                     tokoHTML += `<button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'tokoDropdown', '${escaped}', '${escaped}')"><span class="checkmark"></span><span>${toko}</span></button>`;
@@ -3814,7 +3814,7 @@
                 const supplierDropdown = document.getElementById('supplierDropdown');
                 const supplierOptions = supplierDropdown.querySelector('.dropdown-options');
                 
-                let supplierHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'supplierDropdown\', \'\', \'Semua Supplier\')"><span class="checkmark">✓</span><span>Semua Supplier</span></button>';
+                let supplierHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'supplierDropdown\', \'\', \'Semua Supplier\')"><span class="checkmark">âœ“</span><span>Semua Supplier</span></button>';
                 suppliers.forEach(supplier => {
                     const escaped = supplier.replace(/'/g, "\\'");
                     supplierHTML += `<button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'supplierDropdown', '${escaped}', '${escaped}')"><span class="checkmark"></span><span>${supplier}</span></button>`;
@@ -3934,7 +3934,7 @@
                 const yearOptions = yearDropdown.querySelector('.dropdown-options');
                 const years = Array.from(yearsSet).sort((a, b) => b - a);
                 
-                let yearHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'yearDropdown\', \'\', \'Semua Tahun\')"><span class="checkmark">✓</span><span>Semua Tahun</span></button>';
+                let yearHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'yearDropdown\', \'\', \'Semua Tahun\')"><span class="checkmark">âœ“</span><span>Semua Tahun</span></button>';
                 years.forEach(year => {
                     yearHTML += `<button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'yearDropdown', '${year}', '${year}')"><span class="checkmark"></span><span>${year}</span></button>`;
                 });
@@ -3949,7 +3949,7 @@
                     '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
                 };
                 
-                let monthHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'monthDropdown\', \'\', \'Semua Bulan\')"><span class="checkmark">✓</span><span>Semua Bulan</span></button>';
+                let monthHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'monthDropdown\', \'\', \'Semua Bulan\')"><span class="checkmark">âœ“</span><span>Semua Bulan</span></button>';
                 const months = Array.from(monthsSet).sort();
                 months.forEach(month => {
                     monthHTML += `<button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'monthDropdown', '${month}', '${monthNames[month]}')"><span class="checkmark"></span><span>${monthNames[month]}</span></button>`;
@@ -3961,7 +3961,7 @@
                 const supplierDropdown = document.getElementById('supplierDropdown');
                 const supplierOptions = supplierDropdown.querySelector('.dropdown-options');
                 
-                let supplierHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'supplierDropdown\', \'\', \'Semua Supplier\')"><span class="checkmark">✓</span><span>Semua Supplier</span></button>';
+                let supplierHTML = '<button type="button" role="option" aria-selected="true" class="dropdown-option selected" onclick="selectOption(event, \'supplierDropdown\', \'\', \'Semua Supplier\')"><span class="checkmark">âœ“</span><span>Semua Supplier</span></button>';
                 suppliers.forEach(supplier => {
                     const escaped = supplier.replace(/'/g, "\\'");
                     supplierHTML += `<button type="button" role="option" aria-selected="false" class="dropdown-option" onclick="selectOption(event, 'supplierDropdown', '${escaped}', '${escaped}')"><span class="checkmark"></span><span>${supplier}</span></button>`;
@@ -4289,7 +4289,7 @@
                         <td>${total}</td>
                         <td>${inv.keterangan || '-'}</td>
                         <td style="text-align: center;">
-                            <button onclick="showAdminZonaDownloadMenu('${inv.faktur}', '${inv.id}')" style="background: none; border: none; cursor: pointer; color: var(--color-text-tertiary); font-size: 18px; padding: 6px 10px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 6px; transition: all 0.2s;" onmouseover="this.style.backgroundColor=document.body.classList.contains('dark-mode') ? '#334155' : '#f5f4fa'; this.style.color=document.body.classList.contains('dark-mode') ? '#cbd5e1' : '#3d3b6b';" onmouseout="this.style.backgroundColor='transparent'; this.style.color='var(--color-text-tertiary)';" title="Aksi">⋮</button>
+                            <button onclick="showAdminZonaDownloadMenu('${inv.faktur}', '${inv.id}')" style="background: none; border: none; cursor: pointer; color: var(--color-text-tertiary); font-size: 18px; padding: 6px 10px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 6px; transition: all 0.2s;" onmouseover="this.style.backgroundColor=document.body.classList.contains('dark-mode') ? '#334155' : '#f5f4fa'; this.style.color=document.body.classList.contains('dark-mode') ? '#cbd5e1' : '#3d3b6b';" onmouseout="this.style.backgroundColor='transparent'; this.style.color='var(--color-text-tertiary)';" title="Aksi">â‹®</button>
                         </td>
                     </tr>
                 `;
@@ -4463,7 +4463,7 @@
                 if (firstOption) {
                     firstOption.classList.add('selected');
                     const checkmark = firstOption.querySelector('.checkmark');
-                    if (checkmark) checkmark.textContent = '✓';
+                    if (checkmark) checkmark.textContent = 'âœ“';
                 }
             });
             
@@ -4491,7 +4491,7 @@
         // ============================================
         function showDownloadMenu(faktur) {
             Swal.fire({
-                title: '📥 Download Files',
+                title: 'ðŸ“¥ Download Files',
                 html: `<p>Fitur download sedang dalam pengembangan</p>`,
                 icon: 'info',
                 confirmButtonText: 'OK',
@@ -4762,7 +4762,7 @@
                 }
                 
                 const welcomeNameEl = document.getElementById('welcome-name');
-                if (welcomeNameEl) welcomeNameEl.textContent = `Selamat ${greeting}, ${username} 👋`;
+                if (welcomeNameEl) welcomeNameEl.textContent = `Selamat ${greeting}, ${username} ðŸ‘‹`;
                 
                 // Also update unified header .user-name (if it exists)
                 const unifiedUserEl = document.querySelector('.user-name');
@@ -4780,7 +4780,7 @@
                         year: 'numeric'
                     });
                     const roleLabel = zonaId !== 'N/A' ? `Admin Zona ${zonaId}` : 'Admin Zona';
-                    welcomeInfoEl.innerHTML = `${dateStr} <span style="margin: 0 6px; opacity: 0.45;">·</span> <span class="role-badge-green">${roleLabel}</span>`;
+                    welcomeInfoEl.innerHTML = `${dateStr} <span style="margin: 0 6px; opacity: 0.45;">Â·</span> <span class="role-badge-green">${roleLabel}</span>`;
                 }
 
                 // Load and display unread announcement count
@@ -4872,7 +4872,7 @@
                     }
                     // On error, use cached username or let unified-header handle it
                     const cachedUsername = localStorage.getItem('user_name') || 'User';
-                    welcomeNameEl.textContent = `Selamat ${greeting}, ${cachedUsername} 👋`;
+                    welcomeNameEl.textContent = `Selamat ${greeting}, ${cachedUsername} ðŸ‘‹`;
                     
                     // Also ensure unified header has the right name
                     const unifiedUserEl = document.querySelector('.user-name');
@@ -5150,7 +5150,7 @@
                                     text-align: center;
                                     backdrop-filter: blur(2px);
                                 ">
-                                <div style="font-size: 48px; margin-bottom: 12px; opacity: 0.7;">📄</div>
+                                <div style="font-size: 48px; margin-bottom: 12px; opacity: 0.7;">ðŸ“„</div>
                                 <p style="color: ${infoTextColor}; font-size: 14px; margin: 0; line-height: 1.6; font-weight: 500;">
                                     Belum ada file yang diupload
                                 </p>
@@ -5340,12 +5340,12 @@
             const isDarkMode = document.body.classList.contains('dark-mode');
             // Define file type styling
             const fileTypeColors = {
-                'invoice': { bg: isDarkMode ? '#3498db' : '#4a477f', icon: '📄', text: 'Invoice' },
-                'bukti_bayar': { bg: isDarkMode ? '#27ae60' : '#57548c', icon: '💰', text: 'Bukti Bayar' },
-                'faktur_pajak': { bg: isDarkMode ? '#9b59b6' : '#6b688c', icon: '📋', text: 'Faktur Pajak' }
+                'invoice': { bg: isDarkMode ? '#3498db' : '#4a477f', icon: 'ðŸ“„', text: 'Invoice' },
+                'bukti_bayar': { bg: isDarkMode ? '#27ae60' : '#57548c', icon: 'ðŸ’°', text: 'Bukti Bayar' },
+                'faktur_pajak': { bg: isDarkMode ? '#9b59b6' : '#6b688c', icon: 'ðŸ“‹', text: 'Faktur Pajak' }
             };
             
-            const colorConfig = fileTypeColors[fileType] || { bg: isDarkMode ? '#95a5a6' : '#3d3b6b', icon: '📎', text: 'File' };
+            const colorConfig = fileTypeColors[fileType] || { bg: isDarkMode ? '#95a5a6' : '#3d3b6b', icon: 'ðŸ“Ž', text: 'File' };
             
             // Show loading modal and execute download inside didOpen
             return new Promise((resolve) => {
@@ -6101,7 +6101,7 @@
             const displayName = user.name || user.username || 'Admin';
             const initial = displayName.charAt(0).toUpperCase();
             const zonaNama = (user.zonas && user.zonas.nama) ? user.zonas.nama : (user.zona_id ? `Zona ${user.zona_id}` : '');
-            const roleText = zonaNama ? `Admin Zona · ${zonaNama}` : 'Admin Zona';
+            const roleText = zonaNama ? `Admin Zona Â· ${zonaNama}` : 'Admin Zona';
 
             const nameEl = document.getElementById('azHeaderName');
             const roleEl = document.getElementById('azHeaderRole');
@@ -6462,7 +6462,7 @@
             const currentText = profilePasswordDiv.textContent;
             
             // Check if currently showing dots (hidden state)
-            if (currentText === '••••••••') {
+            if (currentText === 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢') {
                 // Password disimpan di sessionStorage (bukan localStorage) agar
                 // lebih aman: terhapus otomatis saat tab/browser ditutup.
                 // Fallback ke localStorage hanya untuk sesi login lama.
@@ -6481,7 +6481,7 @@
                 }
             } else {
                 // Hide password back to dots
-                profilePasswordDiv.textContent = '••••••••';
+                profilePasswordDiv.textContent = 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢';
                 profilePasswordDiv.style.fontFamily = 'inherit';
                 toggleBtn.innerHTML = '<i class="fas fa-eye"></i>';
             }
@@ -6654,7 +6654,7 @@
                 // Update password di sessionStorage (bukan localStorage) dan reset display
                 if (newPassword) {
                     try { sessionStorage.setItem('user_password', newPassword); } catch (e) {}
-                    document.getElementById('profilePassword').textContent = '••••••••';
+                    document.getElementById('profilePassword').textContent = 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢';
                 }
 
                 // Exit edit mode

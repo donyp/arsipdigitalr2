@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta charset="UTF-8">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNiIgZmlsbD0iIzdjM2FlZCIvPjx0ZXh0IHg9IjE2IiB5PSIyMyIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+QTwvdGV4dD48L3N2Zz4=">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Upload Invoice Merah | Pusat Arsip Anka</title>
     <meta name="description" content="Upload dokumen arsip ke Google Drive">
@@ -66,7 +66,7 @@
                     <div class="space-y-6 relative z-10">
                         <!-- Instructions -->
                         <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-6">
-                            <p class="text-xs font-bold text-yellow-800 uppercase tracking-widest mb-2">📋 Petunjuk Upload Invoice</p>
+                            <p class="text-xs font-bold text-yellow-800 uppercase tracking-widest mb-2">ðŸ“‹ Petunjuk Upload Invoice</p>
                             <ul class="text-xs text-yellow-700 space-y-1.5">
                                 <li class="flex items-start gap-2"><span class="text-green-600 font-bold">?</span> <span>File harus berformat <strong>PDF</strong></span></li>
                                 <li class="flex items-start gap-2"><span class="text-green-600 font-bold">?</span> <span>Nama file harus nomor faktur (contoh: <strong>835100310.pdf</strong>)</span></li>
@@ -112,7 +112,7 @@
                             <div class="flex items-center justify-between mb-3 px-1">
                                 <label class="text-xs font-bold text-gray-500 uppercase tracking-widest">Berkas
                                     Dokumen</label>
-                                <span class="text-[10px] text-gray-600 font-medium tracking-tight">Maks 25MB •
+                                <span class="text-[10px] text-gray-600 font-medium tracking-tight">Maks 25MB â€¢
                                     PDF/JPG/PNG</span>
                             </div>
                             <div id="drop-zone"
@@ -229,7 +229,7 @@
                     <div class="space-y-6 relative z-10">
                         <!-- Instructions -->
                         <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-6">
-                            <p class="text-xs font-bold text-yellow-800 uppercase tracking-widest mb-2">📋 Petunjuk Upload Invoice</p>
+                            <p class="text-xs font-bold text-yellow-800 uppercase tracking-widest mb-2">ðŸ“‹ Petunjuk Upload Invoice</p>
                             <ul class="text-xs text-yellow-700 space-y-1.5">
                                 <li class="flex items-start gap-2"><span class="text-green-600 font-bold">?</span> <span>File harus berformat <strong>PDF</strong></span></li>
                                 <li class="flex items-start gap-2"><span class="text-green-600 font-bold">?</span> <span>Nama file harus nomor faktur (contoh: <strong>835100310.pdf</strong>)</span></li>
@@ -346,7 +346,7 @@
             // Display files with loading status, then check each faktur
             listEl.innerHTML = invoiceFilesToUpload.map(f => `
                 <li class="flex items-center gap-3 p-3 bg-gray-50 rounded text-sm border border-gray-200">
-                    <span class="text-red-600 font-bold">⚠️</span>
+                    <span class="text-red-600 font-bold">âš ï¸</span>
                     <div class="flex-1">
                         <p class="font-bold text-gray-900">${f.name}</p>
                         <p class="text-xs text-gray-500">${(f.size / 1024 / 1024).toFixed(2)}MB</p>
@@ -385,16 +385,16 @@
                     
                     if (result.exists) {
                         // Found in daftar
-                        statusEl.innerHTML = '✅';
+                        statusEl.innerHTML = 'âœ…';
                         statusEl.title = `Found: ${result.data.toko} (${result.data.status})`;
                     } else {
                         // Not found in daftar
-                        statusEl.innerHTML = '❌';
+                        statusEl.innerHTML = 'âŒ';
                         statusEl.title = `Not in daftar (${faktur})`;
                     }
                 } catch (error) {
                     const statusEl = document.querySelector(`[data-filename="${file.name}"] span`);
-                    statusEl.innerHTML = '⛔';
+                    statusEl.innerHTML = 'â›”';
                     statusEl.title = 'Error checking faktur';
                 }
             }

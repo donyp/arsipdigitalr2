@@ -1,8 +1,8 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNiIgZmlsbD0iIzdjM2FlZCIvPjx0ZXh0IHg9IjE2IiB5PSIyMyIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+QTwvdGV4dD48L3N2Zz4=">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pengaturan Token Login | Arsip Digital ANKA</title>
     <!-- DARK MODE - Apply immediately to prevent flash -->
@@ -13,7 +13,7 @@
     <script src="/js/notification-system.js?v=2"></script>
     <style>
         /* ============================================================
-           DESIGN TOKENS — solid (tanpa glassmorphism / backdrop-filter)
+           DESIGN TOKENS â€” solid (tanpa glassmorphism / backdrop-filter)
            ============================================================ */
         :root {
             --color-bg-primary: #ffffff;
@@ -221,7 +221,7 @@
                     <!-- Header + Generate -->
                     <div class="flex items-center justify-between" style="flex-wrap: wrap; gap: 16px;">
                         <div>
-                            <h1 class="text-3xl font-bold text-gray-900">Token Login Harian 🔐</h1>
+                            <h1 class="text-3xl font-bold text-gray-900">Token Login Harian ðŸ”</h1>
                             <p class="text-gray-500 font-medium mt-1">Kelola token login harian (2FA via email) untuk admin zona, moderator &amp; super admin</p>
                         </div>
                         <button onclick="generateTokensNow()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition flex items-center gap-2 shadow-lg">
@@ -415,7 +415,7 @@
             tbody.innerHTML = rows.map(r => {
                 const role = roleLabel[r.role] || r.role;
                 const tokenCell = r.hasToken
-                    ? `<span class="chip">••••${escapeHtml(r.tokenPreview || '')}</span>`
+                    ? `<span class="chip">â€¢â€¢â€¢â€¢${escapeHtml(r.tokenPreview || '')}</span>`
                     : `<span class="text-gray-400">-</span>`;
                 const emailStatus = r.emailSent
                     ? `<div><span class="badge badge-success">Terkirim</span><div class="text-[11px] mt-1" style="color:var(--color-text-secondary);">${formatDate(r.emailSentAt)}</div></div>`

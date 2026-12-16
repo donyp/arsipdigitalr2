@@ -1,8 +1,8 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard | Arsip Digital ANKA</title>
     
@@ -609,7 +609,7 @@
 
         /* Explicitly fix the invoice header h2 */
         html[data-dark-mode="true"] #invoice-embed h2,
-        html[data-dark-mode="true"] [style*="📁 Daftar File Invoice"] {
+        html[data-dark-mode="true"] [style*="ðŸ“ Daftar File Invoice"] {
             color: var(--color-text-primary) !important;
         }
 
@@ -1626,7 +1626,7 @@
         }
 
         .status-badge::before {
-            content: "●";
+            content: "â—";
             margin-right: 6px;
         }
 
@@ -2238,7 +2238,7 @@
                                     <!-- Greeting text -->
                                     <h1 style="font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.2;margin:0 0 14px 0;color:var(--color-text-primary,#f1f5f9);">
                                         Selamat <span id="time-greeting" style="color:inherit;-webkit-text-fill-color:inherit;">Siang</span>,
-                                        <span id="dashboard-user-greeting" style="background:linear-gradient(135deg,#667eea,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">User</span><span style="color:var(--color-text-primary,#f1f5f9);-webkit-text-fill-color:var(--color-text-primary,#f1f5f9);">👋</span>
+                                        <span id="dashboard-user-greeting" style="background:linear-gradient(135deg,#667eea,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">User</span><span style="color:var(--color-text-primary,#f1f5f9);-webkit-text-fill-color:var(--color-text-primary,#f1f5f9);">ðŸ‘‹</span>
                                     </h1>
                                     <script>
                                         // Set greeting from localStorage IMMEDIATELY (before other scripts)
@@ -2297,9 +2297,9 @@
                                                 console.log('[Dashboard Greeting] Setting element text to:', userName);
                                                 if (el) {
                                                     el.textContent = userName;
-                                                    console.log('[Dashboard Greeting] ✅ Element updated successfully');
+                                                    console.log('[Dashboard Greeting] âœ… Element updated successfully');
                                                 } else {
-                                                    console.error('[Dashboard Greeting] ❌ Element not found!');
+                                                    console.error('[Dashboard Greeting] âŒ Element not found!');
                                                 }
 
                                                 // Retry with window.currentUser (real name from /api/auth/me) if still role-like
@@ -3052,7 +3052,7 @@
                 const msg = document.createElement('div');
                 msg.className = 'broadcast-message';
                 msg.innerHTML = `
-                    <span class="broadcast-icon">📢</span>
+                    <span class="broadcast-icon">ðŸ“¢</span>
                     <span>${broadcast.content}</span>
                 `;
                 
@@ -3396,7 +3396,7 @@
                     opt.classList.add('selected');
                     const checkmark = opt.querySelector('.checkmark');
                     if (checkmark) {
-                        checkmark.textContent = '✓';
+                        checkmark.textContent = 'âœ“';
                     }
                     foundOption = true;
                 }
@@ -3450,7 +3450,7 @@
                                     opt.classList.add('selected');
                                     const checkmark = opt.querySelector('.checkmark');
                                     if (checkmark) {
-                                        checkmark.textContent = '✓';
+                                        checkmark.textContent = 'âœ“';
                                     }
                                 }
                             });
@@ -3503,9 +3503,9 @@
                     const checkmark = option.querySelector('.checkmark');
                     if (!checkmark) return;
                     
-                    // Set checkmark to '✓' only for selected items, empty for others
+                    // Set checkmark to 'âœ“' only for selected items, empty for others
                     if (option.classList.contains('selected')) {
-                        checkmark.textContent = '✓';
+                        checkmark.textContent = 'âœ“';
                     } else {
                         checkmark.textContent = '';
                     }

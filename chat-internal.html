@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chat Internal | Arsip Digital ANKA</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
     <script src="/js/dark-mode-init.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -889,7 +889,7 @@
                 };
                 const role = roleMap[u.role] || u.role || 'User';
                 const zonaText = u.zona_name || (u.zona_id ? `Zona ${u.zona_id}` : '');
-                return zonaText ? `${role} · ${zonaText}` : role;
+                return zonaText ? `${role} Â· ${zonaText}` : role;
             }
 
             function formatLastSeen(iso) {
@@ -941,7 +941,7 @@
             function formatMessagePreview(content) {
                 const parsed = parseChatImageContent(content);
                 if (parsed.imageUrl) {
-                    return parsed.text ? `📷 Foto: ${parsed.text}` : '📷 Foto';
+                    return parsed.text ? `ðŸ“· Foto: ${parsed.text}` : 'ðŸ“· Foto';
                 }
                 return parsed.text;
             }
