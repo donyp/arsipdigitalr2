@@ -794,7 +794,21 @@ class SPARouter {
                 appElPad.style.setProperty('padding-top', '0px', 'important');
             }
             
-            // Sync page-specific external /css/ stylesheets (e.g. upload-theme.css)
+            // Inject page-specific styles into head first
+            const oldStyles = document.querySelectorAll('style[data-spa-page-style]');
+            oldStyles.forEach(style => style.remove());
+            const pageStyles = pageData.styles || [];
+            if (pageStyles.length > 0) {
+                pageStyles.forEach((styleData) => {
+                    const styleEl = document.createElement('style');
+                    styleEl.textContent = styleData.textContent;
+                    styleEl.setAttribute('data-spa-page-style', 'true');
+                    styleEl.setAttribute('data-page', path);
+                    document.head.appendChild(styleEl);
+                });
+            }
+
+            // Sync page-specific external /css/ stylesheets AFTER inline <style> so theme overrides win
             const targetStylesheets = pageData.stylesheetLinks || [];
             document.querySelectorAll('link[data-spa-page-stylesheet]').forEach(linkEl => {
                 const hrefAttr = linkEl.getAttribute('href') || '';
@@ -814,20 +828,6 @@ class SPARouter {
                     document.head.appendChild(linkEl);
                 }
             });
-
-            // Inject page-specific styles into head
-            const oldStyles = document.querySelectorAll('style[data-spa-page-style]');
-            oldStyles.forEach(style => style.remove());
-            const pageStyles = pageData.styles || [];
-            if (pageStyles.length > 0) {
-                pageStyles.forEach((styleData) => {
-                    const styleEl = document.createElement('style');
-                    styleEl.textContent = styleData.textContent;
-                    styleEl.setAttribute('data-spa-page-style', 'true');
-                    styleEl.setAttribute('data-page', path);
-                    document.head.appendChild(styleEl);
-                });
-            }
 
             // ============================================================
             // SIDEBAR TIDAK BOLEH DI-RENDER ULANG SAAT NAVIGASI SPA

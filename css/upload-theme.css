@@ -3,7 +3,8 @@
    Supports both Light Mode (white-blue glass) & Dark Mode (blue-black glass)
    ============================================================ */
 
-body {
+body,
+html[data-dark-mode="true"] body {
     background: var(--ds-canvas-gradient, var(--color-bg-primary)) !important;
     background-attachment: fixed !important;
     color: var(--color-text-primary) !important;
@@ -123,7 +124,8 @@ html[data-dark-mode="true"] .dropzone {
 #dropZone:hover,
 .dropzone:hover,
 #dropZone.dragover,
-.dropzone.dragover {
+.dropzone.dragover,
+.dropzone.drag-over {
     background: rgba(59, 130, 246, 0.08) !important;
     border-color: #3b82f6 !important;
 }
@@ -131,7 +133,8 @@ html[data-dark-mode="true"] .dropzone {
 html[data-dark-mode="true"] #dropZone:hover,
 html[data-dark-mode="true"] .dropzone:hover,
 html[data-dark-mode="true"] #dropZone.dragover,
-html[data-dark-mode="true"] .dropzone.dragover {
+html[data-dark-mode="true"] .dropzone.dragover,
+html[data-dark-mode="true"] .dropzone.drag-over {
     background: rgba(139, 92, 246, 0.10) !important;
     border-color: #a78bfa !important;
 }
