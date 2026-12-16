@@ -87,19 +87,19 @@
         <div id="sidebar"></div>
 
         <div id="main-content" style="flex: 1; min-width: 0; transition: all 300ms ease; display: flex; flex-direction: column;">
-            <!-- Header -->
-            <div class="bg-white sticky top-0 z-30 shadow-lg border-b border-gray-100" style="background: linear-gradient(135deg, rgba(102,126,234,.05) 0%, rgba(118,75,162,.05) 100%);">
-                <div class="px-6 py-6">
-                    <div class="flex items-center justify-between flex-wrap gap-4">
-                        <div>
-                            <h2 class="text-xs font-black text-gray-400 uppercase tracking-widest mb-2">WhatsApp Automation</h2>
-                            <h1 class="text-3xl font-black text-gray-900 flex items-center gap-3">
-                                <span class="text-4xl">🤖</span>
-                                <span>Dashboard Bot & Notifikasi</span>
-                            </h1>
-                            <p class="text-gray-600 font-medium mt-2">Setup bot WhatsApp, grup per zona, dan guard anti-ban</p>
+            <!-- Clean Transparent Header -->
+            <div class="px-6 pt-5 pb-2">
+                <div class="flex items-center justify-between flex-wrap gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(139, 92, 246, 0.16); border: 1px solid rgba(167, 139, 250, 0.28); color: #a78bfa; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 17px;">
+                            <i class="fas fa-robot" aria-hidden="true"></i>
                         </div>
-                        <div id="status-container" class="text-right">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900" style="letter-spacing: -0.02em;">Dashboard Bot & Notifikasi</h1>
+                            <p class="text-gray-600 text-sm mt-0.5">Setup bot WhatsApp, grup per zona, dan guard anti-ban</p>
+                        </div>
+                    </div>
+                    <div id="status-container" class="text-right">
                             <span id="bot-status-badge" class="badge badge-off"><i class="fas fa-circle"></i> <span>Memuat...</span></span>
                         </div>
                     </div>

@@ -251,6 +251,19 @@ class SPARouter {
         // Setup navigation listeners
         document.addEventListener('click', (e) => this.handleLinkClick(e));
 
+        // Prefetch valid SPA routes on hover so submenu switching is instant
+        document.addEventListener('mouseenter', (e) => {
+            if (!e.target || typeof e.target.closest !== 'function') return;
+            const link = e.target.closest('a[href]');
+            if (!link) return;
+            const href = this.normalizePath(link.getAttribute('href'));
+            if (href && this.isValidRoute(href) && !this.pageCache[href] && this.menuMapping[href]) {
+                this.fetchPageContent(this.menuMapping[href].url)
+                    .then(data => { if (data) this.pageCache[href] = data; })
+                    .catch(() => {});
+            }
+        }, true);
+
         // CSS animasi transisi (di-inject sekali, berlaku untuk semua halaman)
         this.installTransitionStyles();
         

@@ -178,34 +178,43 @@
             margin-top: 4px;
         }
 
-        /* TABS */
+        /* TABS - Glass Pill Container */
         .tabs {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 24px;
-            border-bottom: 2px solid var(--color-border);
+            background: var(--ds-surface-card, rgba(20, 23, 34, 0.46));
+            backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+            -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+            border: 1px solid var(--ds-border-subtle, rgba(255, 255, 255, 0.09));
+            border-radius: 14px;
+            padding: 5px;
+            display: inline-flex;
+            gap: 4px;
+            margin-bottom: 20px;
             flex-wrap: wrap;
+            box-shadow: var(--ds-glass-shadow);
         }
 
         .tab {
-            padding: 12px 16px;
-            background: none;
-            border: none;
-            border-bottom: 3px solid transparent;
+            padding: 9px 16px;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 10px;
             color: var(--color-text-secondary);
-            font-weight: 600;
-            font-size: 14px;
+            font-weight: 500;
+            font-size: 13.5px;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.2s ease;
         }
 
         .tab.active {
-            color: var(--color-primary);
-            border-bottom-color: var(--color-primary);
+            color: var(--color-text-primary);
+            font-weight: 600;
+            background: rgba(139, 92, 246, 0.22);
+            border-color: rgba(167, 139, 250, 0.36);
         }
 
-        .tab:hover {
+        .tab:hover:not(.active) {
             color: var(--color-text-primary);
+            background: rgba(255, 255, 255, 0.05);
         }
 
         /* CONTENT SECTIONS */
@@ -356,34 +365,37 @@
 
         .doc-summary-item {
             text-align: center;
-            padding: 12px 8px;
-            background: var(--color-bg-secondary);
-            border-radius: 8px;
-            border-left: 3px solid transparent;
+            padding: 10px 8px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+            border: 1px solid var(--ds-border-subtle, rgba(255, 255, 255, 0.08));
         }
 
         .doc-summary-item.valid {
-            border-left-color: var(--color-success);
+            background: rgba(16, 185, 129, 0.10);
+            border-color: rgba(52, 211, 153, 0.24);
         }
 
         .doc-summary-item.valid .doc-count {
-            color: var(--color-success);
+            color: #34d399;
         }
 
         .doc-summary-item.expiring {
-            border-left-color: var(--color-warning);
+            background: rgba(245, 158, 11, 0.10);
+            border-color: rgba(251, 191, 36, 0.24);
         }
 
         .doc-summary-item.expiring .doc-count {
-            color: var(--color-warning);
+            color: #fbbf24;
         }
 
         .doc-summary-item.expired {
-            border-left-color: var(--color-error);
+            background: rgba(239, 68, 68, 0.10);
+            border-color: rgba(248, 113, 113, 0.24);
         }
 
         .doc-summary-item.expired .doc-count {
-            color: var(--color-error);
+            color: #fca5a5;
         }
 
         .doc-count {

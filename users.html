@@ -121,41 +121,33 @@
 
         <!-- Main Content -->
         <div id="main-content" style="flex: 1; min-width: 0; transition: all 300ms ease; display: flex; flex-direction: column;">
-            <!-- Header -->
-            <div style="position:sticky;top:0;z-index:30;background:var(--color-bg-secondary);border-bottom:1px solid var(--color-border);box-shadow:0 2px 8px rgba(0,0,0,0.08);">
-                <div style="padding:16px 24px;">
-                    <p style="font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--color-text-secondary);margin:0;">👥 Manajemen User</p>
-                </div>
-            </div>
-
             <!-- Main Content -->
             <div class="p-6">
-                <div class="space-y-6">
+                <div class="space-y-5">
                     <!-- Page Header -->
-                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:8px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:4px;">
                         <div>
-                            <h1 style="font-size:clamp(24px,3.5vw,36px);font-weight:800;margin:0 0 8px 0;color:var(--color-text-primary);">Manajemen User</h1>
-                            <p style="font-size:14px;color:var(--color-text-secondary);margin:0;font-weight:500;">Kelola akses dan hak istimewa pengguna sistem</p>
+                            <h1 style="font-size:1.5rem;font-weight:700;margin:0 0 4px 0;color:var(--color-text-primary);letter-spacing:-0.02em;">Manajemen User</h1>
+                            <p style="font-size:13.5px;color:var(--color-text-secondary);margin:0;">Kelola akses dan hak istimewa pengguna sistem</p>
                         </div>
                         <button onclick="openUserModal()" 
                                 style="
-                                    background:linear-gradient(135deg,#667eea,#764ba2);
-                                    color:white;
-                                    border:none;
-                                    padding:12px 24px;
-                                    border-radius:12px;
-                                    font-weight:700;
-                                    font-size:14px;
+                                    background:rgba(139,92,246,0.22);
+                                    color:#c4b5fd;
+                                    border:1px solid rgba(167,139,250,0.36);
+                                    padding:10px 18px;
+                                    border-radius:10px;
+                                    font-weight:600;
+                                    font-size:13px;
                                     cursor:pointer;
                                     display:flex;
                                     align-items:center;
                                     gap:8px;
-                                    transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
-                                    box-shadow:0 4px 16px rgba(102,126,234,0.3);
+                                    transition:all 0.2s ease;
                                     white-space:nowrap;
                                 "
-                                onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(102,126,234,0.4)';"
-                                onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 16px rgba(102,126,234,0.3)';">
+                                onmouseover="this.style.background='rgba(139,92,246,0.34)';this.style.color='#ffffff';"
+                                onmouseout="this.style.background='rgba(139,92,246,0.22)';this.style.color='#c4b5fd';">
                             <i class="fas fa-plus" style="font-size:12px;"></i>
                             Tambah User
                         </button>

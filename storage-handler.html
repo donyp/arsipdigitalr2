@@ -423,21 +423,18 @@
         </div>
 
         <!-- Stats -->
-        <div class="stats" id="stats" style="display: none;">
-            <div class="stat-card">
-                <div class="stat-icon"><i class="fas fa-database"></i></div>
+        <div class="stats" id="stats" style="display: none; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px;">
+            <div class="card stat-card-compact">
                 <div class="stat-label">Total Size</div>
                 <div class="stat-value" id="statTotalSize">-</div>
                 <div class="stat-subvalue" id="statTotalFiles">- files</div>
             </div>
-            <div class="stat-card success">
-                <div class="stat-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+            <div class="card stat-card-compact">
                 <div class="stat-label">Today Upload</div>
                 <div class="stat-value" id="statTodayUpload">-</div>
                 <div class="stat-subvalue" id="statTodayUploadCount">- files</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-icon"><i class="fas fa-chart-pie"></i></div>
+            <div class="card stat-card-compact">
                 <div class="stat-label">Today Used</div>
                 <div class="stat-value" id="statTodayUsed">-</div>
                 <div class="stat-subvalue" id="statTodayUsedCount">- changes</div>

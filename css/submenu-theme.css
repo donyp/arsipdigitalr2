@@ -123,12 +123,18 @@ html[data-dark-mode="true"] #main-content .bg-white:not(.sticky) {
     border-color: var(--ds-border-subtle) !important;
 }
 
+#main-content .stat-card::before {
+    display: none !important;
+}
+
 /* Compact Stat Cards matching Dashboard Total Penjualan */
 #main-content .stat-card-compact {
     padding: 14px 18px !important;
     border-radius: 14px !important;
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
     gap: 4px;
 }
 #main-content .stat-card-compact .stat-label {
@@ -136,12 +142,21 @@ html[data-dark-mode="true"] #main-content .bg-white:not(.sticky) {
     font-weight: 500;
     color: var(--color-text-secondary) !important;
     line-height: 1.2;
+    margin: 0 !important;
+    text-transform: none !important;
+    letter-spacing: normal !important;
 }
 #main-content .stat-card-compact .stat-value {
     font-size: 22px;
     font-weight: 700;
     color: var(--color-text-primary) !important;
     line-height: 1.2;
+    margin: 2px 0 0 0 !important;
+}
+#main-content .stat-card-compact .stat-subvalue {
+    font-size: 11.5px;
+    color: var(--color-text-secondary) !important;
+    margin-top: 2px;
 }
 
 /* Typography contrast in both themes */
