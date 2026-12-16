@@ -90,7 +90,7 @@
                 background: transparent !important;
                 color: #f1f5f9;
                 font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-                min-height: 100vh;
+                min-height: 100%;
                 height: auto !important;
             }
 
