@@ -922,11 +922,27 @@ ${msg.message || 'N/A'}
             if (!confirm(`Tandai semua pesan aktif (${zonaIds.length} zona) sebagai sudah terkirim?`)) {
                 return;
             }
+
+            const btn = document.querySelector('.btn-mark-all');
+            const originalHTML = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.style.opacity = '0.7';
+                btn.style.pointerEvents = 'none';
+                btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i><span>Memproses (${zonaIds.length} zona)...</span>`;
+            }
+
             try {
                 let total = 0;
-                for (const zonaId of zonaIds) {
-                    const res = await API.post('/api/whatsapp/mark-invoice-zona-sent', { zona_id: zonaId });
-                    total += (res && res.count) ? res.count : 0;
+                const BATCH_SIZE = 6;
+                for (let i = 0; i < zonaIds.length; i += BATCH_SIZE) {
+                    const batch = zonaIds.slice(i, i + BATCH_SIZE);
+                    const results = await Promise.all(
+                        batch.map(zonaId => API.post('/api/whatsapp/mark-invoice-zona-sent', { zona_id: zonaId }))
+                    );
+                    for (const res of results) {
+                        total += (res && res.count) ? res.count : 0;
+                    }
                 }
                 await loadMessages();
                 if (typeof Toast !== 'undefined') {
@@ -939,6 +955,13 @@ ${msg.message || 'N/A'}
                     Toast.error('Error: ' + err.message);
                 } else {
                     Notify.error('Error: ' + err.message);
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.style.opacity = '';
+                    btn.style.pointerEvents = '';
+                    btn.innerHTML = originalHTML;
                 }
             }
         }
