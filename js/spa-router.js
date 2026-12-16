@@ -794,13 +794,33 @@ class SPARouter {
                 appElPad.style.setProperty('padding-top', '0px', 'important');
             }
             
+            // Sync page-specific external /css/ stylesheets (e.g. upload-theme.css)
+            const targetStylesheets = pageData.stylesheetLinks || [];
+            document.querySelectorAll('link[data-spa-page-stylesheet]').forEach(linkEl => {
+                const hrefAttr = linkEl.getAttribute('href') || '';
+                if (!targetStylesheets.includes(hrefAttr)) {
+                    linkEl.remove();
+                }
+            });
+            const existingLinkHrefs = Array.from(document.querySelectorAll('head link[rel="stylesheet"]'))
+                .map(l => (l.getAttribute('href') || '').split('?')[0]);
+            targetStylesheets.forEach(href => {
+                const cleanHref = href.split('?')[0];
+                if (!existingLinkHrefs.includes(cleanHref)) {
+                    const linkEl = document.createElement('link');
+                    linkEl.rel = 'stylesheet';
+                    linkEl.href = href;
+                    linkEl.setAttribute('data-spa-page-stylesheet', 'true');
+                    document.head.appendChild(linkEl);
+                }
+            });
+
             // Inject page-specific styles into head
+            const oldStyles = document.querySelectorAll('style[data-spa-page-style]');
+            oldStyles.forEach(style => style.remove());
             const pageStyles = pageData.styles || [];
             if (pageStyles.length > 0) {
-                // First, remove any old page-specific styles to avoid conflicts
-                const oldStyles = document.querySelectorAll('style[data-spa-page-style]');
-                oldStyles.forEach(style => style.remove());
-                pageStyles.forEach((styleData, index) => {
+                pageStyles.forEach((styleData) => {
                     const styleEl = document.createElement('style');
                     styleEl.textContent = styleData.textContent;
                     styleEl.setAttribute('data-spa-page-style', 'true');
@@ -1257,18 +1277,22 @@ class SPARouter {
                 type: script.type
             }));
 
-            // Also extract styles from head (for pages with custom styling)
+            // Also extract styles and local /css/ stylesheets from head
             const allStyles = Array.from(doc.querySelectorAll('style'));
             const styleData = allStyles.map(style => ({
                 textContent: style.textContent,
                 type: style.type || 'text/css'
             }));
+            const stylesheetLinks = Array.from(doc.querySelectorAll('head link[rel="stylesheet"]'))
+                .map(link => link.getAttribute('href') || '')
+                .filter(href => href.startsWith('/css/'));
 
             // Return HTML, script data, style data, dan layout
             return {
                 html: contentHtml,
                 scripts: scriptData,
                 styles: styleData,
+                stylesheetLinks: stylesheetLinks,
                 modalsHtml: modalsHtml,
                 modalIds: modalIds,
                 hasUnifiedHeader: html.indexOf('unified-header.js') >= 0,
