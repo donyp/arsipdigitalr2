@@ -64,7 +64,7 @@
                 --ds-canvas-gradient:
                     radial-gradient(ellipse 42% 36% at 14% 8%, rgba(40, 39, 98, 0.92) 0%, transparent 70%),
                     radial-gradient(ellipse 46% 36% at 88% 10%, rgba(56, 35, 82, 0.92) 0%, transparent 70%),
-                    radial-gradient(ellipse 52% 38% at 54% 94%, rgba(19, 36, 64, 0.92) 0%, transparent 72%),
+                    radial-gradient(ellipse 56% 42% at 54% 96%, rgba(22, 48, 88, 0.95) 0%, transparent 72%),
                     linear-gradient(180deg, #121324 0%, #0b0e14 42%, #0b0e14 100%);
                 --color-bg-primary: rgba(24, 28, 37, 0.74);
                 --color-bg-secondary: rgba(27, 32, 38, 0.74);
@@ -77,18 +77,21 @@
             }
             
             html {
-                background-color: #0b0e15;
+                background: var(--ds-canvas-gradient) !important;
+                background-attachment: fixed !important;
+                min-height: 100%;
+                height: auto !important;
                 font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             }
             
             body,
             body.bg-gray-50,
             html[data-dark-mode="true"] body {
-                background: var(--ds-canvas-gradient) !important;
-                background-attachment: fixed !important;
+                background: transparent !important;
                 color: #f1f5f9;
                 font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
                 min-height: 100vh;
+                height: auto !important;
             }
 
             #app,

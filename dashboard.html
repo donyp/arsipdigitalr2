@@ -927,13 +927,15 @@
             background: var(--color-bg-tertiary) !important;
         }
 
-        /* Fix invoice table horizontal borders visibility in dark mode */
+        /* Clean invoice table borders matching reference card */
         html[data-dark-mode="true"] .invoice-table {
-            border-color: #475569 !important;
+            border: none !important;
+            box-shadow: none !important;
         }
 
         html[data-dark-mode="true"] .invoice-table thead {
-            border-bottom: 2px solid #3b82f6 !important;
+            background: rgba(255, 255, 255, 0.03) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
         }
 
         html[data-dark-mode="true"] [style*="padding: 12px"] td {
@@ -946,16 +948,11 @@
             opacity: 1 !important;
         }
 
-        body {
-            background: var(--ds-canvas-gradient, #0b0e15);
-            background-attachment: fixed;
-            color: var(--color-text-primary);
-            transition: background 0.15s ease, color 0.15s ease;
-        }
-
+        body,
         body.bg-gray-50 {
-            background: var(--ds-canvas-gradient, #0b0e15) !important;
-            background-attachment: fixed !important;
+            background: transparent !important;
+            color: var(--color-text-primary);
+            transition: color 0.15s ease;
         }
 
         /* Ensure all content is visible */
@@ -970,8 +967,8 @@
             margin: 0;
             padding: 0;
             width: 100%;
-            height: 100%;
             min-height: 100vh;
+            height: auto;
         }
 
         /* Prevent layout shift from the start */
@@ -1516,14 +1513,14 @@
         }
 
         html[data-dark-mode="true"] .invoice-table {
-            border: 2px solid #475569 !important;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.3) !important;
+            border: none !important;
+            box-shadow: none !important;
         }
 
         .invoice-table thead {
-            background: linear-gradient(135deg, #1f2937, #374151);
+            background: rgba(255, 255, 255, 0.03);
             color: white;
-            border-bottom: 2px solid #3b82f6;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
             position: relative;
             z-index: 1;
         }
@@ -1534,8 +1531,8 @@
         }
 
         html[data-dark-mode="true"] .invoice-table thead {
-            background: linear-gradient(135deg, #1e293b, #334155) !important;
-            border-bottom: 2px solid #60a5fa !important;
+            background: rgba(255, 255, 255, 0.03) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
         }
 
         .invoice-table th {
@@ -2670,7 +2667,7 @@
                                         <th style="padding: 16px 18px; text-align: center; font-weight: 700; font-size: 11px; text-transform: uppercase; color: #3d3b6b; letter-spacing: 0.08em; width: 7%;">Aksi</th>
                                     </tr>
                                 </thead>
-                                <tbody id="invoiceTableBody" style="border-top: 1px solid #e5e7eb;">
+                                <tbody id="invoiceTableBody">
                                     <tr>
                                         <td colspan="10" style="text-align: center; padding: 60px 40px;">
                                             <div style="display: flex; flex-direction: column; align-items: center; gap: 16px;">
@@ -2692,10 +2689,10 @@
                                 }
                             </style>
                             
-                            <!-- Modern Pagination Section with Glassmorphism -->
-                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; background: linear-gradient(135deg, rgba(102, 126, 234, 0.03) 0%, rgba(118, 75, 162, 0.03) 100%); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-top: 2px solid rgba(102, 126, 234, 0.2); border-radius: 0 0 12px 12px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);">
-                                <div style="color: var(--color-text-secondary); font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
-                                    <i class="fas fa-info-circle" style="color: #667eea;"></i>
+                            <!-- Pagination Section (matching clean reference box) -->
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding: 14px 20px; background: var(--ds-surface-card, rgba(24, 28, 37, 0.74)); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px;">
+                                <div style="color: #9ca3af; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px;">
+                                    <i class="fas fa-info-circle" style="color: #60a5fa;" aria-hidden="true"></i>
                                     <span id="paginationInfo">Menampilkan 0 - 0 dari 0 invoice</span>
                                 </div>
                                 <div style="display: flex; gap: 10px;">
