@@ -78,6 +78,26 @@ function createUnifiedHeader(options = {}) {
                     <i class="${btn.icon}"></i>
                 </button>
                 `).join('')}
+
+                <div class="header-profile-wrap" id="header-profile-wrap" style="display: none;">
+                    <button type="button" class="header-profile-pill" id="header-profile-pill" title="Profil Saya">
+                        <div class="header-profile-avatar" id="header-profile-avatar">U</div>
+                        <div class="header-profile-info">
+                            <span class="header-profile-name" id="header-profile-name">User</span>
+                            <span class="header-profile-role" id="header-profile-role">-</span>
+                        </div>
+                    </button>
+                    <div class="header-profile-dropdown" id="header-profile-dropdown">
+                        <div class="header-profile-dd-head">
+                            <div class="header-profile-dd-name" id="header-profile-dd-name">User</div>
+                            <div class="header-profile-dd-sub" id="header-profile-dd-sub">-</div>
+                        </div>
+                        <button type="button" class="header-profile-dd-item" id="header-open-profile-modal-btn">
+                            <i class="fas fa-user-cog" style="width: 16px; opacity: 0.85;"></i>
+                            <span>Profil</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     `;
@@ -184,6 +204,11 @@ function initializeUnifiedHeader(options = {}) {
 
     // Load user greeting
     loadUserGreeting();
+
+    // Initialize header profile pill + dropdown + modal (for moderator & super_admin)
+    if (typeof initHeaderProfileWidget === 'function') {
+        initHeaderProfileWidget();
+    }
 }
 
 function updateDateTime() {
@@ -591,3 +616,406 @@ window.addEventListener('pageshow', function (event) {
         if (app) app.style.setProperty('padding-top', '0px', 'important');
     }
 });
+
+// ============================================================
+// HEADER PROFILE PILL + DROPDOWN + VIEW PROFILE MODAL (MODERATOR & SUPER ADMIN)
+// ============================================================
+function initHeaderProfileWidget() {
+    const wrap = document.getElementById('header-profile-wrap');
+    const pill = document.getElementById('header-profile-pill');
+    const dropdown = document.getElementById('header-profile-dropdown');
+    const openModalBtn = document.getElementById('header-open-profile-modal-btn');
+    if (!wrap || !pill || !dropdown) return;
+
+    function readLocalUser() {
+        try {
+            if (window.currentUser && window.currentUser.role) return window.currentUser;
+            const raw = localStorage.getItem('user') || localStorage.getItem('user_info');
+            return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function applyUserToHeader(user) {
+        if (!user) return;
+        const role = String(user.role || '').toLowerCase();
+        // Khusus akun moderator dan super_admin
+        if (role !== 'moderator' && role !== 'super_admin') {
+            wrap.style.display = 'none';
+            return;
+        }
+        wrap.style.display = 'inline-flex';
+
+        const displayName = user.name || user.username || 'User';
+        const shortName = displayName.split(/\s+/)[0] || displayName;
+        const roleLabel = formatRoleLabel(role);
+        const initial = displayName.charAt(0).toUpperCase();
+
+        const nameEl = document.getElementById('header-profile-name');
+        const roleEl = document.getElementById('header-profile-role');
+        const ddNameEl = document.getElementById('header-profile-dd-name');
+        const ddSubEl = document.getElementById('header-profile-dd-sub');
+        const avatarEl = document.getElementById('header-profile-avatar');
+
+        if (nameEl) nameEl.textContent = shortName;
+        if (roleEl) roleEl.textContent = roleLabel;
+        if (ddNameEl) ddNameEl.textContent = displayName;
+        if (ddSubEl) {
+            ddSubEl.textContent = user.zona_id ? `${roleLabel} · Zona ${user.zona_id}` : roleLabel;
+        }
+        if (avatarEl) {
+            if (user.avatar && user.avatar !== 'null' && user.avatar !== 'undefined') {
+                const img = document.createElement('img');
+                img.src = user.avatar;
+                img.alt = '';
+                img.onerror = () => { avatarEl.textContent = initial; };
+                avatarEl.innerHTML = '';
+                avatarEl.appendChild(img);
+            } else {
+                avatarEl.textContent = initial;
+            }
+        }
+    }
+
+    const initialUser = readLocalUser();
+    applyUserToHeader(initialUser);
+
+    // Refresh latest avatar & name from /api/auth/me once per page load
+    const token = localStorage.getItem('jwt_token') || localStorage.getItem('token');
+    if (token) {
+        fetch('/api/auth/me', { headers: { 'Authorization': `Bearer ${token}` } })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+                const u = data && (data.user || data);
+                if (u && u.role) {
+                    window._unifiedProfileUser = u;
+                    try {
+                        const existing = JSON.parse(localStorage.getItem('user') || '{}');
+                        localStorage.setItem('user', JSON.stringify(Object.assign(existing, u)));
+                    } catch (_) {}
+                    applyUserToHeader(u);
+                }
+            })
+            .catch(() => {});
+    }
+
+    pill.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = dropdown.classList.toggle('open');
+        pill.classList.toggle('open', isOpen);
+    });
+
+    if (!window._headerProfileDocClickBound) {
+        window._headerProfileDocClickBound = true;
+        document.addEventListener('click', (e) => {
+            const w = document.getElementById('header-profile-wrap');
+            const dd = document.getElementById('header-profile-dropdown');
+            const p = document.getElementById('header-profile-pill');
+            if (w && dd && !w.contains(e.target)) {
+                dd.classList.remove('open');
+                if (p) p.classList.remove('open');
+            }
+        });
+    }
+
+    if (openModalBtn) {
+        openModalBtn.addEventListener('click', () => {
+            dropdown.classList.remove('open');
+            pill.classList.remove('open');
+            openUnifiedProfileModal(window._unifiedProfileUser || readLocalUser(), applyUserToHeader);
+        });
+    }
+}
+
+function openUnifiedProfileModal(user, onAvatarUpdated) {
+    if (!user) return;
+    let overlay = document.getElementById('unified-profile-modal-overlay');
+    if (overlay) overlay.remove();
+
+    const displayName = user.name || user.username || 'User';
+    const initial = displayName.charAt(0).toUpperCase();
+    const roleLabel = formatRoleLabel(user.role);
+    const memberSince = user.created_at
+        ? new Date(user.created_at).toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })
+        : '-';
+
+    overlay = document.createElement('div');
+    overlay.id = 'unified-profile-modal-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:10040;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,20,0.68);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);';
+
+    overlay.innerHTML = `
+        <div style="width:100%;max-width:430px;border-radius:24px;overflow:hidden;background:var(--ds-surface-card,rgba(34,36,44,0.88));border:1px solid var(--ds-border-subtle,rgba(255,255,255,0.12));box-shadow:var(--ds-glass-shadow,0 24px 60px rgba(0,0,0,0.5));backdrop-filter:blur(26px) saturate(165%);-webkit-backdrop-filter:blur(26px) saturate(165%);color:var(--color-text-primary,#f4f4f5);font-family:Inter,sans-serif;">
+            <!-- Top Banner (distinct vertical card style) -->
+            <div style="height:76px;position:relative;background:linear-gradient(135deg,rgba(59,130,246,0.32),rgba(99,102,241,0.28));border-bottom:1px solid var(--ds-border-subtle,rgba(255,255,255,0.08));">
+                <button type="button" id="upm-close-btn" style="position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:10px;background:var(--ds-surface-pill,rgba(255,255,255,0.10));border:1px solid var(--ds-border-subtle,rgba(255,255,255,0.14));color:var(--color-text-primary);cursor:pointer;display:flex;align-items:center;justify-content:center;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Centered Overlapping Avatar -->
+            <div style="padding:0 24px 24px;text-align:center;">
+                <div style="position:relative;display:inline-block;margin-top:-42px;cursor:pointer;" id="upm-avatar-trigger" title="Ganti foto profil">
+                    <div id="upm-avatar-box" style="width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;font-size:32px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;border:3px solid var(--ds-surface-card,#22242c);box-shadow:0 10px 26px rgba(37,99,235,0.35);"></div>
+                    <span style="position:absolute;right:0;bottom:2px;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;border:2px solid rgba(255,255,255,0.85);">
+                        <i class="fas fa-camera"></i>
+                    </span>
+                </div>
+                <input type="file" id="upm-avatar-input" accept="image/png,image/jpeg,.png,.jpg,.jpeg" style="display:none;">
+
+                <div style="display:flex;justify-content:center;gap:8px;margin:10px 0 12px;">
+                    <button type="button" id="upm-change-photo-btn" style="background:var(--ds-surface-pill);border:1px solid var(--ds-border-control);color:var(--color-text-primary);font-size:11.5px;font-weight:600;padding:4px 12px;border-radius:9999px;cursor:pointer;">Ubah Foto</button>
+                    <button type="button" id="upm-delete-photo-btn" style="display:none;background:rgba(239,68,68,0.14);border:1px solid rgba(248,113,113,0.30);color:#f87171;font-size:11.5px;font-weight:600;padding:4px 12px;border-radius:9999px;cursor:pointer;">Hapus Foto</button>
+                </div>
+
+                <h3 style="margin:0 0 4px;font-size:18px;font-weight:700;color:var(--color-text-primary);">${displayName}</h3>
+                <div style="display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:9999px;font-size:11.5px;font-weight:600;background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.30);color:#34d399;margin-bottom:18px;">
+                    <span style="width:6px;height:6px;border-radius:50%;background:#22c55e;"></span>
+                    <span>${roleLabel}</span>
+                </div>
+
+                <!-- 2x2 Info Grid -->
+                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left;">
+                    <div style="padding:11px 13px;border-radius:12px;background:var(--ds-surface-pill);border:1px solid var(--ds-border-subtle);">
+                        <div style="font-size:10.5px;font-weight:600;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:3px;">Email</div>
+                        <div style="font-size:12.5px;font-weight:600;color:var(--color-text-primary);word-break:break-all;">${user.email || '-'}</div>
+                    </div>
+                    <div style="padding:11px 13px;border-radius:12px;background:var(--ds-surface-pill);border:1px solid var(--ds-border-subtle);">
+                        <div style="font-size:10.5px;font-weight:600;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:3px;">Username</div>
+                        <div style="font-size:12.5px;font-weight:600;color:var(--color-text-primary);">${user.username || '-'}</div>
+                    </div>
+                    <div style="padding:11px 13px;border-radius:12px;background:var(--ds-surface-pill);border:1px solid var(--ds-border-subtle);">
+                        <div style="font-size:10.5px;font-weight:600;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:3px;">Role</div>
+                        <div style="font-size:12.5px;font-weight:600;color:var(--color-text-primary);">${roleLabel}</div>
+                    </div>
+                    <div style="padding:11px 13px;border-radius:12px;background:var(--ds-surface-pill);border:1px solid var(--ds-border-subtle);">
+                        <div style="font-size:10.5px;font-weight:600;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:3px;">Bergabung</div>
+                        <div style="font-size:12.5px;font-weight:600;color:var(--color-text-primary);">${memberSince}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    function renderModalAvatar(avatarUrl) {
+        const box = document.getElementById('upm-avatar-box');
+        const delBtn = document.getElementById('upm-delete-photo-btn');
+        if (!box) return;
+        if (avatarUrl && avatarUrl !== 'null' && avatarUrl !== 'undefined') {
+            const img = document.createElement('img');
+            img.src = avatarUrl;
+            img.alt = '';
+            img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;';
+            img.onerror = () => {
+                box.textContent = initial;
+                if (delBtn) delBtn.style.display = 'none';
+            };
+            box.innerHTML = '';
+            box.appendChild(img);
+            if (delBtn) delBtn.style.display = 'inline-block';
+        } else {
+            box.textContent = initial;
+            if (delBtn) delBtn.style.display = 'none';
+        }
+    }
+
+    renderModalAvatar(user.avatar);
+
+    const closeModal = () => { if (overlay.parentNode) overlay.remove(); };
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+    document.getElementById('upm-close-btn').addEventListener('click', closeModal);
+
+    const fileInput = document.getElementById('upm-avatar-input');
+    document.getElementById('upm-avatar-trigger').addEventListener('click', () => fileInput.click());
+    document.getElementById('upm-change-photo-btn').addEventListener('click', () => fileInput.click());
+
+    const showNotice = (msg, isErr) => {
+        if (typeof toastr !== 'undefined') {
+            isErr ? toastr.error(msg) : toastr.success(msg);
+        } else if (typeof Swal !== 'undefined') {
+            Swal.fire({ icon: isErr ? 'error' : 'success', title: isErr ? 'Perhatian' : 'Berhasil', text: msg, timer: 2000, showConfirmButton: false });
+        } else {
+            alert(msg);
+        }
+    };
+
+    fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg'];
+        const isAllowedExt = /\.(png|jpe?g)$/i.test(file.name || '');
+        if (!allowedTypes.includes((file.type || '').toLowerCase()) && !isAllowedExt) {
+            showNotice('Format foto hanya mendukung PNG atau JPG.', true);
+            fileInput.value = '';
+            return;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+            showNotice('Ukuran foto maksimal 2 MB.', true);
+            fileInput.value = '';
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            openUnifiedAvatarCropper(ev.target.result, (newAvatarUrl) => {
+                user.avatar = newAvatarUrl;
+                window._unifiedProfileUser = user;
+                try {
+                    const saved = JSON.parse(localStorage.getItem('user') || '{}');
+                    saved.avatar = newAvatarUrl;
+                    localStorage.setItem('user', JSON.stringify(saved));
+                } catch (_) {}
+                renderModalAvatar(newAvatarUrl);
+                if (typeof onAvatarUpdated === 'function') onAvatarUpdated(user);
+                showNotice('Foto profil berhasil diperbarui', false);
+            }, (errMsg) => showNotice(errMsg, true));
+        };
+        reader.readAsDataURL(file);
+        fileInput.value = '';
+    });
+
+    document.getElementById('upm-delete-photo-btn').addEventListener('click', async () => {
+        const btn = document.getElementById('upm-delete-photo-btn');
+        btn.disabled = true;
+        btn.textContent = 'Menghapus...';
+        try {
+            const token = localStorage.getItem('jwt_token') || localStorage.getItem('token');
+            const res = await fetch('/api/profile/avatar', {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Gagal menghapus foto profil');
+            user.avatar = null;
+            window._unifiedProfileUser = user;
+            try {
+                const saved = JSON.parse(localStorage.getItem('user') || '{}');
+                saved.avatar = null;
+                localStorage.setItem('user', JSON.stringify(saved));
+            } catch (_) {}
+            renderModalAvatar(null);
+            if (typeof onAvatarUpdated === 'function') onAvatarUpdated(user);
+            showNotice('Foto profil dihapus, kembali ke inisial', false);
+        } catch (err) {
+            showNotice(err.message, true);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Hapus Foto';
+        }
+    });
+}
+
+function openUnifiedAvatarCropper(dataUrl, onSuccess, onError) {
+    const existing = document.getElementById('unified-avatar-crop-overlay');
+    if (existing) existing.remove();
+
+    const cropOverlay = document.createElement('div');
+    cropOverlay.id = 'unified-avatar-crop-overlay';
+    cropOverlay.style.cssText = 'position:fixed;inset:0;z-index:10060;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,20,0.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);';
+    cropOverlay.innerHTML = `
+        <div style="width:100%;max-width:380px;border-radius:22px;padding:22px;background:var(--ds-surface-card,rgba(34,36,44,0.92));border:1px solid var(--ds-border-subtle,rgba(255,255,255,0.12));box-shadow:var(--ds-glass-shadow);color:var(--color-text-primary);font-family:Inter,sans-serif;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <h3 style="margin:0;font-size:16px;font-weight:700;">Potong Foto Profil</h3>
+                <button type="button" id="uac-close" style="background:var(--ds-surface-pill);border:1px solid var(--ds-border-subtle);color:var(--color-text-secondary);width:30px;height:30px;border-radius:9px;cursor:pointer;"><i class="fas fa-times"></i></button>
+            </div>
+            <p style="margin:0 0 14px;font-size:12px;color:var(--color-text-secondary);">Geser foto dan atur zoom untuk memposisikan wajah.</p>
+            <div style="display:flex;justify-content:center;margin-bottom:14px;">
+                <div id="uac-viewport" style="width:240px;height:240px;border-radius:50%;overflow:hidden;border:2px solid rgba(96,165,250,0.55);cursor:grab;touch-action:none;background:rgba(0,0,0,0.25);">
+                    <canvas id="uac-canvas" width="240" height="240" style="display:block;"></canvas>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
+                <i class="fas fa-search-minus" style="font-size:12px;color:var(--color-text-secondary);"></i>
+                <input type="range" id="uac-zoom" min="1" max="3" step="0.02" value="1" style="flex:1;accent-color:#3b82f6;cursor:pointer;">
+                <i class="fas fa-search-plus" style="font-size:12px;color:var(--color-text-secondary);"></i>
+            </div>
+            <div style="display:flex;gap:10px;">
+                <button type="button" id="uac-cancel" style="flex:1;height:40px;border-radius:11px;background:var(--ds-surface-pill);border:1px solid var(--ds-border-control);color:var(--color-text-primary);font-size:13px;font-weight:600;cursor:pointer;">Batal</button>
+                <button type="button" id="uac-save" style="flex:1;height:40px;border-radius:11px;background:linear-gradient(135deg,#2563eb,#4f46e5);border:1px solid rgba(255,255,255,0.2);color:#fff;font-size:13px;font-weight:600;cursor:pointer;">Simpan Foto</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(cropOverlay);
+
+    let imgObj = null, zoom = 1, offX = 0, offY = 0, dragging = false, sx = 0, sy = 0;
+    const canvas = document.getElementById('uac-canvas');
+    const viewport = document.getElementById('uac-viewport');
+
+    function draw() {
+        if (!imgObj) return;
+        const ctx = canvas.getContext('2d');
+        const size = canvas.width;
+        ctx.clearRect(0, 0, size, size);
+        const baseScale = Math.max(size / imgObj.width, size / imgObj.height);
+        const scale = baseScale * zoom;
+        const dw = imgObj.width * scale;
+        const dh = imgObj.height * scale;
+        const maxX = Math.max(0, (dw - size) / 2);
+        const maxY = Math.max(0, (dh - size) / 2);
+        offX = Math.max(-maxX, Math.min(maxX, offX));
+        offY = Math.max(-maxY, Math.min(maxY, offY));
+        ctx.drawImage(imgObj, (size - dw) / 2 + offX, (size - dh) / 2 + offY, dw, dh);
+    }
+
+    const img = new Image();
+    img.onload = () => { imgObj = img; draw(); };
+    img.src = dataUrl;
+
+    document.getElementById('uac-zoom').addEventListener('input', (e) => {
+        zoom = parseFloat(e.target.value) || 1;
+        draw();
+    });
+
+    const startDrag = (x, y) => { dragging = true; sx = x; sy = y; viewport.style.cursor = 'grabbing'; };
+    const moveDrag = (x, y) => { if (!dragging) return; offX += x - sx; offY += y - sy; sx = x; sy = y; draw(); };
+    const endDrag = () => { dragging = false; viewport.style.cursor = 'grab'; };
+
+    viewport.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+    window.addEventListener('mouseup', endDrag);
+    viewport.addEventListener('touchstart', (e) => { if (e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    window.addEventListener('touchmove', (e) => { if (dragging && e.touches[0]) moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    window.addEventListener('touchend', endDrag);
+
+    const closeCrop = () => { if (cropOverlay.parentNode) cropOverlay.remove(); };
+    document.getElementById('uac-close').addEventListener('click', closeCrop);
+    document.getElementById('uac-cancel').addEventListener('click', closeCrop);
+
+    document.getElementById('uac-save').addEventListener('click', async () => {
+        if (!imgObj) return;
+        const saveBtn = document.getElementById('uac-save');
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Menyimpan...';
+        try {
+            const outSize = 256, viewSize = 240;
+            const off = document.createElement('canvas');
+            off.width = outSize;
+            off.height = outSize;
+            const ctx = off.getContext('2d');
+            const baseScale = Math.max(viewSize / imgObj.width, viewSize / imgObj.height);
+            const ratio = outSize / viewSize;
+            const scale = baseScale * zoom * ratio;
+            const dw = imgObj.width * scale;
+            const dh = imgObj.height * scale;
+            ctx.drawImage(imgObj, (outSize - dw) / 2 + offX * ratio, (outSize - dh) / 2 + offY * ratio, dw, dh);
+            const croppedDataUrl = off.toDataURL('image/jpeg', 0.86);
+
+            const token = localStorage.getItem('jwt_token') || localStorage.getItem('token');
+            const res = await fetch('/api/profile/avatar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ avatar: croppedDataUrl })
+            });
+            const result = await res.json();
+            if (!res.ok) throw new Error(result.error || 'Gagal menyimpan foto profil');
+            closeCrop();
+            if (typeof onSuccess === 'function') onSuccess(result.avatar);
+        } catch (err) {
+            if (typeof onError === 'function') onError(err.message);
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Simpan Foto';
+        }
+    });
+}

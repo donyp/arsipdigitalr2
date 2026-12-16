@@ -159,7 +159,7 @@
 
         .chat-filter-tabs {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(2, 1fr);
             gap: 4px;
             padding: 4px;
             border-radius: 9999px;
@@ -621,9 +621,6 @@
                                     </a>
                                     <h2 class="chat-sidebar-title">Chat Internal</h2>
                                 </div>
-                                <button type="button" class="chat-new-group-btn" id="openGroupModalBtn">
-                                    + Buat grup
-                                </button>
                             </div>
 
                             <div class="chat-search-box">
@@ -634,7 +631,6 @@
                             <div class="chat-filter-tabs">
                                 <button type="button" class="chat-filter-tab active" data-tab="all">Semua</button>
                                 <button type="button" class="chat-filter-tab" data-tab="unread">Belum dibaca</button>
-                                <button type="button" class="chat-filter-tab" data-tab="group">Grup</button>
                             </div>
                         </div>
 
@@ -648,7 +644,7 @@
                     <!-- Right: Chat Thread -->
                     <div class="chat-main-pane" id="chatMainPane">
                         <div class="chat-empty-state" id="chatEmptyState">
-                            Pilih kontak atau grup di sebelah kiri untuk mulai mengobrol.
+                            Pilih kontak di sebelah kiri untuk mulai mengobrol.
                         </div>
 
                         <div id="chatActiveView" style="display: none; flex-direction: column; flex: 1; min-height: 0;">
@@ -687,30 +683,6 @@
                 </div>
             </div>
         </main>
-    </div>
-
-    <!-- Modal: Buat Grup -->
-    <div class="chat-modal-overlay" id="createGroupModal">
-        <div class="chat-modal-card">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
-                <h3 style="margin: 0; font-size: 17px; font-weight: 700; color: var(--color-text-primary);">Buat Grup Baru</h3>
-                <button type="button" id="closeGroupModalBtn" style="background: none; border: none; color: var(--color-text-secondary); font-size: 18px; cursor: pointer;">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-            <div style="margin-bottom: 12px;">
-                <label style="display: block; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); margin-bottom: 5px;">Nama Grup</label>
-                <input type="text" id="groupNameInput" class="chat-search-input" style="padding-left: 12px; border-radius: 10px !important;" placeholder="Contoh: Tim Zona 1">
-            </div>
-            <div style="margin-bottom: 14px;">
-                <label style="display: block; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); margin-bottom: 5px;">Pilih Anggota</label>
-                <div id="groupMemberChecklist" style="max-height: 210px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px; background: var(--ds-surface-pill); border: 1px solid var(--ds-border-subtle);"></div>
-            </div>
-            <div style="display: flex; justify-content: flex-end; gap: 8px;">
-                <button type="button" id="cancelGroupBtn" class="chat-mobile-back" style="display: inline-flex; padding: 8px 14px;">Batal</button>
-                <button type="button" id="confirmCreateGroupBtn" class="chat-send-btn" style="height: 36px; padding: 0 16px;">Buat Grup</button>
-            </div>
-        </div>
     </div>
 
     <script src="/js/config.js"></script>
@@ -821,21 +793,6 @@
 
             function buildSidebarEntries() {
                 const entries = [];
-                // Group conversations
-                state.conversations
-                    .filter((c) => c.type === 'group')
-                    .forEach((c) => {
-                        entries.push({
-                            kind: 'group',
-                            id: c.id,
-                            conv: c,
-                            name: c.name || 'Grup Chat',
-                            sub: c.last_message ? c.last_message.content : `${(c.member_ids || []).length} anggota`,
-                            isOnline: false,
-                            unread: c.unread_count || 0,
-                            lastAt: c.last_message_at || null
-                        });
-                    });
 
                 // Direct users (every other active user)
                 state.users
@@ -871,7 +828,6 @@
 
                 return entries.filter((item) => {
                     if (state.activeTab === 'unread' && item.unread <= 0) return false;
-                    if (state.activeTab === 'group' && item.kind !== 'group') return false;
                     if (state.searchQuery) {
                         const q = state.searchQuery.toLowerCase();
                         const haystack = `${item.name} ${item.sub} ${item.user ? (item.user.role + ' ' + (item.user.zona_id || '')) : ''}`.toLowerCase();
@@ -1299,51 +1255,6 @@
 
             document.getElementById('chatMobileBackBtn').addEventListener('click', () => {
                 document.getElementById('chatShell').classList.remove('mobile-chat-open');
-            });
-
-            // Group creation modal
-            const groupModal = document.getElementById('createGroupModal');
-            const openGroupModal = () => {
-                const checklist = document.getElementById('groupMemberChecklist');
-                const others = state.users.filter((u) => String(u.id) !== String(state.currentUserId));
-                checklist.innerHTML = others.map((u) => `
-                    <label style="display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--color-text-primary);">
-                        <input type="checkbox" value="${escapeHtml(u.id)}" class="group-member-cb">
-                        <span style="flex: 1;">${escapeHtml(u.name)} <span style="font-size: 11px; color: var(--color-text-secondary);">(${escapeHtml(formatRoleLabel(u))})</span></span>
-                    </label>
-                `).join('');
-                document.getElementById('groupNameInput').value = '';
-                groupModal.classList.add('open');
-            };
-            const closeGroupModal = () => groupModal.classList.remove('open');
-
-            document.getElementById('openGroupModalBtn').addEventListener('click', openGroupModal);
-            document.getElementById('closeGroupModalBtn').addEventListener('click', closeGroupModal);
-            document.getElementById('cancelGroupBtn').addEventListener('click', closeGroupModal);
-            groupModal.addEventListener('click', (e) => {
-                if (e.target === groupModal) closeGroupModal();
-            });
-
-            document.getElementById('confirmCreateGroupBtn').addEventListener('click', async () => {
-                const name = document.getElementById('groupNameInput').value.trim();
-                const memberIds = Array.from(document.querySelectorAll('.group-member-cb:checked')).map((cb) => cb.value);
-                if (!name || memberIds.length === 0) return;
-
-                try {
-                    const res = await apiFetch('/api/chat/conversations/group', {
-                        method: 'POST',
-                        body: JSON.stringify({ name, memberIds })
-                    });
-                    closeGroupModal();
-                    if (res.conversation) {
-                        if (!state.conversations.some((c) => String(c.id) === String(res.conversation.id))) {
-                            state.conversations.unshift(res.conversation);
-                        }
-                        await openConversation(res.conversation.id);
-                    }
-                } catch (err) {
-                    console.error('[Chat] Create group failed:', err.message);
-                }
             });
 
             loadInitialData().then(connectWebSocket);
