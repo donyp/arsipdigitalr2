@@ -125,8 +125,6 @@ const registerBackupEndpoints = require('./backup-endpoints');
 const BackupManager = require('./backup-manager');
 const registerLoggingEndpoints = require('./logging-endpoints');
 const registerAuditEndpoints = require('./audit-endpoints');
-const registerSupportEndpoints = require('./support-endpoints');
-const createSupportTicketCleanup = require('./support-ticket-retention');
 const createWhatsAppMessageCleanup = require('./whatsapp-message-retention');
 // Compatibility aliases (nama modul alternatif):
 // require('./whatsapp-retention'); require('./wa-message-retention'); require('./wa-retention');
@@ -950,16 +948,6 @@ app.get('/whatsapp-setup', (req, res) => {
     res.redirect(301, '/whatsapp-bot');
 });
 
-// Support
-app.get('/support/admin', (req, res) => {
-    res.sendFile(path.join(__dirname, '..', 'support-dashboard.html'));
-});
-
-// Support Ticket Detail (with ID param)
-app.get('/support/ticket', (req, res) => {
-    res.sendFile(path.join(__dirname, '..', 'support-ticket-detail-moderator.html'));
-});
-
 // Upload Routes
 app.get('/excel', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'upload-excel.html'));
@@ -1153,42 +1141,9 @@ app.get('/kendaraan-dashboard', (req, res) => {
     res.redirect(301, '/kendaraan');
 });
 
-app.get('/support-dashboard', (req, res) => {
-    res.sendFile(path.join(__dirname, '..', 'support-dashboard.html'));
-});
-
 // Audit Logs Dashboard Route (public - auth handled in HTML)
 app.get('/audit-logs', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'audit-logs.html'));
-});
-
-// Admin Zona Support Routes
-app.get('/zona/support', (req, res) => {
-    res.sendFile(path.join(__dirname, '..', 'support-dashboard-customer.html'));
-});
-
-// Legacy support routes (keep for backward compatibility)
-app.get('/support-dashboard-customer', (req, res) => {
-    res.redirect(301, '/zona/support');
-});
-
-app.get('/support-create-ticket.html', (req, res) => {
-    res.redirect(301, '/zona/ticket');
-});
-
-app.get('/support-ticket-detail.html', (req, res) => {
-    res.sendFile(path.join(__dirname, '..', 'support-ticket-detail.html'));
-});
-
-// Zona routes - must come BEFORE generic /:page router
-app.get('/zona/ticket', (req, res) => {
-    // If has ID query param, it's viewing a ticket detail
-    if (req.query.id) {
-        res.sendFile(path.join(__dirname, '..', 'support-ticket-detail.html'));
-    } else {
-        // Otherwise it's creating a new ticket
-        res.sendFile(path.join(__dirname, '..', 'support-create-ticket.html'));
-    }
 });
 
 app.get('/audit-logs', (req, res) => {
@@ -1209,7 +1164,7 @@ app.get('/:page', (req, res, next) => {
     }
     
     // Skip upload pages and other SPA-routed pages - let SPA router handle them
-    const spaRoutedPages = ['upload-excel', 'upload-invoice-pdf', 'upload-bukti-bayar', 'upload-faktur-pajak', 'rename-faktur', 'users', 'tokos', 'zonas', 'whatsapp-messages', 'support-dashboard'];
+    const spaRoutedPages = ['upload-excel', 'upload-invoice-pdf', 'upload-bukti-bayar', 'upload-faktur-pajak', 'rename-faktur', 'users', 'tokos', 'zonas', 'whatsapp-messages'];
     if (spaRoutedPages.includes(page)) {
         return next();
     }
@@ -1988,19 +1943,6 @@ console.log('  ✓ Backup creation, listing, verification');
 // Temporarily disabled - start scheduled backups after testing
 // backupManager.startScheduledBackups();
 
-// ============================================================
-// Support Ticketing System Endpoints
-// ============================================================
-console.log('[INIT] Registering Support Ticketing endpoints...');
-registerSupportEndpoints(app, supabase, authenticateToken, authorizeRole, upload, auditLogger);
-console.log('[INIT] Support Ticketing endpoints registered ✅');
-
-// Retensi otomatis: tiket berstatus Closed >= 3 hari dihapus permanen
-// (data tiket + pesan + aktivitas + foto di R2 folder support-tickets/<id>/).
-const supportTicketCleanup = createSupportTicketCleanup({ supabase, auditLogger });
-supportTicketCleanup.registerRoutes(app, { authenticateToken, authorizeRole });
-supportTicketCleanup.start();
-
 // Retensi otomatis: pesan WhatsApp yang sudah terkirim >= 7 hari dihapus permanen
 // dari whatsapp_notifications, whatsapp_invoice_notifications, whatsapp_zona_messages.
 const whatsappMessageCleanup = createWhatsAppMessageCleanup({ supabase, auditLogger });
@@ -2081,7 +2023,6 @@ app.use('/api/', uploadLimiter);
 // Apply zone enforcement to data endpoints
 // This prevents admin_zona users from accessing other zones
 app.use('/api/invoice/', zoneEnforcement);
-app.use('/api/support/', zoneEnforcement);
 app.use('/api/announcements/', zoneEnforcement);
 app.use('/api/download/', zoneEnforcement);
 app.use('/api/tokos/', zoneEnforcement);

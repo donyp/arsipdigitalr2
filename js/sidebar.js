@@ -115,13 +115,6 @@
             children: []
         },
         {
-            id: 'support',
-            label: 'Support',
-            icon: '<svg class="sidebar-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 0-2 2v3a2 2 0 0 1 0 4v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3a2 2 0 0 1 0-4V7a2 2 0 0 0-2-2H4z"/><circle cx="12" cy="8.5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="15.5" r="1" fill="currentColor" stroke="none"/></svg>',
-            href: '/support/admin',
-            children: []
-        },
-        {
             id: 'chat',
             label: 'Chat Internal',
             icon: '<svg class="sidebar-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
@@ -1022,7 +1015,6 @@
             currentPath === href + '.html' ||  // With .html
             currentPath.includes('/' + hrefFile) ||  // Include as segment
             currentFile === hrefFile ||  // Same filename
-            (href.includes('support') && currentFile.includes('support')) ||  // Any support pages
             (href.includes('dashboard') && currentFile.includes('dashboard')) ||  // Any dashboard pages
             (href.includes('whatsapp') && currentFile.includes('whatsapp'));  // Any whatsapp pages
         
