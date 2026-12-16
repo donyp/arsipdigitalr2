@@ -283,7 +283,7 @@
             padding: 1px 7px;
             border-radius: 9999px;
             font-size: 10px;
-            font-weight: 600;
+            font-weight: 400;
             background: var(--ds-surface-pill);
             border: 1px solid var(--ds-border-subtle);
             color: var(--color-text-secondary);
@@ -312,6 +312,7 @@
 
         .chat-contact-sub {
             font-size: 11.5px;
+            font-weight: 400;
             color: var(--color-text-secondary);
             white-space: nowrap;
             overflow: hidden;
@@ -528,6 +529,119 @@
             cursor: not-allowed;
         }
 
+        .chat-attach-btn {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            border: 1px solid var(--ds-border-control);
+            background: var(--ds-surface-pill);
+            color: var(--color-text-secondary);
+            font-size: 15px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+        }
+
+        .chat-attach-btn:hover {
+            background: rgba(59, 130, 246, 0.14);
+            border-color: rgba(96, 165, 250, 0.42);
+            color: #60a5fa;
+        }
+
+        .chat-image-preview-bar {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 18px;
+            border-top: 1px solid var(--ds-border-subtle);
+            background: rgba(59, 130, 246, 0.06);
+        }
+
+        .chat-image-preview-bar.open {
+            display: flex;
+        }
+
+        .chat-image-preview-thumb {
+            width: 44px;
+            height: 44px;
+            border-radius: 9px;
+            object-fit: cover;
+            border: 1px solid var(--ds-border-subtle);
+            flex-shrink: 0;
+        }
+
+        .chat-image-preview-remove {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 1px solid rgba(248, 113, 113, 0.35);
+            background: rgba(239, 68, 68, 0.14);
+            color: #f87171;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            flex-shrink: 0;
+        }
+
+        .chat-msg-img {
+            display: block;
+            max-width: 260px;
+            max-height: 280px;
+            border-radius: 10px;
+            object-fit: cover;
+            cursor: zoom-in;
+            margin-bottom: 4px;
+        }
+
+        .chat-msg-img:last-child {
+            margin-bottom: 0;
+        }
+
+        .chat-notice-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10050;
+            padding: 10px 16px;
+            border-radius: 12px;
+            background: rgba(239, 68, 68, 0.92);
+            color: #ffffff;
+            font-size: 12.5px;
+            font-weight: 500;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(10px);
+            display: none;
+        }
+
+        .chat-lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 10060;
+            background: rgba(4, 8, 20, 0.86);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            cursor: zoom-out;
+        }
+
+        .chat-lightbox.open {
+            display: flex;
+        }
+
+        .chat-lightbox img {
+            max-width: 92vw;
+            max-height: 90vh;
+            border-radius: 14px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+        }
+
         .chat-mobile-back {
             display: none;
             background: var(--ds-surface-pill);
@@ -671,7 +785,22 @@
                             <div class="chat-messages-feed" id="chatMessagesFeed"></div>
                             <div class="chat-typing-bar" id="chatTypingBar"></div>
 
+                            <div class="chat-image-preview-bar" id="chatImagePreviewBar">
+                                <img id="chatImagePreviewThumb" class="chat-image-preview-thumb" src="" alt="Preview">
+                                <div style="flex: 1; min-width: 0;">
+                                    <div id="chatImagePreviewName" style="font-size: 12.5px; font-weight: 600; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">-</div>
+                                    <div id="chatImagePreviewSize" style="font-size: 11px; color: var(--color-text-secondary);">-</div>
+                                </div>
+                                <button type="button" class="chat-image-preview-remove" id="chatImagePreviewRemove" title="Hapus lampiran">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+
                             <form class="chat-composer" id="chatComposerForm">
+                                <input type="file" id="chatImageInput" accept="image/png,image/jpeg,.png,.jpg,.jpeg" style="display: none;">
+                                <button type="button" class="chat-attach-btn" id="chatAttachBtn" title="Kirim Foto (PNG/JPG, maks 50 MB)">
+                                    <i class="fas fa-image"></i>
+                                </button>
                                 <textarea id="chatMessageInput" class="chat-composer-input" rows="1" placeholder="Tulis pesan..." autocomplete="off"></textarea>
                                 <button type="submit" class="chat-send-btn" id="chatSendBtn">
                                     <i class="fas fa-paper-plane"></i>
@@ -684,6 +813,9 @@
             </div>
         </main>
     </div>
+
+    <div class="chat-notice-toast" id="chatNoticeToast"></div>
+    <div class="chat-lightbox" id="chatLightbox"><img id="chatLightboxImg" src="" alt="Preview"></div>
 
     <script src="/js/config.js"></script>
     <script src="/js/utils.js"></script>
@@ -704,6 +836,10 @@
                 activeTab: 'all',
                 searchQuery: '',
                 activeConversationId: null,
+                openingKey: 0,
+                pendingImageFile: null,
+                pendingImagePreviewUrl: null,
+                isSending: false,
                 messagesByConv: new Map(),
                 typingUsersByConv: new Map(),
                 ws: null,
@@ -791,6 +927,42 @@
                 ) || null;
             }
 
+            function parseChatImageContent(content) {
+                const raw = String(content || '');
+                const match = /^\[\[CHAT_IMAGE:([^\]]+)\]\]\n?([\s\S]*)$/.exec(raw);
+                if (!match) return { imageUrl: null, text: raw };
+                return { imageUrl: match[1], text: match[2] || '' };
+            }
+
+            function formatMessagePreview(content) {
+                const parsed = parseChatImageContent(content);
+                if (parsed.imageUrl) {
+                    return parsed.text ? `📷 Foto: ${parsed.text}` : '📷 Foto';
+                }
+                return parsed.text;
+            }
+
+            function showChatNotice(msg) {
+                const el = document.getElementById('chatNoticeToast');
+                if (!el) return;
+                el.textContent = msg;
+                el.style.display = 'block';
+                clearTimeout(el._timer);
+                el._timer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+            }
+
+            function clearPendingImage() {
+                if (state.pendingImagePreviewUrl) {
+                    URL.revokeObjectURL(state.pendingImagePreviewUrl);
+                }
+                state.pendingImageFile = null;
+                state.pendingImagePreviewUrl = null;
+                const bar = document.getElementById('chatImagePreviewBar');
+                const input = document.getElementById('chatImageInput');
+                if (bar) bar.classList.remove('open');
+                if (input) input.value = '';
+            }
+
             function buildSidebarEntries() {
                 const entries = [];
 
@@ -810,19 +982,25 @@
                             conv,
                             name: u.name,
                             badgeLabel,
-                            sub: hasLastMsg ? conv.last_message.content : formatRoleLabel(u),
+                            sub: hasLastMsg ? formatMessagePreview(conv.last_message.content) : formatRoleLabel(u),
                             isOnline: state.onlineUserIds.has(String(u.id)),
                             unread: conv ? (conv.unread_count || 0) : 0,
                             lastAt: conv ? conv.last_message_at : null
                         });
                     });
 
-                // Sort: unread & recent conversations first, then online users, then alphabetical
+                // Sort: 1) unread messages at top, 2) online users above offline, 3) recent message time, 4) alphabetical
                 entries.sort((a, b) => {
+                    const aUnread = a.unread > 0 ? 1 : 0;
+                    const bUnread = b.unread > 0 ? 1 : 0;
+                    if (aUnread !== bUnread) return bUnread - aUnread;
+
+                    if (a.isOnline !== b.isOnline) return a.isOnline ? -1 : 1;
+
                     if (a.lastAt && b.lastAt) return new Date(b.lastAt) - new Date(a.lastAt);
                     if (a.lastAt) return -1;
                     if (b.lastAt) return 1;
-                    if (a.isOnline !== b.isOnline) return a.isOnline ? -1 : 1;
+
                     return a.name.localeCompare(b.name);
                 });
 
@@ -892,25 +1070,56 @@
                 });
             }
 
+            function setActiveHeaderForUser(u) {
+                if (!u) return;
+                const avatarEl = document.getElementById('activeChatAvatar');
+                const dotEl = document.getElementById('activeChatOnlineDot');
+                const nameEl = document.getElementById('activeChatName');
+                const subEl = document.getElementById('activeChatSub');
+                avatarEl.innerHTML = u.avatar ? `<img src="${escapeHtml(u.avatar)}" alt="">` : escapeHtml(getInitials(u.name));
+                const online = state.onlineUserIds.has(String(u.id));
+                dotEl.style.display = online ? 'block' : 'none';
+                nameEl.textContent = u.name;
+                if (online) {
+                    subEl.innerHTML = '<span style="color: #34d399; font-weight: 600;">Sedang Aktif</span>';
+                } else {
+                    subEl.textContent = formatLastSeen(u.last_seen_at);
+                }
+            }
+
             async function openDirectChatWith(userId) {
+                const reqKey = ++state.openingKey;
                 try {
                     let conv = findDirectConversationWith(userId);
                     if (!conv) {
+                        // Show active chat shell & user header immediately (0ms perceived latency)
+                        document.getElementById('chatShell').classList.add('mobile-chat-open');
+                        document.getElementById('chatEmptyState').style.display = 'none';
+                        document.getElementById('chatActiveView').style.display = 'flex';
+                        setActiveHeaderForUser(getUserById(userId));
+                        const feed = document.getElementById('chatMessagesFeed');
+                        if (feed) feed.innerHTML = `<div style="margin: auto; text-align: center; font-size: 13px; color: var(--color-text-secondary);">Memuat percakapan...</div>`;
+
                         const res = await apiFetch('/api/chat/conversations/direct', {
                             method: 'POST',
                             body: JSON.stringify({ targetUserId: userId })
                         });
+                        if (reqKey !== state.openingKey) return;
                         conv = res.conversation;
-                        state.conversations.unshift(conv);
+                        if (!state.conversations.some((c) => String(c.id) === String(conv.id))) {
+                            state.conversations.unshift(conv);
+                        }
                     }
-                    await openConversation(conv.id);
+                    await openConversation(conv.id, reqKey);
                 } catch (err) {
                     console.error('[Chat] Open direct error:', err.message);
                 }
             }
 
-            async function openConversation(convId) {
-                state.activeConversationId = String(convId);
+            async function openConversation(convId, existingReqKey) {
+                const reqKey = existingReqKey || ++state.openingKey;
+                const cid = String(convId);
+                state.activeConversationId = cid;
                 document.getElementById('chatShell').classList.add('mobile-chat-open');
                 document.getElementById('chatEmptyState').style.display = 'none';
                 document.getElementById('chatActiveView').style.display = 'flex';
@@ -918,16 +1127,25 @@
                 updateActiveHeader();
                 renderContactList();
 
-                try {
-                    const res = await apiFetch(`/api/chat/conversations/${convId}/messages`);
-                    state.messagesByConv.set(String(convId), res.messages || []);
+                // Instant render from memory cache if already loaded, otherwise lightweight loading state
+                if (state.messagesByConv.has(cid)) {
                     renderMessages();
-                    await markAsRead(convId);
-                } catch (err) {
-                    console.error('[Chat] Load messages error:', err.message);
+                } else {
+                    const feed = document.getElementById('chatMessagesFeed');
+                    if (feed) feed.innerHTML = `<div style="margin: auto; text-align: center; font-size: 13px; color: var(--color-text-secondary);">Memuat pesan...</div>`;
                 }
 
                 document.getElementById('chatMessageInput').focus();
+                markAsRead(cid);
+
+                try {
+                    const res = await apiFetch(`/api/chat/conversations/${cid}/messages`);
+                    if (reqKey !== state.openingKey || state.activeConversationId !== cid) return;
+                    state.messagesByConv.set(cid, res.messages || []);
+                    renderMessages();
+                } catch (err) {
+                    console.error('[Chat] Load messages error:', err.message);
+                }
             }
 
             function updateActiveHeader() {
@@ -985,11 +1203,16 @@
                     const isMine = String(m.sender_id) === String(state.currentUserId);
                     const sender = getUserById(m.sender_id);
                     const senderName = sender ? sender.name : 'User';
+                    const parsed = parseChatImageContent(m.content);
+                    const imgHtml = parsed.imageUrl
+                        ? `<img src="${escapeHtml(parsed.imageUrl)}" class="chat-msg-img" alt="Foto" loading="lazy" data-lightbox-src="${escapeHtml(parsed.imageUrl)}">`
+                        : '';
+                    const textHtml = parsed.text ? `<div>${escapeHtml(parsed.text)}</div>` : '';
 
                     html += `
                         <div class="chat-msg-row ${isMine ? 'mine' : 'theirs'}">
                             ${!isMine && conv && conv.type === 'group' ? `<div class="chat-msg-sender">${escapeHtml(senderName)}</div>` : ''}
-                            <div class="chat-bubble">${escapeHtml(m.content)}</div>
+                            <div class="chat-bubble">${imgHtml}${textHtml}</div>
                             <div class="chat-msg-time">${formatShortTime(m.created_at)}</div>
                         </div>
                     `;
@@ -1025,7 +1248,54 @@
                 const input = document.getElementById('chatMessageInput');
                 const content = input.value.trim();
                 const convId = state.activeConversationId;
-                if (!content || !convId) return;
+                const pendingFile = state.pendingImageFile;
+                if (state.isSending || !convId || (!content && !pendingFile)) return;
+
+                if (pendingFile) {
+                    state.isSending = true;
+                    const sendBtn = document.getElementById('chatSendBtn');
+                    if (sendBtn) sendBtn.disabled = true;
+
+                    const formData = new FormData();
+                    formData.append('image', pendingFile);
+                    if (content) formData.append('caption', content);
+
+                    try {
+                        const res = await fetch(`/api/chat/conversations/${convId}/upload-image`, {
+                            method: 'POST',
+                            headers: { 'Authorization': `Bearer ${getToken()}` },
+                            body: formData
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok) throw new Error(data.error || 'Gagal mengirim foto.');
+
+                        input.value = '';
+                        input.style.height = 'auto';
+                        clearPendingImage();
+                        sendTypingSignal(false);
+
+                        if (data && data.message) {
+                            if (!state.messagesByConv.has(String(convId))) state.messagesByConv.set(String(convId), []);
+                            const arr = state.messagesByConv.get(String(convId));
+                            if (!arr.some((m) => String(m.id) === String(data.message.id))) {
+                                arr.push(data.message);
+                            }
+                            const conv = state.conversations.find((c) => String(c.id) === String(convId));
+                            if (conv) {
+                                conv.last_message = data.message;
+                                conv.last_message_at = data.message.created_at;
+                            }
+                            renderMessages();
+                            renderContactList();
+                        }
+                    } catch (err) {
+                        showChatNotice(err.message || 'Gagal mengirim foto.');
+                    } finally {
+                        state.isSending = false;
+                        if (sendBtn) sendBtn.disabled = false;
+                    }
+                    return;
+                }
 
                 input.value = '';
                 input.style.height = 'auto';
@@ -1256,6 +1526,60 @@
             document.getElementById('chatMobileBackBtn').addEventListener('click', () => {
                 document.getElementById('chatShell').classList.remove('mobile-chat-open');
             });
+
+            const attachBtn = document.getElementById('chatAttachBtn');
+            const imageInput = document.getElementById('chatImageInput');
+            const previewRemove = document.getElementById('chatImagePreviewRemove');
+            if (attachBtn && imageInput) {
+                attachBtn.addEventListener('click', () => imageInput.click());
+                imageInput.addEventListener('change', (e) => {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+                    const ext = (file.name.split('.').pop() || '').toLowerCase();
+                    const validType = file.type === 'image/png' || file.type === 'image/jpeg' || file.type === 'image/jpg';
+                    const validExt = ext === 'png' || ext === 'jpg' || ext === 'jpeg';
+                    if (!validType || !validExt) {
+                        imageInput.value = '';
+                        showChatNotice('Format foto hanya mendukung PNG atau JPG.');
+                        return;
+                    }
+                    if (file.size > 50 * 1024 * 1024) {
+                        imageInput.value = '';
+                        showChatNotice('Ukuran foto maksimal 50 MB.');
+                        return;
+                    }
+                    clearPendingImage();
+                    state.pendingImageFile = file;
+                    state.pendingImagePreviewUrl = URL.createObjectURL(file);
+                    document.getElementById('chatImagePreviewThumb').src = state.pendingImagePreviewUrl;
+                    document.getElementById('chatImagePreviewName').textContent = file.name;
+                    const sizeMb = file.size >= 1024 * 1024
+                        ? `${(file.size / (1024 * 1024)).toFixed(2)} MB`
+                        : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+                    document.getElementById('chatImagePreviewSize').textContent = sizeMb;
+                    document.getElementById('chatImagePreviewBar').classList.add('open');
+                });
+            }
+            if (previewRemove) {
+                previewRemove.addEventListener('click', clearPendingImage);
+            }
+
+            const feedEl = document.getElementById('chatMessagesFeed');
+            const lightbox = document.getElementById('chatLightbox');
+            const lightboxImg = document.getElementById('chatLightboxImg');
+            if (feedEl && lightbox && lightboxImg) {
+                feedEl.addEventListener('click', (e) => {
+                    const img = e.target.closest('.chat-msg-img');
+                    if (img) {
+                        lightboxImg.src = img.getAttribute('data-lightbox-src') || img.src;
+                        lightbox.classList.add('open');
+                    }
+                });
+                lightbox.addEventListener('click', () => {
+                    lightbox.classList.remove('open');
+                    lightboxImg.src = '';
+                });
+            }
 
             loadInitialData().then(connectWebSocket);
         })();

@@ -742,55 +742,148 @@ function openUnifiedProfileModal(user, onAvatarUpdated) {
 
     overlay = document.createElement('div');
     overlay.id = 'unified-profile-modal-overlay';
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:10040;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,20,0.68);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:10040;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,20,0.65);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:upmOverlayIn 0.18s ease-out;';
 
     overlay.innerHTML = `
-        <div style="width:100%;max-width:430px;border-radius:24px;overflow:hidden;background:var(--ds-surface-card,rgba(34,36,44,0.88));border:1px solid var(--ds-border-subtle,rgba(255,255,255,0.12));box-shadow:var(--ds-glass-shadow,0 24px 60px rgba(0,0,0,0.5));backdrop-filter:blur(26px) saturate(165%);-webkit-backdrop-filter:blur(26px) saturate(165%);color:var(--color-text-primary,#f4f4f5);font-family:Inter,sans-serif;">
-            <!-- Top Banner (distinct vertical card style) -->
-            <div style="height:76px;position:relative;background:linear-gradient(135deg,rgba(59,130,246,0.32),rgba(99,102,241,0.28));border-bottom:1px solid var(--ds-border-subtle,rgba(255,255,255,0.08));">
-                <button type="button" id="upm-close-btn" style="position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:10px;background:var(--ds-surface-pill,rgba(255,255,255,0.10));border:1px solid var(--ds-border-subtle,rgba(255,255,255,0.14));color:var(--color-text-primary);cursor:pointer;display:flex;align-items:center;justify-content:center;">
+        <style>
+            @keyframes upmOverlayIn { from { opacity: 0; } to { opacity: 1; } }
+            @keyframes upmCardIn { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+            #upm-card {
+                width: 100%;
+                max-width: 472px;
+                border-radius: 26px;
+                overflow: hidden;
+                position: relative;
+                background: var(--ds-surface-card, rgba(28, 31, 42, 0.88));
+                border: 1px solid var(--ds-border-subtle, rgba(255, 255, 255, 0.14));
+                box-shadow: 0 28px 70px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+                backdrop-filter: blur(28px) saturate(175%);
+                -webkit-backdrop-filter: blur(28px) saturate(175%);
+                color: var(--color-text-primary, #f4f4f5);
+                font-family: Inter, sans-serif;
+                animation: upmCardIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            .upm-hero {
+                height: 92px;
+                position: relative;
+                background:
+                    radial-gradient(circle at 20% 20%, rgba(59, 130, 246, 0.38), transparent 60%),
+                    radial-gradient(circle at 80% 15%, rgba(99, 102, 241, 0.34), transparent 58%),
+                    linear-gradient(180deg, rgba(37, 99, 235, 0.16) 0%, transparent 100%);
+            }
+            .upm-close-btn {
+                position: absolute;
+                top: 14px;
+                right: 14px;
+                width: 32px;
+                height: 32px;
+                border-radius: 50%;
+                background: var(--ds-surface-pill, rgba(255, 255, 255, 0.10));
+                border: 1px solid var(--ds-border-subtle, rgba(255, 255, 255, 0.14));
+                color: var(--color-text-primary);
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 13px;
+                transition: background 0.18s ease, transform 0.18s ease;
+            }
+            .upm-close-btn:hover {
+                background: rgba(148, 163, 184, 0.22);
+                transform: scale(1.06);
+            }
+            .upm-action-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 11.5px;
+                font-weight: 600;
+                padding: 5px 13px;
+                border-radius: 9999px;
+                cursor: pointer;
+                transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+            }
+            .upm-action-btn:hover { transform: translateY(-1px); }
+            .upm-info-tile {
+                padding: 12px 14px;
+                border-radius: 14px;
+                background: var(--ds-surface-pill, rgba(255, 255, 255, 0.04));
+                border: 1px solid var(--ds-border-subtle, rgba(255, 255, 255, 0.08));
+                transition: border-color 0.18s ease, background 0.18s ease;
+                min-width: 0;
+            }
+            .upm-info-tile:hover {
+                border-color: rgba(96, 165, 250, 0.30);
+            }
+            .upm-info-label {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 10.5px;
+                font-weight: 600;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+                color: var(--color-text-secondary);
+                margin-bottom: 4px;
+            }
+            .upm-info-value {
+                font-size: 13px;
+                font-weight: 600;
+                color: var(--color-text-primary);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+        </style>
+        <div id="upm-card">
+            <div class="upm-hero">
+                <button type="button" id="upm-close-btn" class="upm-close-btn" title="Tutup">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
 
-            <!-- Centered Overlapping Avatar -->
             <div style="padding:0 24px 24px;text-align:center;">
-                <div style="position:relative;display:inline-block;margin-top:-42px;cursor:pointer;" id="upm-avatar-trigger" title="Ganti foto profil">
-                    <div id="upm-avatar-box" style="width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;font-size:32px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;border:3px solid var(--ds-surface-card,#22242c);box-shadow:0 10px 26px rgba(37,99,235,0.35);"></div>
-                    <span style="position:absolute;right:0;bottom:2px;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;border:2px solid rgba(255,255,255,0.85);">
+                <div style="position:relative;display:inline-block;margin-top:-48px;cursor:pointer;" id="upm-avatar-trigger" title="Ganti foto profil">
+                    <div id="upm-avatar-box" style="width:92px;height:92px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;font-size:34px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;border:3.5px solid var(--ds-surface-card,#1e2230);box-shadow:0 12px 30px rgba(37,99,235,0.38);"></div>
+                    <span style="position:absolute;right:1px;bottom:2px;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#4f46e5);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11.5px;border:2.5px solid var(--ds-surface-card,#1e2230);box-shadow:0 4px 10px rgba(0,0,0,0.3);">
                         <i class="fas fa-camera"></i>
                     </span>
                 </div>
                 <input type="file" id="upm-avatar-input" accept="image/png,image/jpeg,.png,.jpg,.jpeg" style="display:none;">
 
-                <div style="display:flex;justify-content:center;gap:8px;margin:10px 0 12px;">
-                    <button type="button" id="upm-change-photo-btn" style="background:var(--ds-surface-pill);border:1px solid var(--ds-border-control);color:var(--color-text-primary);font-size:11.5px;font-weight:600;padding:4px 12px;border-radius:9999px;cursor:pointer;">Ubah Foto</button>
-                    <button type="button" id="upm-delete-photo-btn" style="display:none;background:rgba(239,68,68,0.14);border:1px solid rgba(248,113,113,0.30);color:#f87171;font-size:11.5px;font-weight:600;padding:4px 12px;border-radius:9999px;cursor:pointer;">Hapus Foto</button>
+                <div style="display:flex;justify-content:center;gap:8px;margin:12px 0 14px;">
+                    <button type="button" id="upm-change-photo-btn" class="upm-action-btn" style="background:var(--ds-surface-pill);border:1px solid var(--ds-border-control);color:var(--color-text-primary);">
+                        <i class="fas fa-image" style="font-size:11px;opacity:0.85;"></i>
+                        <span>Ubah Foto</span>
+                    </button>
+                    <button type="button" id="upm-delete-photo-btn" class="upm-action-btn" style="display:none;background:rgba(239,68,68,0.12);border:1px solid rgba(248,113,113,0.28);color:#f87171;">
+                        <i class="fas fa-trash-alt" style="font-size:11px;"></i>
+                        <span>Hapus Foto</span>
+                    </button>
                 </div>
 
-                <h3 style="margin:0 0 4px;font-size:18px;font-weight:700;color:var(--color-text-primary);">${displayName}</h3>
-                <div style="display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:9999px;font-size:11.5px;font-weight:400;background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.30);color:#34d399;margin-bottom:18px;">
-                    <span style="width:6px;height:6px;border-radius:50%;background:#22c55e;"></span>
+                <h3 style="margin:0 0 6px;font-size:20px;font-weight:700;letter-spacing:-0.02em;color:var(--color-text-primary);">${displayName}</h3>
+                <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:9999px;font-size:11.5px;font-weight:400;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.28);color:#34d399;margin-bottom:20px;">
+                    <span style="width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px rgba(34,197,94,0.8);"></span>
                     <span>${roleLabel}</span>
                 </div>
 
-                <!-- 2x2 Info Grid -->
-                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left;">
-                    <div style="padding:11px 13px;border-radius:12px;background:var(--ds-surface-pill);border:1px solid var(--ds-border-subtle);">
-                        <div style="font-size:10.5px;font-weight:600;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:3px;">Email</div>
-                        <div style="font-size:12.5px;font-weight:600;color:var(--color-text-primary);word-break:break-all;">${user.email || '-'}</div>
+                <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:left;">
+                    <div class="upm-info-tile" style="grid-column:1 / -1;">
+                        <div class="upm-info-label"><i class="fas fa-envelope" style="color:#60a5fa;"></i><span>Email</span></div>
+                        <div class="upm-info-value" title="${user.email || '-'}">${user.email || '-'}</div>
                     </div>
-                    <div style="padding:11px 13px;border-radius:12px;background:var(--ds-surface-pill);border:1px solid var(--ds-border-subtle);">
-                        <div style="font-size:10.5px;font-weight:600;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:3px;">Username</div>
-                        <div style="font-size:12.5px;font-weight:600;color:var(--color-text-primary);">${user.username || '-'}</div>
+                    <div class="upm-info-tile">
+                        <div class="upm-info-label"><i class="fas fa-at" style="color:#818cf8;"></i><span>Username</span></div>
+                        <div class="upm-info-value" title="${user.username || '-'}">${user.username || '-'}</div>
                     </div>
-                    <div style="padding:11px 13px;border-radius:12px;background:var(--ds-surface-pill);border:1px solid var(--ds-border-subtle);">
-                        <div style="font-size:10.5px;font-weight:600;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:3px;">Role</div>
-                        <div style="font-size:12.5px;font-weight:600;color:var(--color-text-primary);">${roleLabel}</div>
+                    <div class="upm-info-tile">
+                        <div class="upm-info-label"><i class="fas fa-shield-alt" style="color:#34d399;"></i><span>Role</span></div>
+                        <div class="upm-info-value" title="${roleLabel}">${roleLabel}</div>
                     </div>
-                    <div style="padding:11px 13px;border-radius:12px;background:var(--ds-surface-pill);border:1px solid var(--ds-border-subtle);">
-                        <div style="font-size:10.5px;font-weight:600;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:3px;">Bergabung</div>
-                        <div style="font-size:12.5px;font-weight:600;color:var(--color-text-primary);">${memberSince}</div>
+                    <div class="upm-info-tile">
+                        <div class="upm-info-label"><i class="fas fa-calendar-alt" style="color:#fbbf24;"></i><span>Bergabung</span></div>
+                        <div class="upm-info-value" title="${memberSince}">${memberSince}</div>
                     </div>
                 </div>
             </div>

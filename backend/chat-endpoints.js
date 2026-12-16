@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const multer = require('multer');
 
 const LOCAL_STORE_PATH = path.join(__dirname, 'data', 'internal-chat.json');
 
@@ -52,6 +53,32 @@ function getAuthUserId(req) {
 }
 
 const AVATARS_DIR = path.join(__dirname, 'data', 'avatars');
+const CHAT_ATTACHMENTS_DIR = path.join(__dirname, 'data', 'chat-attachments');
+const MAX_CHAT_IMAGE_BYTES = 50 * 1024 * 1024; // 50 MB
+
+const chatImageUpload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: MAX_CHAT_IMAGE_BYTES },
+    fileFilter: (req, file, cb) => {
+        const mime = String(file.mimetype || '').toLowerCase();
+        const ext = path.extname(file.originalname || '').toLowerCase();
+        const validMime = mime === 'image/png' || mime === 'image/jpeg' || mime === 'image/jpg';
+        const validExt = ext === '.png' || ext === '.jpg' || ext === '.jpeg';
+        if (!validMime || !validExt) {
+            return cb(new Error('INVALID_IMAGE_FORMAT'));
+        }
+        cb(null, true);
+    }
+});
+
+function detectImageExtFromMagic(buf) {
+    if (!buf || buf.length < 4) return null;
+    // PNG: 89 50 4E 47
+    if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4E && buf[3] === 0x47) return 'png';
+    // JPEG: FF D8 FF
+    if (buf[0] === 0xFF && buf[1] === 0xD8 && buf[2] === 0xFF) return 'jpg';
+    return null;
+}
 
 function removeUserAvatarFiles(safeId) {
     if (!safeId || !fs.existsSync(AVATARS_DIR)) return;
@@ -71,6 +98,13 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
     let usersCache = { data: null, expiresAt: 0 };
     let zonasCache = { map: new Map(), expiresAt: 0 };
     const convMembersCache = new Map();
+    const directConvCache = new Map();
+
+    function getDirectPairKey(uidA, uidB) {
+        const a = String(uidA);
+        const b = String(uidB);
+        return a < b ? `${a}:${b}` : `${b}:${a}`;
+    }
 
     async function checkSupabaseChatTables() {
         if (useLocalFallback || !supabase) return false;
@@ -347,6 +381,12 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
                         (m) => String(m.sender_id) !== myId && new Date(m.created_at).getTime() > myLastRead
                     ).length;
 
+                    const memberIds = members.map((m) => String(m.user_id));
+                    if (c.type === 'direct' && memberIds.length === 2) {
+                        directConvCache.set(getDirectPairKey(memberIds[0], memberIds[1]), cid);
+                        convMembersCache.set(cid, memberIds);
+                    }
+
                     return {
                         id: cid,
                         type: c.type,
@@ -354,7 +394,7 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
                         last_message_at: c.last_message_at,
                         last_message: lastMsg,
                         unread_count: unreadCount,
-                        member_ids: members.map((m) => String(m.user_id))
+                        member_ids: memberIds
                     };
                 });
 
@@ -382,6 +422,12 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
                         (m) => String(m.sender_id) !== myId && new Date(m.created_at).getTime() > myLastRead
                     ).length;
 
+                    const memberIds = members.map((m) => String(m.user_id));
+                    if (c.type === 'direct' && memberIds.length === 2) {
+                        directConvCache.set(getDirectPairKey(memberIds[0], memberIds[1]), cid);
+                        convMembersCache.set(cid, memberIds);
+                    }
+
                     return {
                         id: cid,
                         type: c.type,
@@ -389,7 +435,7 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
                         last_message_at: c.last_message_at,
                         last_message: lastMsg,
                         unread_count: unreadCount,
-                        member_ids: members.map((m) => String(m.user_id))
+                        member_ids: memberIds
                     };
                 });
 
@@ -407,6 +453,20 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
         const targetId = String((req.body && req.body.targetUserId) || '');
         if (!targetId || targetId === myId) {
             return res.status(400).json({ error: 'Target user tidak valid.' });
+        }
+
+        const pairKey = getDirectPairKey(myId, targetId);
+        const cachedConvId = directConvCache.get(pairKey);
+        if (cachedConvId) {
+            convMembersCache.set(cachedConvId, [myId, targetId]);
+            return res.json({
+                conversation: {
+                    id: cachedConvId,
+                    type: 'direct',
+                    name: null,
+                    member_ids: [myId, targetId]
+                }
+            });
         }
 
         try {
@@ -435,9 +495,12 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
                             .maybeSingle();
 
                         if (directConv) {
+                            const cid = String(directConv.id);
+                            directConvCache.set(pairKey, cid);
+                            convMembersCache.set(cid, [myId, targetId]);
                             return res.json({
                                 conversation: {
-                                    id: String(directConv.id),
+                                    id: cid,
                                     type: 'direct',
                                     name: null,
                                     member_ids: [myId, targetId]
@@ -460,9 +523,13 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
                     { conversation_id: newConv.id, user_id: targetId, last_read_at: nowIso }
                 ]);
 
+                const cid = String(newConv.id);
+                directConvCache.set(pairKey, cid);
+                convMembersCache.set(cid, [myId, targetId]);
+
                 return res.json({
                     conversation: {
-                        id: String(newConv.id),
+                        id: cid,
                         type: 'direct',
                         name: null,
                         member_ids: [myId, targetId]
@@ -620,14 +687,8 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
 
         try {
             if (await checkSupabaseChatTables()) {
-                const { data: membership } = await supabase
-                    .from('chat_members')
-                    .select('user_id')
-                    .eq('conversation_id', convId)
-                    .eq('user_id', myId)
-                    .maybeSingle();
-
-                if (!membership) {
+                const memberIds = await getConversationMemberIds(convId);
+                if (!memberIds.includes(myId)) {
                     return res.status(403).json({ error: 'Anda bukan anggota percakapan ini.' });
                 }
 
@@ -662,6 +723,81 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
         }
     });
 
+    async function saveAndBroadcastMessage(convId, myId, content) {
+        const nowIso = new Date().toISOString();
+        let newMessage;
+        let memberIds = [];
+
+        if (await checkSupabaseChatTables()) {
+            memberIds = await getConversationMemberIds(convId);
+            if (!memberIds.includes(myId)) {
+                const err = new Error('Anda bukan anggota percakapan ini.');
+                err.statusCode = 403;
+                throw err;
+            }
+
+            const { data: inserted, error: insErr } = await supabase
+                .from('chat_messages')
+                .insert({
+                    conversation_id: convId,
+                    sender_id: myId,
+                    content,
+                    created_at: nowIso
+                })
+                .select()
+                .single();
+            if (insErr) throw insErr;
+
+            newMessage = inserted;
+
+            Promise.all([
+                supabase.from('chat_conversations').update({ last_message_at: nowIso }).eq('id', convId),
+                supabase.from('chat_members').update({ last_read_at: nowIso }).eq('conversation_id', convId).eq('user_id', myId)
+            ]).catch(() => {});
+        } else {
+            const store = readLocalStore();
+            memberIds = store.members
+                .filter((m) => String(m.conversation_id) === convId)
+                .map((m) => String(m.user_id));
+
+            if (!memberIds.includes(myId)) {
+                const err = new Error('Anda bukan anggota percakapan ini.');
+                err.statusCode = 403;
+                throw err;
+            }
+
+            newMessage = {
+                id: crypto.randomUUID(),
+                conversation_id: convId,
+                sender_id: myId,
+                content,
+                created_at: nowIso
+            };
+            store.messages.push(newMessage);
+
+            const conv = store.conversations.find((c) => String(c.id) === convId);
+            if (conv) conv.last_message_at = nowIso;
+
+            const mem = store.members.find(
+                (m) => String(m.conversation_id) === convId && String(m.user_id) === myId
+            );
+            if (mem) mem.last_read_at = nowIso;
+
+            writeLocalStore(store);
+        }
+
+        const wsServer = typeof getChatWs === 'function' ? getChatWs() : null;
+        if (wsServer) {
+            wsServer.sendToUsers(memberIds, {
+                type: 'chat:message',
+                conversationId: convId,
+                message: newMessage
+            });
+        }
+
+        return newMessage;
+    }
+
     // POST /api/chat/conversations/:id/messages — Send message + broadcast realtime
     app.post('/api/chat/conversations/:id/messages', authenticateToken, async (req, res) => {
         attachTyping();
@@ -676,81 +812,73 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
             return res.status(400).json({ error: 'Pesan maksimal 4000 karakter.' });
         }
 
-        const nowIso = new Date().toISOString();
-
         try {
-            let newMessage;
-            let memberIds = [];
-
-            if (await checkSupabaseChatTables()) {
-                memberIds = await getConversationMemberIds(convId);
-                if (!memberIds.includes(myId)) {
-                    return res.status(403).json({ error: 'Anda bukan anggota percakapan ini.' });
-                }
-
-                const { data: inserted, error: insErr } = await supabase
-                    .from('chat_messages')
-                    .insert({
-                        conversation_id: convId,
-                        sender_id: myId,
-                        content,
-                        created_at: nowIso
-                    })
-                    .select()
-                    .single();
-                if (insErr) throw insErr;
-
-                newMessage = inserted;
-
-                // Update timestamps asynchronously so WS + HTTP response return immediately
-                Promise.all([
-                    supabase.from('chat_conversations').update({ last_message_at: nowIso }).eq('id', convId),
-                    supabase.from('chat_members').update({ last_read_at: nowIso }).eq('conversation_id', convId).eq('user_id', myId)
-                ]).catch(() => {});
-            } else {
-                const store = readLocalStore();
-                memberIds = store.members
-                    .filter((m) => String(m.conversation_id) === convId)
-                    .map((m) => String(m.user_id));
-
-                if (!memberIds.includes(myId)) {
-                    return res.status(403).json({ error: 'Anda bukan anggota percakapan ini.' });
-                }
-
-                newMessage = {
-                    id: crypto.randomUUID(),
-                    conversation_id: convId,
-                    sender_id: myId,
-                    content,
-                    created_at: nowIso
-                };
-                store.messages.push(newMessage);
-
-                const conv = store.conversations.find((c) => String(c.id) === convId);
-                if (conv) conv.last_message_at = nowIso;
-
-                const mem = store.members.find(
-                    (m) => String(m.conversation_id) === convId && String(m.user_id) === myId
-                );
-                if (mem) mem.last_read_at = nowIso;
-
-                writeLocalStore(store);
-            }
-
-            const wsServer = typeof getChatWs === 'function' ? getChatWs() : null;
-            if (wsServer) {
-                wsServer.sendToUsers(memberIds, {
-                    type: 'chat:message',
-                    conversationId: convId,
-                    message: newMessage
-                });
-            }
-
+            const newMessage = await saveAndBroadcastMessage(convId, myId, content);
             res.json({ message: newMessage });
         } catch (err) {
             console.error('[Chat] POST message error:', err.message);
-            res.status(500).json({ error: 'Gagal mengirim pesan.' });
+            res.status(err.statusCode || 500).json({ error: err.statusCode === 403 ? err.message : 'Gagal mengirim pesan.' });
         }
+    });
+
+    // POST /api/chat/conversations/:id/upload-image — Upload PNG/JPG image (max 50MB) & send as message
+    app.post('/api/chat/conversations/:id/upload-image', authenticateToken, (req, res) => {
+        attachTyping();
+        chatImageUpload.single('image')(req, res, async (uploadErr) => {
+            if (uploadErr) {
+                if (uploadErr.code === 'LIMIT_FILE_SIZE') {
+                    return res.status(400).json({ error: 'Ukuran foto maksimal 50 MB.' });
+                }
+                if (uploadErr.message === 'INVALID_IMAGE_FORMAT') {
+                    return res.status(400).json({ error: 'Format foto hanya mendukung PNG atau JPG.' });
+                }
+                return res.status(400).json({ error: 'Gagal memproses file foto.' });
+            }
+
+            if (!req.file || !req.file.buffer) {
+                return res.status(400).json({ error: 'Pilih file foto PNG atau JPG terlebih dahulu.' });
+            }
+
+            const realExt = detectImageExtFromMagic(req.file.buffer);
+            if (!realExt) {
+                return res.status(400).json({ error: 'File tidak valid. Hanya foto PNG atau JPG yang diperbolehkan.' });
+            }
+
+            const myId = getAuthUserId(req);
+            const convId = String(req.params.id);
+            const caption = String((req.body && req.body.caption) || '').trim().slice(0, 1000);
+
+            try {
+                if (!fs.existsSync(CHAT_ATTACHMENTS_DIR)) {
+                    fs.mkdirSync(CHAT_ATTACHMENTS_DIR, { recursive: true });
+                }
+                const filename = `${crypto.randomUUID()}.${realExt}`;
+                fs.writeFileSync(path.join(CHAT_ATTACHMENTS_DIR, filename), req.file.buffer);
+
+                const imageUrl = `/api/chat/attachments/${filename}`;
+                const content = caption ? `[[CHAT_IMAGE:${imageUrl}]]\n${caption}` : `[[CHAT_IMAGE:${imageUrl}]]`;
+                const newMessage = await saveAndBroadcastMessage(convId, myId, content);
+                res.json({ message: newMessage });
+            } catch (err) {
+                console.error('[Chat] POST upload-image error:', err.message);
+                res.status(err.statusCode || 500).json({ error: err.statusCode === 403 ? err.message : 'Gagal mengirim foto.' });
+            }
+        });
+    });
+
+    // GET /api/chat/attachments/:filename — Serve chat image attachment
+    app.get('/api/chat/attachments/:filename', (req, res) => {
+        const filename = String(req.params.filename || '');
+        if (!/^[a-f0-9-]+\.(png|jpg)$/i.test(filename)) {
+            return res.status(404).end();
+        }
+        const fp = path.join(CHAT_ATTACHMENTS_DIR, filename);
+        if (!fs.existsSync(fp)) {
+            return res.status(404).end();
+        }
+        res.setHeader('Content-Type', filename.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg');
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        res.sendFile(fp);
     });
 
     // POST /api/chat/conversations/:id/read — Mark conversation as read

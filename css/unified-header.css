@@ -395,9 +395,7 @@ html.dark-mode {
     position: relative;
     display: inline-flex;
     align-items: center;
-    margin-left: 4px;
-    padding-left: 8px;
-    border-left: 1px solid var(--ds-border-subtle, rgba(255, 255, 255, 0.10));
+    margin-left: 2px;
 }
 
 .header-profile-pill {
