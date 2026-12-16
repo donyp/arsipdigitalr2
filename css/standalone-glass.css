@@ -1,0 +1,183 @@
+/* ============================================================
+   Standalone Glassmorphism Theme
+   Shared by Support (Customer/Detail), Pengumuman, and Auth Pages
+   Reads neutral gray glass tokens from /css/color-vars.css
+   ============================================================ */
+
+body,
+html[data-dark-mode="true"] body {
+    background: var(--ds-canvas-gradient, var(--color-bg-primary)) !important;
+    background-attachment: fixed !important;
+    font-family: var(--ds-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif) !important;
+    color: var(--color-text-primary) !important;
+    min-height: 100vh;
+}
+
+body input,
+body button,
+body select,
+body textarea {
+    font-family: var(--ds-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif) !important;
+}
+
+/* Transparent clean page headers */
+.header-section,
+body > .header,
+.pengumuman-header {
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+}
+
+/* Main Glass Cards & Containers */
+.card,
+.stat-card,
+.filter-bar,
+.tickets-container,
+.ticket-header-card,
+.ticket-info-card,
+.conversation-card,
+.messages-card,
+.reply-section,
+.sidebar-card,
+.info-card,
+.detail-card,
+.pagination-container {
+    background: var(--ds-surface-card) !important;
+    backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%)) !important;
+    -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%)) !important;
+    border: 1px solid var(--ds-border-subtle) !important;
+    box-shadow: var(--ds-glass-shadow) !important;
+    border-radius: 16px !important;
+    color: var(--color-text-primary) !important;
+}
+
+.stat-card::before {
+    display: none !important;
+}
+
+.stat-card .stat-icon,
+.announcement-type-icon {
+    border-radius: 14px !important;
+    box-shadow: none !important;
+}
+
+/* Nested Cards / List Items / Bubbles */
+.ticket-item,
+.ticket-card,
+.announcement-card,
+.message-bubble,
+.editor-toolbar {
+    background: var(--ds-surface-card-alt) !important;
+    border: 1px solid var(--ds-border-subtle) !important;
+    border-radius: 12px !important;
+}
+
+.ticket-item:hover,
+.ticket-card:hover,
+.announcement-card:hover {
+    border-color: rgba(96, 165, 250, 0.35) !important;
+}
+
+/* Inputs, Selects, Textareas */
+.form-input,
+.search-input,
+.filter-select,
+.content-editor,
+input[type="text"],
+input[type="email"],
+input[type="password"],
+select,
+textarea {
+    background: var(--ds-surface-pill) !important;
+    border: 1px solid var(--ds-border-control) !important;
+    border-radius: 10px !important;
+    color: var(--color-text-primary) !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.form-input:focus,
+.search-input:focus,
+.filter-select:focus,
+.content-editor:focus,
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+select:focus,
+textarea:focus {
+    outline: none !important;
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18) !important;
+}
+
+html[data-dark-mode="true"] select option {
+    background: #22242c !important;
+    color: #f4f4f5 !important;
+}
+
+/* Buttons */
+.btn-primary,
+.btn-send {
+    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.24) !important;
+    transition: transform 0.15s ease, filter 0.2s ease !important;
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-send:hover:not(:disabled) {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+}
+
+.btn-secondary,
+.back-button,
+.back-btn,
+.btn-white,
+.editor-btn,
+.reply-attach-btn {
+    background: var(--ds-surface-pill) !important;
+    border: 1px solid var(--ds-border-control) !important;
+    color: var(--color-text-primary) !important;
+    border-radius: 10px !important;
+    transition: background-color 0.18s ease, border-color 0.18s ease !important;
+}
+
+.btn-secondary:hover,
+.back-button:hover,
+.back-btn:hover,
+.btn-white:hover,
+.editor-btn:hover,
+.reply-attach-btn:hover {
+    background: rgba(59, 130, 246, 0.14) !important;
+    border-color: rgba(96, 165, 250, 0.42) !important;
+}
+
+/* Empty States */
+.empty-state {
+    background: transparent !important;
+    color: var(--color-text-secondary) !important;
+}
+
+/* SweetAlert2 Glass */
+.swal2-popup {
+    background: var(--ds-surface-card) !important;
+    backdrop-filter: blur(24px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+    border: 1px solid var(--ds-border-subtle) !important;
+    box-shadow: var(--ds-glass-shadow) !important;
+    border-radius: 20px !important;
+    color: var(--color-text-primary) !important;
+}
+
+.swal2-title {
+    color: var(--color-text-primary) !important;
+}
+
+.swal2-html-container {
+    color: var(--color-text-secondary) !important;
+}
