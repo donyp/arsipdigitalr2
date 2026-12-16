@@ -47,6 +47,12 @@ function isMissingTableError(err) {
     return err.code === '42P01' || err.code === 'PGRST205' || msg.includes('does not exist') || msg.includes('Could not find the table');
 }
 
+function getAuthUserId(req) {
+    return String((req.user && (req.user.id || req.user.userId || req.user.sub)) || '');
+}
+
+const AVATARS_DIR = path.join(__dirname, 'data', 'avatars');
+
 function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) {
     let useLocalFallback = false;
     let supabaseChatReady = false;
@@ -169,29 +175,48 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
                 };
             });
 
-            res.json({ users: list, currentUserId: String(req.user.id) });
+            res.json({ users: list, currentUserId: getAuthUserId(req) });
         } catch (err) {
             console.error('[Chat] GET /api/chat/users error:', err.message);
             res.status(500).json({ error: 'Gagal memuat daftar pengguna chat.' });
         }
     });
 
-    // POST /api/profile/avatar — Upload cropped profile avatar (data URL <= 500KB)
+    // POST /api/profile/avatar — Upload cropped profile avatar (saved to disk + short URL in users.avatar)
     app.post('/api/profile/avatar', authenticateToken, async (req, res) => {
-        const myId = String(req.user.id);
-        const avatar = String((req.body && req.body.avatar) || '').trim();
-
-        if (!avatar.startsWith('data:image/') || !avatar.includes(';base64,')) {
+        const myId = getAuthUserId(req);
+        if (!myId) {
+            return res.status(401).json({ error: 'User tidak terautentikasi.' });
+        }
+        const rawAvatar = String((req.body && req.body.avatar) || '').trim();
+        const match = /^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/i.exec(rawAvatar);
+        if (!match) {
             return res.status(400).json({ error: 'Format foto tidak valid.' });
         }
-        if (avatar.length > 600000) {
+        if (rawAvatar.length > 600000) {
             return res.status(400).json({ error: 'Ukuran foto terlalu besar (maksimal ~450KB setelah crop).' });
         }
 
         try {
+            const ext = match[1].toLowerCase() === 'jpeg' ? 'jpg' : match[1].toLowerCase();
+            const safeId = myId.replace(/[^a-zA-Z0-9_-]/g, '');
+            if (!fs.existsSync(AVATARS_DIR)) fs.mkdirSync(AVATARS_DIR, { recursive: true });
+
+            // Remove old avatar extensions for this user
+            ['jpg', 'png', 'webp'].forEach((e) => {
+                const oldFile = path.join(AVATARS_DIR, `${safeId}.${e}`);
+                if (fs.existsSync(oldFile)) {
+                    try { fs.unlinkSync(oldFile); } catch (_) {}
+                }
+            });
+
+            const buffer = Buffer.from(match[2], 'base64');
+            fs.writeFileSync(path.join(AVATARS_DIR, `${safeId}.${ext}`), buffer);
+
+            const avatarUrl = `/api/profile/avatar/${safeId}?v=${Date.now()}`;
             const { error } = await supabase
                 .from('users')
-                .update({ avatar })
+                .update({ avatar: avatarUrl })
                 .eq('id', myId);
             if (error) throw error;
 
@@ -200,23 +225,44 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
 
             const wsServer = typeof getChatWs === 'function' ? getChatWs() : null;
             if (wsServer && wsServer.wss) {
-                const payload = JSON.stringify({ type: 'user:avatar_updated', userId: myId, avatar });
+                const payload = JSON.stringify({ type: 'user:avatar_updated', userId: myId, avatar: avatarUrl });
                 wsServer.wss.clients.forEach((client) => {
                     if (client.readyState === 1) client.send(payload);
                 });
             }
 
-            res.json({ success: true, avatar });
+            res.json({ success: true, avatar: avatarUrl });
         } catch (err) {
             console.error('[Profile] POST /api/profile/avatar error:', err.message);
             res.status(500).json({ error: 'Gagal menyimpan foto profil.' });
         }
     });
 
+    // GET /api/profile/avatar/:userId — Serve saved user avatar image
+    app.get('/api/profile/avatar/:userId', (req, res) => {
+        const safeId = String(req.params.userId || '').replace(/[^a-zA-Z0-9_-]/g, '');
+        if (!safeId) return res.status(404).end();
+
+        const candidates = [
+            { ext: 'jpg', mime: 'image/jpeg' },
+            { ext: 'png', mime: 'image/png' },
+            { ext: 'webp', mime: 'image/webp' }
+        ];
+        for (const c of candidates) {
+            const fp = path.join(AVATARS_DIR, `${safeId}.${c.ext}`);
+            if (fs.existsSync(fp)) {
+                res.setHeader('Content-Type', c.mime);
+                res.setHeader('Cache-Control', 'public, max-age=86400');
+                return res.sendFile(fp);
+            }
+        }
+        res.status(404).end();
+    });
+
     // GET /api/chat/conversations — List conversations for current user
     app.get('/api/chat/conversations', authenticateToken, async (req, res) => {
         attachTyping();
-        const myId = String(req.user.id);
+        const myId = getAuthUserId(req);
         try {
             if (await checkSupabaseChatTables()) {
                 const { data: myMemberships, error: mErr } = await supabase
@@ -317,7 +363,7 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
     // POST /api/chat/conversations/direct — Get or create 1-on-1 conversation
     app.post('/api/chat/conversations/direct', authenticateToken, async (req, res) => {
         attachTyping();
-        const myId = String(req.user.id);
+        const myId = getAuthUserId(req);
         const targetId = String((req.body && req.body.targetUserId) || '');
         if (!targetId || targetId === myId) {
             return res.status(400).json({ error: 'Target user tidak valid.' });
@@ -437,7 +483,7 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
     // POST /api/chat/conversations/group — Create group chat
     app.post('/api/chat/conversations/group', authenticateToken, async (req, res) => {
         attachTyping();
-        const myId = String(req.user.id);
+        const myId = getAuthUserId(req);
         const name = String((req.body && req.body.name) || '').trim();
         const rawMembers = Array.isArray(req.body && req.body.memberIds) ? req.body.memberIds : [];
         const memberSet = new Set([myId, ...rawMembers.map((id) => String(id)).filter(Boolean)]);
@@ -529,7 +575,7 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
     // GET /api/chat/conversations/:id/messages — Load messages
     app.get('/api/chat/conversations/:id/messages', authenticateToken, async (req, res) => {
         attachTyping();
-        const myId = String(req.user.id);
+        const myId = getAuthUserId(req);
         const convId = String(req.params.id);
 
         try {
@@ -579,7 +625,7 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
     // POST /api/chat/conversations/:id/messages — Send message + broadcast realtime
     app.post('/api/chat/conversations/:id/messages', authenticateToken, async (req, res) => {
         attachTyping();
-        const myId = String(req.user.id);
+        const myId = getAuthUserId(req);
         const convId = String(req.params.id);
         const content = String((req.body && req.body.content) || '').trim();
 
@@ -669,7 +715,7 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
 
     // POST /api/chat/conversations/:id/read — Mark conversation as read
     app.post('/api/chat/conversations/:id/read', authenticateToken, async (req, res) => {
-        const myId = String(req.user.id);
+        const myId = getAuthUserId(req);
         const convId = String(req.params.id);
         const nowIso = new Date().toISOString();
 
