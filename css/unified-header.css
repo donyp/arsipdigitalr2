@@ -24,19 +24,17 @@ html.dark-mode {
     --header-text-secondary: #9ca3af;
 }
 
-/* Main Header Container - positioned on right side only, below sidebar brand */
+/* Main Header Container - scrolls naturally with page above #app */
 #unified-header {
-    position: fixed;
-    top: 0;
-    left: 16rem;
-    right: 0;
-    z-index: 9999;
+    position: relative;
+    margin-left: 16rem;
+    width: calc(100% - 16rem);
+    z-index: 20;
     background: transparent;
     border-bottom: none;
-    padding: 12px 32px;
-    height: 80px;
+    padding: 16px 32px 8px;
+    min-height: 76px;
     box-shadow: none;
-    width: auto;
     box-sizing: border-box;
     display: flex;
     align-items: center;
@@ -317,6 +315,8 @@ html.dark-mode {
 
 @media (max-width: 768px) {
     #unified-header {
+        margin-left: 0;
+        width: 100%;
         padding: 12px 20px;
         padding-left: 20px;
     }
@@ -351,15 +351,13 @@ html.dark-mode {
 
 @media (max-width: 480px) {
     #unified-header {
+        margin-left: 0;
+        width: 100%;
         padding: 12px 16px;
     }
     
     :root {
         --header-height: 58px;
-    }
-    
-    html, body {
-        padding-top: var(--header-height);
     }
     
     .greeting-text {
@@ -375,13 +373,6 @@ html.dark-mode {
     .datetime-display {
         font-size: 12px;
     }
-}
-
-/* Sidebar adjustment when header is fixed */
-#sidebar,
-[id*="sidebar"] {
-    top: var(--header-height) !important;
-    height: calc(100vh - var(--header-height)) !important;
 }
 
 /* Light Mode Support */
