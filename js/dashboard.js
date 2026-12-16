@@ -3102,24 +3102,24 @@ async function renderInvoiceTable(invoices) {
         let statusStyle;
         
         if (isDarkMode) {
-            // Dark mode colors
-            statusStyle = 'background: #7c5a0a; color: #fef08a;'; // Yellow
+            // Dark mode glass colors (same semantic hues)
+            statusStyle = 'background: rgba(234, 179, 8, 0.16); border: 1px solid rgba(250, 204, 21, 0.32); color: #fef08a; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);'; // Yellow
             if (actualUploadedCount === requiredCount) {
-                statusStyle = 'background: #064e3b; color: #10b981;'; // Green
+                statusStyle = 'background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.34); color: #34d399; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);'; // Green
             } else if (actualUploadedCount === 0) {
-                statusStyle = 'background: #7f1d1d; color: #fca5a5;'; // Red
+                statusStyle = 'background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(248, 113, 113, 0.34); color: #fca5a5; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);'; // Red
             } else if (actualUploadedCount === requiredCount - 1) {
-                statusStyle = 'background: #92400e; color: #fdba74;'; // Orange
+                statusStyle = 'background: rgba(249, 115, 22, 0.16); border: 1px solid rgba(251, 146, 60, 0.34); color: #fdba74; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);'; // Orange
             }
         } else {
-            // Light mode colors
-            statusStyle = 'background: #fff3cd; color: #000000;'; // Yellow
+            // Light mode glass colors (same semantic hues)
+            statusStyle = 'background: rgba(234, 179, 8, 0.14); border: 1px solid rgba(202, 138, 4, 0.30); color: #854d0e; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);'; // Yellow
             if (actualUploadedCount === requiredCount) {
-                statusStyle = 'background: #d4edda; color: #000000;'; // Green
+                statusStyle = 'background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(5, 150, 105, 0.30); color: #065f46; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);'; // Green
             } else if (actualUploadedCount === 0) {
-                statusStyle = 'background: #f8d7da; color: #000000;'; // Red
+                statusStyle = 'background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(220, 38, 38, 0.30); color: #991b1b; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);'; // Red
             } else if (actualUploadedCount === requiredCount - 1) {
-                statusStyle = 'background: #ffe8cc; color: #000000;'; // Orange
+                statusStyle = 'background: rgba(249, 115, 22, 0.14); border: 1px solid rgba(234, 88, 12, 0.30); color: #9a3412; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);'; // Orange
             }
         }
         
@@ -3177,7 +3177,7 @@ async function renderInvoiceTable(invoices) {
         return `
             <tr style="transition: background 0.2s; border-bottom: 2px solid #34495e;" data-faktur="${escapeHtml(inv.faktur)}" data-file-status='${JSON.stringify(inv.fileStatus)}'>
                 <td style="padding: 15px 12px; font-size: 14px; color: #2c3e50; vertical-align: middle;">
-                    <span style="display: inline-block; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: 600; text-transform: uppercase; ${statusStyle}">
+                    <span style="display: inline-block; padding: 5px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; ${statusStyle}">
                         ${statusText}
                     </span>
                 </td>
