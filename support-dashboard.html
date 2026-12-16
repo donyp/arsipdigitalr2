@@ -75,7 +75,7 @@
         }
 
         html[data-dark-mode="true"] .bg-gray-50 {
-            background-color: var(--color-bg-primary);
+            background-color: transparent !important;
         }
 
         html[data-dark-mode="true"] .text-white {
@@ -534,17 +534,17 @@
 
         /* Override Tailwind classes that might conflict */
         html[data-dark-mode="true"] .overflow-hidden {
-            background: var(--color-bg-secondary);
+            background: transparent;
         }
 
         /* Main content area background */
         html[data-dark-mode="true"] > body {
-            background: var(--color-bg-primary);
+            background: transparent;
         }
 
         /* Margin-left container */
         html[data-dark-mode="true"] [style*="margin-left"] {
-            background: var(--color-bg-primary);
+            background: transparent !important;
         }
 
         /* Header section */
@@ -841,17 +841,18 @@
 
         /* Main content wrapper background */
         html[data-dark-mode="true"] {
-            background: var(--color-bg-primary);
+            background: var(--ds-canvas-gradient, transparent);
         }
 
         /* Container with margin-left */
-        html[data-dark-mode="true"] div[style*="margin-left: 16rem"] {
-            background: var(--color-bg-primary);
+        html[data-dark-mode="true"] div[style*="margin-left: 16rem"],
+        html[data-dark-mode="true"] div[style*="margin-left: 14rem"] {
+            background: transparent !important;
         }
 
         /* Content area padding */
         html[data-dark-mode="true"] div.p-6 {
-            background: var(--color-bg-primary);
+            background: transparent !important;
         }
 
         /* Rounded container */
