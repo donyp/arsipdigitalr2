@@ -1762,6 +1762,13 @@ function authorizeRole(...allowedRoles) {
 // Granular Permission Middleware
 function requirePermission(perm) {
     return (req, res, next) => {
+        const r = String(req.user?.role || '').toLowerCase();
+        if (r === 'admin_anka' && ['manage_users', 'manage_toko', 'manage_zonas'].includes(perm)) {
+            return res.status(403).json({ error: 'Akses ditolak. Role Admin ANKA hanya memiliki akses lihat (View Only).' });
+        }
+        if (r === 'marketing') {
+            return res.status(403).json({ error: 'Akses ditolak. Role Marketing hanya dapat mengakses Dashboard.' });
+        }
         if (isModeratorEquivalent(req.user.role)) return next();
         if (req.user.role === 'super_admin' && perm !== 'manage_users') return next();
         const perms = req.user.permissions || [];
@@ -5102,8 +5109,9 @@ app.get('/api/users/names', authenticateToken, async (req, res) => {
 
 // POST /api/users — create user
 app.post('/api/users', authenticateToken, sensitiveOpsLimiter, async (req, res) => {
-    // Permission check: allow super_admin and moderator-equivalent only
-    if (!isAdminOrModerator(req.user.role)) {
+    // Permission check: allow super_admin and moderator-equivalent only (exclude admin_anka view-only and marketing)
+    const callerRole = String(req.user.role || '').toLowerCase();
+    if (!isAdminOrModerator(req.user.role) || callerRole === 'admin_anka' || callerRole === 'marketing') {
         const { ipAddress } = AuditLogger.extractClientInfo(req);
         await auditLogger.log({
             userId: req.user.userId,
@@ -5688,7 +5696,8 @@ app.put('/api/users/:id', authenticateToken, async (req, res) => {
     // Permission check: allow users to update their own profile, or super_admin/moderator to update anyone
     const userId = req.params.id;
     const isOwnProfile = req.user.userId === userId;
-    const isAdmin = isAdminOrModerator(req.user.role);
+    const callerRole = String(req.user.role || '').toLowerCase();
+    const isAdmin = isAdminOrModerator(req.user.role) && callerRole !== 'admin_anka' && callerRole !== 'marketing';
     
     if (!isOwnProfile && !isAdmin) {
         const { ipAddress } = AuditLogger.extractClientInfo(req);

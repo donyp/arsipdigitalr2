@@ -91,6 +91,46 @@ async function initAuth(requiredRole = null) {
         return null;
     }
 
+    // Page-level guard for restricted roles (marketing, admin_anka)
+    const userRoleLower = String(currentUser.role || '').trim().toLowerCase();
+    const currentPath = (window.location.pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
+    const loginPaths = ['/', '/index', '/index.html'];
+
+    if (!loginPaths.includes(currentPath)) {
+        if (userRoleLower === 'marketing') {
+            if (currentPath !== '/dashboard' && currentPath !== '/dashboard.html') {
+                document.documentElement.style.opacity = '1';
+                const msg = 'Role Marketing hanya dapat mengakses Dashboard.';
+                if (window.Toast) Toast.error(msg);
+                setTimeout(() => window.location.href = '/dashboard', 800);
+                return null;
+            }
+        } else if (userRoleLower === 'admin_anka') {
+            const adminAnkaAllowed = [
+                '/dashboard', '/dashboard.html',
+                '/notifikasi', '/notifikasi.html',
+                '/chat', '/chat-internal', '/chat-internal.html',
+                '/excel', '/upload-excel', '/upload-excel.html',
+                '/invoice', '/upload-invoice-pdf', '/upload-invoice-pdf.html',
+                '/buktibayar', '/upload-bukti-bayar', '/upload-bukti-bayar.html',
+                '/fakturpajak', '/upload-faktur-pajak', '/upload-faktur-pajak.html',
+                '/renamefaktur', '/rename-faktur', '/rename-faktur.html',
+                '/user', '/users', '/users.html',
+                '/toko', '/tokos', '/tokos.html',
+                '/zona', '/zonas', '/zonas.html',
+                '/kendaraan', '/fleet', '/fleet.html',
+                '/penyimpanan', '/storage-handler', '/storage-handler.html'
+            ];
+            if (!adminAnkaAllowed.includes(currentPath)) {
+                document.documentElement.style.opacity = '1';
+                const msg = 'Anda tidak memiliki akses ke halaman ini. Mengalihkan...';
+                if (window.Toast) Toast.error(msg);
+                setTimeout(() => window.location.href = '/dashboard', 1000);
+                return null;
+            }
+        }
+    }
+
     // Role guard
     if (requiredRole) {
         let isAllowed = false;
@@ -547,18 +587,20 @@ function updateUserUI() {
     const headerLogout = document.getElementById('header-logout-btn');
     const headerRequest = document.getElementById('header-request-btn');
 
-    if (currentUser.role === 'admin_zona') {
-        // Admin Zona: Full-width, no sidebar
+    if (currentUser.role === 'admin_zona' || currentUser.role === 'marketing') {
+        // Admin Zona & Marketing: Full-width, no sidebar
         if (sidebar) {
             sidebar.classList.add('hidden');
             sidebar.style.display = 'none';
         }
-        if (mainContent) {
-            mainContent.classList.remove('ml-64');
-            mainContent.style.marginLeft = '0';
+        const mainTarget = mainContent || document.getElementById('main-content');
+        if (mainTarget) {
+            mainTarget.classList.remove('ml-64');
+            mainTarget.style.marginLeft = '0';
+            mainTarget.style.width = '100%';
         }
-        if (headerLogout) headerLogout.classList.replace('hidden', 'flex');
-        if (headerRequest) headerRequest.classList.replace('hidden', 'flex');
+        if (headerLogout && currentUser.role === 'admin_zona') headerLogout.classList.replace('hidden', 'flex');
+        if (headerRequest && currentUser.role === 'admin_zona') headerRequest.classList.replace('hidden', 'flex');
     } else {
         // Super Admin / Moderator: Show sidebar, use offset
         if (sidebar) {

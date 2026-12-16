@@ -208,12 +208,59 @@
     // ============================================================
     // INJECT SIDEBAR INTO DOM
     // ============================================================
+    function getSidebarUserRole() {
+        try {
+            if (window.currentUser && window.currentUser.role) {
+                return String(window.currentUser.role).trim().toLowerCase();
+            }
+            const raw = localStorage.getItem('user') || localStorage.getItem('user_info');
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.role) return String(parsed.role).trim().toLowerCase();
+            }
+        } catch (_) {}
+        return '';
+    }
+
+    function getFilteredMenuConfig(role) {
+        if (role === 'marketing') return [];
+        if (role !== 'admin_anka') return menuConfig;
+
+        const allowedManagement = ['/user', '/toko', '/zona', '/kendaraan'];
+        const allowedSystem = ['/penyimpanan'];
+
+        return menuConfig
+            .map((item) => {
+                if (item.id === 'management') {
+                    const children = (item.children || []).filter((c) => allowedManagement.includes(c.href));
+                    return { ...item, children };
+                }
+                if (item.id === 'system') {
+                    const children = (item.children || []).filter((c) => allowedSystem.includes(c.href));
+                    return { ...item, children };
+                }
+                return item;
+            })
+            .filter((item) => !item.isDropdown || (item.children && item.children.length > 0));
+    }
+
     function renderSidebar() {
         console.log('[SIDEBAR] renderSidebar() called');
         
         const sidebar = document.getElementById('sidebar');
         if (!sidebar) {
             console.error('[SIDEBAR] ERROR: #sidebar element not found');
+            return;
+        }
+
+        const userRole = getSidebarUserRole();
+        if (userRole === 'marketing' || userRole === 'admin_zona') {
+            sidebar.style.display = 'none';
+            const mainEl = document.getElementById('main-content') || document.querySelector('main');
+            if (mainEl) {
+                mainEl.style.marginLeft = '0';
+                mainEl.style.width = '100%';
+            }
             return;
         }
 
@@ -250,8 +297,9 @@
         } : STYLES;
 
         // Build menu HTML
+        const visibleMenu = getFilteredMenuConfig(userRole);
         let menuHTML = '';
-        for (const item of menuConfig) {
+        for (const item of visibleMenu) {
             if (item.isDropdown) {
                 menuHTML += renderDropdown(item, colors);
             } else {
