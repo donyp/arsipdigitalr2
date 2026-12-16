@@ -15,12 +15,35 @@
 (function() {
     'use strict';
 
+    // Synchronously mark no-sidebar-layout before first paint to prevent sidebar flash
+    try {
+        const rawUser = localStorage.getItem('user') || localStorage.getItem('user_info');
+        if (rawUser) {
+            const parsedUser = JSON.parse(rawUser);
+            const r = String((parsedUser && parsedUser.role) || '').trim().toLowerCase();
+            if (r === 'marketing' || r === 'admin_zona') {
+                document.documentElement.classList.add('no-sidebar-layout');
+            }
+        }
+    } catch (_) {}
+
     // Inject comprehensive smooth transition CSS at the very beginning
     const styleId = 'dark-mode-transitions-style';
     if (!document.getElementById(styleId)) {
         const style = document.createElement('style');
         style.id = styleId;
         style.textContent = `
+            html.no-sidebar-layout #sidebar,
+            body.no-sidebar-layout #sidebar {
+                display: none !important;
+            }
+            html.no-sidebar-layout #unified-header,
+            html.no-sidebar-layout #main-content,
+            body.no-sidebar-layout #unified-header,
+            body.no-sidebar-layout #main-content {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
             /* ========================================
                EARLY PAGE LOAD BLUR - MUST BE FIRST
                ======================================== */

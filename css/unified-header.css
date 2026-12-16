@@ -41,6 +41,13 @@ html.dark-mode {
     transition: filter 0.5s ease-out, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
+html.no-sidebar-layout #sidebar,
+body.no-sidebar-layout #sidebar {
+    display: none !important;
+}
+
+html.no-sidebar-layout #unified-header,
+html.no-sidebar-layout #main-content,
 body.no-sidebar-layout #unified-header,
 body.no-sidebar-layout #main-content {
     margin-left: 0 !important;
