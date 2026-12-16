@@ -45,19 +45,46 @@
             box-shadow: 0 1px 3px rgba(0,0,0,0.06);
         }
         .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: #fff; font-weight: 700; border: none; border-radius: 0.6rem;
-            padding: 0.55rem 1rem; cursor: pointer; font-size: 0.85rem;
-            display: inline-flex; align-items: center; gap: 0.4rem;
+            background: rgba(139, 92, 246, 0.20);
+            color: #c4b5fd; font-weight: 600; border: 1px solid rgba(167, 139, 250, 0.36); border-radius: 10px;
+            padding: 0.55rem 1rem; cursor: pointer; font-size: 0.825rem;
+            display: inline-flex; align-items: center; gap: 0.45rem;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
         }
-        .btn-primary:hover { opacity: .9; }
+        .btn-primary:hover { background: rgba(139, 92, 246, 0.32); border-color: rgba(167, 139, 250, 0.52); color: #ffffff; }
+        html:not([data-dark-mode="true"]) .btn-primary {
+            background: rgba(59, 130, 246, 0.16); border-color: rgba(59, 130, 246, 0.34); color: #1d4ed8;
+        }
+        html:not([data-dark-mode="true"]) .btn-primary:hover {
+            background: rgba(59, 130, 246, 0.26); color: #1e40af;
+        }
         .btn-secondary {
-            background: var(--color-bg-secondary); color: var(--color-text-primary);
-            border: 1px solid var(--color-border); font-weight: 600; border-radius: 0.6rem;
-            padding: 0.55rem 1rem; cursor: pointer; font-size: 0.85rem;
-            display: inline-flex; align-items: center; gap: 0.4rem;
+            background: rgba(255, 255, 255, 0.06); color: var(--color-text-primary);
+            border: 1px solid var(--ds-border-subtle, rgba(255, 255, 255, 0.12)); font-weight: 500; border-radius: 10px;
+            padding: 0.55rem 1rem; cursor: pointer; font-size: 0.825rem;
+            display: inline-flex; align-items: center; gap: 0.45rem;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
         }
-        .btn-danger { background: #ef4444; color:#fff; font-weight:700; border:none; border-radius:0.6rem; padding:0.4rem 0.75rem; cursor:pointer; font-size:0.8rem; }
+        .btn-secondary:hover { background: rgba(255, 255, 255, 0.12); }
+        html:not([data-dark-mode="true"]) .btn-secondary {
+            background: rgba(15, 23, 42, 0.05); border-color: rgba(15, 23, 42, 0.12);
+        }
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.16); color: #fca5a5; font-weight: 600;
+            border: 1px solid rgba(248, 113, 113, 0.30); border-radius: 10px;
+            padding: 0.45rem 0.8rem; cursor: pointer; font-size: 0.8rem;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .btn-danger:hover { background: rgba(239, 68, 68, 0.26); color: #ffffff; }
+        .bot-inner-box {
+            background: rgba(11, 14, 22, 0.48);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 14px;
+        }
+        html:not([data-dark-mode="true"]) .bot-inner-box {
+            background: rgba(255, 255, 255, 0.52);
+            border-color: rgba(15, 23, 42, 0.08);
+        }
         input[type="text"], input[type="number"], select, textarea {
             border: 1px solid var(--color-border); border-radius: 0.5rem; padding: 0.5rem 0.65rem;
             background: var(--color-bg-primary); color: var(--color-text-primary); font-size: 0.85rem; width: 100%;
@@ -74,10 +101,10 @@
         .switch input:checked + .slider:before { transform: translateX(18px); }
         .switch input:disabled + .slider { opacity: .5; cursor: not-allowed; }
         .badge { display:inline-flex; align-items:center; gap:.3rem; padding:.2rem .55rem; border-radius:999px; font-size:.72rem; font-weight:700; }
-        .badge-ok { background: rgba(16,185,129,.12); color:#059669; }
-        .badge-off { background: rgba(148,163,184,.18); color:#64748b; }
-        .badge-warn { background: rgba(245,158,11,.15); color:#b45309; }
-        .info-box { background: rgba(59,130,246,.07); border: 1px solid rgba(59,130,246,.25); border-radius: .75rem; padding: 1rem; }
+        .badge-ok { background: rgba(16,185,129,.16); border: 1px solid rgba(52,211,153,.30); color:#34d399; }
+        .badge-off { background: rgba(148,163,184,.14); border: 1px solid rgba(148,163,184,.25); color:#94a3b8; }
+        .badge-warn { background: rgba(245,158,11,.16); border: 1px solid rgba(251,191,36,.30); color:#fbbf24; }
+        .info-box { background: rgba(59,130,246,.08); border: 1px solid rgba(96,165,250,.24); border-radius: 12px; padding: 1rem; }
         .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .78rem; }
     </style>
     <link rel="stylesheet" href="/css/submenu-theme.css?v=2">
@@ -107,23 +134,23 @@
             </div>
 
             <!-- Content -->
-            <div class="p-8 flex-1 overflow-y-auto">
+            <div class="p-6 flex-1 overflow-y-auto">
 
                 <!-- 0. MASTER SWITCH -->
-                <div class="glass-card rounded-2xl p-8 mb-8" id="master-switch-card">
+                <div class="glass-card rounded-2xl p-6 mb-6" id="master-switch-card">
                     <div class="flex items-center justify-between flex-wrap gap-3 mb-5">
                         <div class="flex items-center gap-3">
-                            <span class="flex items-center justify-center w-10 h-10 rounded-full text-white font-bold text-lg" style="background:linear-gradient(135deg,#667eea,#764ba2);"><i class="fas fa-power-off"></i></span>
+                            <span class="flex items-center justify-center w-10 h-10 rounded-xl" style="background:rgba(139,92,246,0.16);border:1px solid rgba(167,139,250,0.28);color:#a78bfa;"><i class="fas fa-power-off"></i></span>
                             <div>
-                                <h3 class="text-xl font-bold text-gray-900">Sistem Notifikasi WhatsApp</h3>
-                                <p class="text-sm text-gray-600">Master switch: matikan seluruh notifikasi otomatis kapan saja</p>
+                                <h3 class="text-lg font-bold text-gray-900">Sistem Notifikasi WhatsApp</h3>
+                                <p class="text-xs text-gray-600">Master switch: matikan seluruh notifikasi otomatis kapan saja</p>
                             </div>
                         </div>
                         <span id="master-status-badge" class="badge badge-ok"><i class="fas fa-circle"></i> <span>AKTIF</span></span>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <div class="rounded-xl p-5" style="background:var(--color-bg-secondary);">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bot-inner-box p-4">
                             <div class="flex items-start justify-between gap-4">
                                 <div>
                                     <p class="font-bold text-gray-900">Sistem Notifikasi (ON / OFF)</p>
@@ -136,7 +163,7 @@
                             </div>
                         </div>
 
-                        <div class="rounded-xl p-5" style="background:var(--color-bg-secondary);">
+                        <div class="bot-inner-box p-4">
                             <div class="flex items-start justify-between gap-4">
                                 <div>
                                     <p class="font-bold text-gray-900">Koneksi Bot WhatsApp (ON / OFF)</p>
@@ -154,13 +181,13 @@
                 </div>
 
                 <!-- 1. Status bot -->
-                <div class="glass-card rounded-2xl p-8 mb-8">
-                    <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
+                <div class="glass-card rounded-2xl p-6 mb-6">
+                    <div class="flex items-center justify-between flex-wrap gap-3 mb-5">
                         <div class="flex items-center gap-3">
-                            <span class="flex items-center justify-center w-10 h-10 rounded-full text-white font-bold text-lg" style="background:linear-gradient(135deg,#25d366,#128c7e);"><i class="fas fa-robot"></i></span>
+                            <span class="flex items-center justify-center w-10 h-10 rounded-xl" style="background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.28);color:#34d399;"><i class="fas fa-robot"></i></span>
                             <div>
-                                <h3 class="text-xl font-bold text-gray-900">Status Bot WhatsApp</h3>
-                                <p class="text-sm text-gray-600">Bot harus terhubung (scan QR) agar bisa kirim ke grup</p>
+                                <h3 class="text-lg font-bold text-gray-900">Status Bot WhatsApp</h3>
+                                <p class="text-xs text-gray-600">Bot harus terhubung (scan QR) agar bisa kirim ke grup</p>
                             </div>
                         </div>
                         <div class="flex gap-2">
@@ -182,13 +209,13 @@
                 </div>
 
                 <!-- 2. Pairing / koneksi bot (QR) -->
-                <div class="glass-card rounded-2xl p-8 mb-8" id="pairing-section">
-                    <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
+                <div class="glass-card rounded-2xl p-6 mb-6" id="pairing-section">
+                    <div class="flex items-center justify-between flex-wrap gap-3 mb-5">
                         <div class="flex items-center gap-3">
-                            <span class="flex items-center justify-center w-10 h-10 rounded-full text-white font-bold text-lg" style="background:linear-gradient(135deg,#25d366,#128c7e);"><i class="fas fa-qrcode"></i></span>
+                            <span class="flex items-center justify-center w-10 h-10 rounded-xl" style="background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.28);color:#34d399;"><i class="fas fa-qrcode"></i></span>
                             <div>
-                                <h3 class="text-xl font-bold text-gray-900">Pairing Bot WhatsApp</h3>
-                                <p class="text-sm text-gray-600">Scan QR dengan ponsel: WhatsApp → Settings → Linked Devices → Link a Device</p>
+                                <h3 class="text-lg font-bold text-gray-900">Pairing Bot WhatsApp</h3>
+                                <p class="text-xs text-gray-600">Scan QR dengan ponsel: WhatsApp → Settings → Linked Devices → Link a Device</p>
                             </div>
                         </div>
                         <div class="flex gap-2 flex-wrap">
@@ -200,7 +227,7 @@
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <div id="qr-display" class="rounded-xl p-6 text-center" style="background:var(--color-bg-secondary); min-height:320px; display:flex; align-items:center; justify-content:center;">
+                        <div id="qr-display" class="bot-inner-box p-6 text-center" style="min-height:320px; display:flex; align-items:center; justify-content:center;">
                             <div>
                                 <i class="fas fa-spinner fa-spin text-5xl text-gray-400 mb-3"></i>
                                 <p class="text-sm text-gray-500">Klik "Tampilkan QR" untuk memuat QR pairing</p>
@@ -238,7 +265,7 @@
                 </div>
 
                 <!-- 3. Mapping zona -> grup -->
-                <div class="glass-card rounded-2xl p-8 mb-8">
+                <div class="glass-card rounded-2xl p-6 mb-6">
                     <h3 class="text-xl font-bold text-gray-900 mb-1">Grup WhatsApp per Zona</h3>
                     <p class="text-sm text-gray-600 mb-6">Isi <span class="mono">Group ID</span> (format <span class="mono">1203630...@g.us</span>) agar zona bisa menerima pesan otomatis.</p>
                     <div class="overflow-x-auto">
@@ -258,7 +285,7 @@
                 </div>
 
                 <!-- 4. Anti-ban -->
-                <div class="glass-card rounded-2xl p-8 mb-8">
+                <div class="glass-card rounded-2xl p-6 mb-6">
                     <h3 class="text-xl font-bold text-gray-900 mb-1">Pengaturan Anti-ban Nomor Bot</h3>
                     <p class="text-sm text-gray-600 mb-6">Atur seberapa "manusiawi" dan seberapa sering bot boleh mengirim pesan.</p>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -313,7 +340,7 @@
                 </div>
 
                 <!-- 5. Per zona: pengumuman + kirim otomatis -->
-                <div class="glass-card rounded-2xl p-8 mb-8">
+                <div class="glass-card rounded-2xl p-6 mb-6">
                     <div class="flex items-center justify-between flex-wrap gap-3 mb-1">
                         <div>
                             <h3 class="text-xl font-bold text-gray-900">Notifikasi per Zona</h3>
@@ -340,10 +367,10 @@
                 </div>
 
                 <!-- 6. Auto-send (kirim otomatis ke grup) -->
-                <div class="glass-card rounded-2xl p-8 mb-8" id="autosend-card">
+                <div class="glass-card rounded-2xl p-6 mb-6" id="autosend-card">
                     <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
                         <div class="flex items-center gap-3">
-                            <span class="flex items-center justify-center w-10 h-10 rounded-full text-white font-bold text-lg" style="background:linear-gradient(135deg,#10b981,#059669);"><i class="fas fa-paper-plane"></i></span>
+                            <span class="flex items-center justify-center w-10 h-10 rounded-xl font-bold text-base" style="background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.28); color: #34d399;"><i class="fas fa-paper-plane"></i></span>
                             <div>
                                 <h3 class="text-xl font-bold text-gray-900">Kirim Otomatis ke Grup WA</h3>
                                 <p class="text-sm text-gray-600">Status kirim otomatis per zona, antrean menunggu, dan riwayat kejadian</p>
@@ -383,7 +410,7 @@
                 </div>
 
                 <!-- 7. Log -->
-                <div class="glass-card rounded-2xl p-8">
+                <div class="glass-card rounded-2xl p-6">
                     <h3 class="text-xl font-bold text-gray-900 mb-1">Log Pengiriman ke Grup</h3>
                     <p class="text-sm text-gray-600 mb-6">30 pengiriman terakhir (otomatis & manual).</p>
                     <div class="overflow-x-auto">
@@ -895,12 +922,9 @@
                 { label: 'Terkirim / Gagal', value: `${queue.sent || 0} / ${queue.failed || 0}`, icon: 'fa-paper-plane', warn: (queue.failed || 0) > 0 }
             ];
             document.getElementById('bot-stats').innerHTML = cards.map(c => `
-                <div class="glass-card rounded-xl p-4" style="background:var(--color-bg-secondary);">
-                    <div class="flex items-center gap-2 mb-2">
-                        <i class="fas ${c.icon} text-gray-400"></i>
-                        <span class="text-xs font-black text-gray-500 uppercase tracking-wider">${c.label}</span>
-                    </div>
-                    <p class="text-lg font-black" style="color:${c.warn ? '#b45309' : 'var(--color-text-primary)'};">${c.value}</p>
+                <div class="card stat-card-compact">
+                    <div class="stat-label">${c.label}</div>
+                    <div class="stat-value" style="color:${c.warn ? '#fbbf24' : 'var(--color-text-primary)'};">${c.value}</div>
                 </div>`).join('');
 
             // Alasan kegagalan koneksi (kalau ada) -> tampilkan jelas, bukan generik
