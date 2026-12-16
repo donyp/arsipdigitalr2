@@ -3991,34 +3991,34 @@ async function showInvoiceActionMenu(faktur, invoiceId) {
         }
         
         // Build menu HTML using cached file status (NO API CALLS - instant render)
-        let menuHTML = `<div style="display: flex; flex-direction: column; gap: 4px; text-align: left;">`;
+        let buttonsHTML = '';
         
         // Show invoice download button ONLY if file marked as existing
         if (fileStatus.hasInvoice) {
-            menuHTML += `<button onclick="downloadInvoiceFile(this, '${faktur}', 'invoice');" style="width: 100%; padding: 8px 6px; background: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 11px; transition: all 0.2s; line-height: 1.2;" onmouseover="this.style.background='#2980b9'" onmouseout="this.style.background='#3498db'">
-                📄 Invoice
+            buttonsHTML += `<button type="button" class="download-action-btn download-action-invoice" onclick="downloadInvoiceFile(this, '${faktur}', 'invoice');">
+                <span class="download-action-left"><i class="fas fa-file-pdf" aria-hidden="true"></i><span>Invoice</span></span>
+                <i class="fas fa-download download-action-trailing" aria-hidden="true"></i>
             </button>`;
         }
         
         // Show bukti bayar download button ONLY if file marked as existing
         if (fileStatus.hasBuktiBayar) {
-            menuHTML += `<button onclick="downloadInvoiceFile(this, '${faktur}', 'bukti_bayar');" style="width: 100%; padding: 8px 6px; background: #27ae60; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 11px; transition: all 0.2s; line-height: 1.2;" onmouseover="this.style.background='#229954'" onmouseout="this.style.background='#27ae60'">
-                💰 Bukti Bayar
+            buttonsHTML += `<button type="button" class="download-action-btn download-action-bukti" onclick="downloadInvoiceFile(this, '${faktur}', 'bukti_bayar');">
+                <span class="download-action-left"><i class="fas fa-receipt" aria-hidden="true"></i><span>Bukti Bayar</span></span>
+                <i class="fas fa-download download-action-trailing" aria-hidden="true"></i>
             </button>`;
         }
         
         // Show faktur pajak download button ONLY if file marked as existing
         if (fileStatus.hasFakturPajak && fileStatus.isPPN) {
-            menuHTML += `<button onclick="downloadInvoiceFile(this, '${faktur}', 'faktur_pajak');" style="width: 100%; padding: 8px 6px; background: #9b59b6; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 11px; transition: all 0.2s; line-height: 1.2;" onmouseover="this.style.background='#8e44ad'" onmouseout="this.style.background='#9b59b6'">
-                📋 Pajak
+            buttonsHTML += `<button type="button" class="download-action-btn download-action-pajak" onclick="downloadInvoiceFile(this, '${faktur}', 'faktur_pajak');">
+                <span class="download-action-left"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i><span>Faktur Pajak</span></span>
+                <i class="fas fa-download download-action-trailing" aria-hidden="true"></i>
             </button>`;
         }
         
-        // Show combine button only if we can estimate all files exist
         // Show combine button only if ALL REQUIRED files exist
         // (invoice + bukti bayar, + faktur pajak bila PPN)
-        // Dulu: file "sisa" (mis. faktur pajak pada invoice NON) ikut dihitung
-        // sehingga tombol Combine muncul padahal ada file wajib yang hilang.
         const requiredTypes = fileStatus.isPPN
             ? ['invoice', 'bukti_bayar', 'faktur_pajak']
             : ['invoice', 'bukti_bayar'];
@@ -4029,28 +4029,52 @@ async function showInvoiceActionMenu(faktur, invoiceId) {
         });
 
         if (missingRequired.length === 0) {
-            menuHTML += `<button onclick="combinePDF('${faktur}');" style="width: 100%; padding: 8px 6px; background: #e67e22; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 11px; transition: all 0.2s; line-height: 1.2;" onmouseover="this.style.background='#d35400'" onmouseout="this.style.background='#e67e22'">
-                📦 Combine
+            buttonsHTML += `<button type="button" class="download-action-btn download-action-combine" onclick="combinePDF('${faktur}');">
+                <span class="download-action-left"><i class="fas fa-layer-group" aria-hidden="true"></i><span>Combine PDF</span></span>
+                <i class="fas fa-arrow-right download-action-trailing" aria-hidden="true"></i>
             </button>`;
+        }
+
+        if (!buttonsHTML) {
+            buttonsHTML = `<div style="padding: 14px 12px; text-align: center; color: #94a3b8; font-size: 13px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px;">Belum ada file yang tersedia</div>`;
         }
         
         // Add delete button only for moderators
         if (isModerator) {
-            menuHTML += `<div style="border-top: 1px solid #ddd; margin-top: 4px; margin-bottom: 0; padding-top: 4px;"></div>`;
-            menuHTML += `<button onclick="deleteInvoice('${faktur}', '${invoiceId}');" style="width: 100%; padding: 8px 6px; background: #e74c3c; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 11px; transition: all 0.2s; line-height: 1.2;" onmouseover="this.style.background='#c0392b'" onmouseout="this.style.background='#e74c3c'">
-                🗑️ Hapus
+            buttonsHTML += `<div style="height: 1px; background: rgba(255, 255, 255, 0.08); margin: 4px 0;"></div>`;
+            buttonsHTML += `<button type="button" class="download-action-btn download-action-delete" onclick="deleteInvoice('${faktur}', '${invoiceId}');">
+                <span class="download-action-left"><i class="fas fa-trash-alt" aria-hidden="true"></i><span>Hapus Invoice</span></span>
             </button>`;
         }
+
+        const menuHTML = `
+            <div style="display: flex; flex-direction: column; gap: 14px; text-align: left;">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
+                    <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                        <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(167, 139, 250, 0.16); border: 1px solid rgba(167, 139, 250, 0.28); color: #a78bfa; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px;">
+                            <i class="fas fa-cloud-download-alt" aria-hidden="true"></i>
+                        </div>
+                        <div style="min-width: 0;">
+                            <div style="font-size: 15px; font-weight: 600; color: #ffffff; line-height: 1.25;">Download Files</div>
+                            <div style="font-size: 12px; color: #94a3b8; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${faktur}</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="Swal.close()" aria-label="Tutup" style="width: 30px; height: 30px; border-radius: 9999px; border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.04); color: #94a3b8; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background-color 0.2s, color 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)';this.style.color='#fff'" onmouseout="this.style.background='rgba(255,255,255,0.04)';this.style.color='#94a3b8'">
+                        <i class="fas fa-times" style="font-size: 12px;" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    ${buttonsHTML}
+                </div>
+            </div>
+        `;
         
-        menuHTML += `</div>`;
-        
-        // Show SweetAlert2 popup immediately (no loading)
+        // Show SweetAlert2 popup immediately (glassmorphism dark theme)
         Swal.fire({
-            title: '📥 Download Files',
             html: menuHTML,
-            icon: 'info',
             showConfirmButton: false,
-            background: '#f8f9fa',
+            background: 'rgba(20, 23, 34, 0.72)',
+            backdrop: 'rgba(6, 8, 15, 0.62)',
             customClass: {
                 popup: 'download-menu-popup'
             },

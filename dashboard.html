@@ -2033,6 +2033,106 @@
             padding: 0 !important;
             margin: 0 !important;
         }
+
+        /* Glassmorphism Download Files Popup */
+        .download-menu-popup {
+            width: 360px !important;
+            max-width: calc(100vw - 32px) !important;
+            padding: 18px 20px !important;
+            border-radius: 18px !important;
+            background: rgba(20, 23, 34, 0.72) !important;
+            backdrop-filter: blur(22px) saturate(150%) !important;
+            -webkit-backdrop-filter: blur(22px) saturate(150%) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 48px rgba(0, 0, 0, 0.45) !important;
+            color: #f1f5f9 !important;
+        }
+
+        .download-menu-popup .swal2-html-container {
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: visible !important;
+        }
+
+        .download-action-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+        }
+
+        .download-action-btn:active {
+            transform: scale(0.985);
+        }
+
+        .download-action-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .download-action-trailing {
+            font-size: 12px;
+            opacity: 0.75;
+        }
+
+        .download-action-invoice {
+            background: rgba(59, 130, 246, 0.14);
+            border: 1px solid rgba(96, 165, 250, 0.28);
+            color: #93c5fd;
+        }
+        .download-action-invoice:hover {
+            background: rgba(59, 130, 246, 0.24);
+            border-color: rgba(96, 165, 250, 0.45);
+        }
+
+        .download-action-bukti {
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(52, 211, 153, 0.28);
+            color: #6ee7b7;
+        }
+        .download-action-bukti:hover {
+            background: rgba(16, 185, 129, 0.24);
+            border-color: rgba(52, 211, 153, 0.45);
+        }
+
+        .download-action-pajak {
+            background: rgba(139, 92, 246, 0.16);
+            border: 1px solid rgba(167, 139, 250, 0.30);
+            color: #c4b5fd;
+        }
+        .download-action-pajak:hover {
+            background: rgba(139, 92, 246, 0.26);
+            border-color: rgba(167, 139, 250, 0.48);
+        }
+
+        .download-action-combine {
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(251, 191, 36, 0.28);
+            color: #fcd34d;
+        }
+        .download-action-combine:hover {
+            background: rgba(245, 158, 11, 0.24);
+            border-color: rgba(251, 191, 36, 0.45);
+        }
+
+        .download-action-delete {
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(248, 113, 113, 0.28);
+            color: #fca5a5;
+            justify-content: center;
+        }
+        .download-action-delete:hover {
+            background: rgba(239, 68, 68, 0.24);
+            border-color: rgba(248, 113, 113, 0.45);
+        }
         
         /* Sidebar scrollbar styling handled by js/sidebar.js */
     </style>
