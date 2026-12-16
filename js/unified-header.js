@@ -26,12 +26,9 @@ function createUnifiedHeader(options = {}) {
             <div class="header-left">
                 <div class="greeting-section">
                     <h2 class="greeting-text">
-                        <span class="greeting-prefix">Selamat</span>
-                        <span class="greeting-time">Pagi</span>,&nbsp;
-                        <span class="user-name" data-user-name>User</span>
-                        <span class="greeting-emoji">👋</span>
+                        <span class="greeting-prefix">Selamat</span>&nbsp;<span class="greeting-time">pagi</span>,&nbsp;<span class="user-name" data-user-name>User</span>
                     </h2>
-                    <p class="greeting-subtitle">Kelola semua arsip digital disini</p>
+                    <p class="greeting-subtitle" id="header-date-role"></p>
                 </div>
             </div>
 
@@ -207,6 +204,50 @@ function updateDateTime() {
     
     // Update greeting
     updateGreeting(now.getHours());
+    updateDateRoleSubtitle(now);
+}
+
+function formatRoleLabel(rawRole) {
+    if (!rawRole) return '';
+    const map = {
+        super_admin: 'Super Admin',
+        moderator: 'Moderator',
+        admin_zona: 'Admin Zona',
+        admin: 'Admin',
+        customer: 'Customer'
+    };
+    const key = String(rawRole).trim().toLowerCase();
+    if (map[key]) return map[key];
+    return key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function getCurrentUserRole() {
+    try {
+        if (window.currentUser && window.currentUser.role) {
+            return formatRoleLabel(window.currentUser.role);
+        }
+    } catch (e) {}
+    try {
+        const userObj = localStorage.getItem('user');
+        if (userObj) {
+            const parsed = JSON.parse(userObj);
+            if (parsed && parsed.role) return formatRoleLabel(parsed.role);
+        }
+    } catch (e) {}
+    return '';
+}
+
+function updateDateRoleSubtitle(now = new Date()) {
+    const el = document.getElementById('header-date-role');
+    if (!el) return;
+    const dateStr = now.toLocaleDateString('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+    });
+    const roleLabel = getCurrentUserRole();
+    el.textContent = roleLabel ? `${dateStr} · ${roleLabel}` : dateStr;
 }
 
 function updateGreeting(hours) {
@@ -215,13 +256,13 @@ function updateGreeting(hours) {
     
     if (!timeEl || !prefixEl) return;
     
-    let greeting = 'Pagi';
+    let greeting = 'pagi';
     if (hours >= 12 && hours < 15) {
-        greeting = 'Siang';
+        greeting = 'siang';
     } else if (hours >= 15 && hours < 19) {
-        greeting = 'Sore';
+        greeting = 'sore';
     } else if (hours >= 19 || hours < 5) {
-        greeting = 'Malam';
+        greeting = 'malam';
     }
     
     timeEl.textContent = greeting;
@@ -230,6 +271,7 @@ function updateGreeting(hours) {
 
 function loadUserGreeting() {
     try {
+        updateDateRoleSubtitle(new Date());
         // Set user name in unified header (both .user-name span and dashboard greeting)
         const userEl = document.querySelector('.user-name');
         const dashboardUserEl = document.getElementById('dashboard-user-greeting');
