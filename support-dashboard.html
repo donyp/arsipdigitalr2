@@ -121,15 +121,31 @@
             background: var(--ds-surface-card, var(--color-bg-secondary));
             backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
             -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
-            border-radius: 16px;
-            padding: 18px 20px;
+            border-radius: 14px;
+            padding: 14px 18px;
             display: flex;
-            align-items: center;
-            gap: 14px;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
             box-shadow: var(--ds-glass-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.22));
             transition: all 0.2s ease;
             border: 1px solid var(--color-border);
             animation: slideInUp 0.5s ease-out;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #9ca3af;
+            font-weight: 500;
+            line-height: 1.2;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-top: 2px;
+            line-height: 1.2;
         }
 
         html[data-dark-mode="true"] .stat-card {
@@ -533,15 +549,14 @@
 
         /* Header section */
         .gradient-header {
-            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            background: transparent !important;
             color: white;
-            box-shadow: 0 8px 32px rgba(231, 76, 60, 0.2);
-            animation: slideInDown 0.5s ease-out;
+            box-shadow: none !important;
         }
 
         /* All divs inside main content */
         html[data-dark-mode="true"] .p-6 {
-            background: var(--color-bg-primary);
+            background: transparent;
         }
 
         /* Stat cards container */
@@ -921,56 +936,31 @@
 
             <!-- Main Content -->
             <div class="p-6">
-                <!-- Statistics -->
-                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-8">
+                <!-- Statistics (compact glass cards matching dashboard) -->
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
                     <div class="stat-card">
-                        <div class="stat-icon stat-total">
-                            <i class="fas fa-list-check"></i>
-                        </div>
-                        <div class="stat-content">
-                            <h3 id="statTotal">0</h3>
-                            <p>Total</p>
-                        </div>
+                        <div class="stat-label">Total</div>
+                        <div class="stat-value" id="statTotal">0</div>
                     </div>
                     
                     <div class="stat-card">
-                        <div class="stat-icon stat-open">
-                            <i class="fas fa-circle-exclamation"></i>
-                        </div>
-                        <div class="stat-content">
-                            <h3 id="statOpen">0</h3>
-                            <p>Open</p>
-                        </div>
+                        <div class="stat-label">Open</div>
+                        <div class="stat-value" id="statOpen">0</div>
                     </div>
                     
                     <div class="stat-card">
-                        <div class="stat-icon stat-answered">
-                            <i class="fas fa-check"></i>
-                        </div>
-                        <div class="stat-content">
-                            <h3 id="statAnswered">0</h3>
-                            <p>Answered</p>
-                        </div>
+                        <div class="stat-label">Answered</div>
+                        <div class="stat-value" id="statAnswered">0</div>
                     </div>
                     
                     <div class="stat-card">
-                        <div class="stat-icon stat-resolved">
-                            <i class="fas fa-check-double"></i>
-                        </div>
-                        <div class="stat-content">
-                            <h3 id="statResolved">0</h3>
-                            <p>Resolved</p>
-                        </div>
+                        <div class="stat-label">Resolved</div>
+                        <div class="stat-value" id="statResolved">0</div>
                     </div>
                     
                     <div class="stat-card">
-                        <div class="stat-icon stat-closed">
-                            <i class="fas fa-lock"></i>
-                        </div>
-                        <div class="stat-content">
-                            <h3 id="statClosed">0</h3>
-                            <p>Closed</p>
-                        </div>
+                        <div class="stat-label">Closed</div>
+                        <div class="stat-value" id="statClosed">0</div>
                     </div>
                 </div>
 

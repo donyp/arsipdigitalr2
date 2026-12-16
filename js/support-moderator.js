@@ -262,6 +262,15 @@ function switchTab(event, tab) {
     const filterStatus = document.getElementById('filterStatus');
     if (filterStatus) filterStatus.value = 'all';
 
+    // Render instan dari cache agar perpindahan ke History Tiket / Tiket Aktif langsung muncul tanpa menunggu jaringan
+    if (!window.currentSearch && !window.currentZona && typeof getCache === 'function') {
+        const cached = getCache(CACHE_TICKETS);
+        if (Array.isArray(cached) && cached.length > 0) {
+            renderTickets(cached);
+            updatePagination();
+        }
+    }
+
     loadTickets();
 }
 
