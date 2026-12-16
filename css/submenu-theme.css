@@ -1,0 +1,194 @@
+/* ============================================================
+   Unified Glassmorphism Theme for All Submenu Pages
+   Supports Light Mode (white-blue glass) & Dark Mode (blue-black glass)
+   ============================================================ */
+
+body,
+html[data-dark-mode="true"] body {
+    background: var(--ds-canvas-gradient, var(--color-bg-primary)) !important;
+    background-attachment: fixed !important;
+    color: var(--color-text-primary) !important;
+    font-family: var(--ds-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+}
+
+#app,
+#main-content,
+#main-content > div,
+#main-content .p-4,
+#main-content .p-6,
+#main-content .p-8,
+.bg-gray-50,
+.bg-gray-100,
+html[data-dark-mode="true"] .bg-gray-50,
+html[data-dark-mode="true"] .bg-gray-100 {
+    background: transparent !important;
+}
+
+@media (min-width: 769px) {
+    #main-content {
+        margin-left: 14rem !important;
+        width: calc(100% - 14rem) !important;
+    }
+}
+
+/* Transparent borderless page headers */
+.gradient-header,
+.page-header,
+#main-content > header,
+#main-content > .bg-gradient-to-r,
+html[data-dark-mode="true"] .gradient-header,
+html[data-dark-mode="true"] .page-header,
+html[data-dark-mode="true"] #main-content > header {
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+    position: relative !important;
+}
+
+.gradient-header h1,
+.page-header h1,
+#main-content h1,
+html[data-dark-mode="true"] .gradient-header h1,
+html[data-dark-mode="true"] .page-header h1,
+html[data-dark-mode="true"] #main-content h1 {
+    color: var(--color-text-primary) !important;
+}
+
+.gradient-header p,
+.page-header p,
+html[data-dark-mode="true"] .gradient-header p,
+html[data-dark-mode="true"] .page-header p {
+    color: var(--color-text-secondary) !important;
+}
+
+/* Glassmorphism Cards & Containers */
+.card,
+.stat-card,
+.modern-card,
+.glass-card,
+.filter-bar,
+.filters-container,
+.table-container,
+.section-card,
+.info-card,
+#main-content .bg-white,
+html[data-dark-mode="true"] .card,
+html[data-dark-mode="true"] .stat-card,
+html[data-dark-mode="true"] .modern-card,
+html[data-dark-mode="true"] .glass-card,
+html[data-dark-mode="true"] .filter-bar,
+html[data-dark-mode="true"] .filters-container,
+html[data-dark-mode="true"] .table-container,
+html[data-dark-mode="true"] #main-content .bg-white {
+    background: var(--ds-surface-card) !important;
+    backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%)) !important;
+    -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%)) !important;
+    border: 1px solid var(--ds-border-subtle) !important;
+    box-shadow: var(--ds-glass-shadow) !important;
+    border-radius: 16px !important;
+    color: var(--color-text-primary) !important;
+}
+
+/* Typography contrast in both themes */
+#main-content .text-gray-900,
+#main-content .text-gray-800,
+#main-content .text-gray-700,
+#main-content h2,
+#main-content h3,
+#main-content h4 {
+    color: var(--color-text-primary) !important;
+}
+
+#main-content .text-gray-600,
+#main-content .text-gray-500,
+#main-content .text-gray-400 {
+    color: var(--color-text-secondary) !important;
+}
+
+/* Tables */
+#main-content table,
+#main-content tbody,
+#main-content tbody tr {
+    background: transparent !important;
+}
+
+#main-content thead,
+#main-content thead tr {
+    background: rgba(15, 23, 42, 0.04) !important;
+}
+
+html[data-dark-mode="true"] #main-content thead,
+html[data-dark-mode="true"] #main-content thead tr {
+    background: rgba(255, 255, 255, 0.03) !important;
+}
+
+#main-content th {
+    color: var(--color-text-secondary) !important;
+    border-bottom: 1px solid var(--ds-border-subtle) !important;
+    background: transparent !important;
+}
+
+#main-content td {
+    color: var(--color-text-primary) !important;
+    border-bottom: 1px solid var(--ds-border-subtle) !important;
+    background: transparent !important;
+}
+
+#main-content tbody tr:hover {
+    background: rgba(15, 23, 42, 0.03) !important;
+}
+
+html[data-dark-mode="true"] #main-content tbody tr:hover {
+    background: rgba(255, 255, 255, 0.04) !important;
+}
+
+/* Form Controls */
+#main-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+#main-content select,
+#main-content textarea {
+    background: rgba(255, 255, 255, 0.72) !important;
+    border: 1px solid rgba(15, 23, 42, 0.12) !important;
+    color: #0f172a !important;
+    border-radius: 10px !important;
+}
+
+html[data-dark-mode="true"] #main-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html[data-dark-mode="true"] #main-content select,
+html[data-dark-mode="true"] #main-content textarea {
+    background: rgba(11, 14, 22, 0.52) !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    color: #f8fafc !important;
+}
+
+/* SweetAlert2 Popups */
+html.swal2-shown,
+body.swal2-shown {
+    padding-right: 0 !important;
+}
+
+.swal2-popup {
+    background: rgba(255, 255, 255, 0.84) !important;
+    backdrop-filter: blur(22px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(150%) !important;
+    border: 1px solid rgba(15, 23, 42, 0.09) !important;
+    border-radius: 18px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 24px 48px rgba(15, 23, 42, 0.14) !important;
+    color: #0f172a !important;
+}
+
+html[data-dark-mode="true"] .swal2-popup {
+    background: rgba(20, 23, 34, 0.82) !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 48px rgba(0, 0, 0, 0.45) !important;
+    color: #f1f5f9 !important;
+}
+
+.swal2-title {
+    color: var(--color-text-primary, #0f172a) !important;
+}
+
+.swal2-html-container {
+    color: var(--color-text-secondary, #334155) !important;
+}
