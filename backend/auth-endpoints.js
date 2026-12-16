@@ -9,6 +9,7 @@ const bcrypt = require('bcrypt');
 const fs = require('fs');
 const path = require('path');
 const tokenAuth = require('./token-auth-service');
+const { isAdminOrModerator } = require('./role-utils');
 
 const MAINTENANCE_FILE = path.join(__dirname, '../data/maintenance-status.json');
 
@@ -616,7 +617,7 @@ function checkAdmin(req, res) {
         res.status(401).json({ success: false, error: 'Tidak terautentikasi' });
         return false;
     }
-    if (decoded.role !== 'moderator' && decoded.role !== 'super_admin') {
+    if (!isAdminOrModerator(decoded.role)) {
         res.status(403).json({ success: false, error: 'Akses ditolak' });
         return false;
     }

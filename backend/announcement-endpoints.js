@@ -1,4 +1,5 @@
 // Announcement System Endpoints
+const { isAdminOrModerator } = require('./role-utils');
 
 module.exports = (app, supabase, verifyToken, authorizeRole) => {
     // Helper function to create read records
@@ -212,7 +213,7 @@ module.exports = (app, supabase, verifyToken, authorizeRole) => {
     app.post('/api/announcements', verifyToken, async (req, res) => {
         try {
             // Check authorization
-            if (req.user.role !== 'moderator' && req.user.role !== 'super_admin') {
+            if (!isAdminOrModerator(req.user.role)) {
                 return res.status(403).json({ error: 'Only moderators can create announcements' });
             }
 
@@ -285,7 +286,7 @@ module.exports = (app, supabase, verifyToken, authorizeRole) => {
     // PUT: Update announcement (MODERATOR only)
     app.put('/api/announcements/:id', verifyToken, async (req, res) => {
         try {
-            if (req.user.role !== 'moderator' && req.user.role !== 'super_admin') {
+            if (!isAdminOrModerator(req.user.role)) {
                 return res.status(403).json({ error: 'Only moderators can update announcements' });
             }
 
@@ -317,7 +318,7 @@ module.exports = (app, supabase, verifyToken, authorizeRole) => {
     // DELETE: Delete announcement (MODERATOR only)
     app.delete('/api/announcements/:id', verifyToken, async (req, res) => {
         try {
-            if (req.user.role !== 'moderator' && req.user.role !== 'super_admin') {
+            if (!isAdminOrModerator(req.user.role)) {
                 return res.status(403).json({ error: 'Only moderators can delete announcements' });
             }
 
@@ -368,7 +369,7 @@ module.exports = (app, supabase, verifyToken, authorizeRole) => {
     app.post('/api/announcements/reset-unread', verifyToken, async (req, res) => {
         try {
             // Check authorization - admin/moderator only
-            if (req.user.role !== 'moderator' && req.user.role !== 'super_admin') {
+            if (!isAdminOrModerator(req.user.role)) {
                 return res.status(403).json({ error: 'Only moderators can reset announcements' });
             }
 

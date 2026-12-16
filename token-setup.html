@@ -348,8 +348,8 @@
             try {
                 const user = await initAuth();
                 if (!user) return;
-                // Hanya moderator / super admin
-                if (user.role !== 'moderator' && user.role !== 'super_admin') {
+                // Hanya moderator-equivalent / super admin
+                if (!window.isAdminOrModeratorRole(user.role)) {
                     Notify.error('Akses ditolak. Halaman ini khusus moderator/super admin.');
                     setTimeout(() => window.location.href = '/dashboard', 1500);
                     return;
@@ -402,7 +402,15 @@
                 return;
             }
 
-            const roleLabel = { admin_zona: 'Admin Zona', moderator: 'Moderator', super_admin: 'Super Admin' };
+            const roleLabel = {
+                admin_zona: 'Admin Zona',
+                moderator: 'Developer',
+                developer: 'Developer',
+                admin_anka: 'Admin ANKA',
+                it_support: 'IT Support',
+                marketing: 'Marketing',
+                super_admin: 'Super Admin'
+            };
 
             tbody.innerHTML = rows.map(r => {
                 const role = roleLabel[r.role] || r.role;

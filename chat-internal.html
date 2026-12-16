@@ -880,7 +880,11 @@
             function formatRoleLabel(u) {
                 const roleMap = {
                     super_admin: 'Super Admin',
-                    moderator: 'Moderator',
+                    moderator: 'Developer',
+                    developer: 'Developer',
+                    admin_anka: 'Admin ANKA',
+                    it_support: 'IT Support',
+                    marketing: 'Marketing',
                     admin_zona: 'Admin Zona'
                 };
                 const role = roleMap[u.role] || u.role || 'User';
@@ -973,7 +977,15 @@
                         const conv = findDirectConversationWith(u.id);
                         const hasLastMsg = !!(conv && conv.last_message);
                         const zonaPill = u.zona_name || (u.zona_id ? `Zona ${u.zona_id}` : '');
-                        const roleMap = { super_admin: 'Super Admin', moderator: 'Moderator', admin_zona: 'Admin Zona' };
+                        const roleMap = {
+                            super_admin: 'Super Admin',
+                            moderator: 'Developer',
+                            developer: 'Developer',
+                            admin_anka: 'Admin ANKA',
+                            it_support: 'IT Support',
+                            marketing: 'Marketing',
+                            admin_zona: 'Admin Zona'
+                        };
                         const badgeLabel = hasLastMsg ? (zonaPill || roleMap[u.role] || u.role || '') : '';
                         entries.push({
                             kind: 'user',

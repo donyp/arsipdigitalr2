@@ -7,6 +7,7 @@
 
 const { getWhatsAppService } = require('./services/whatsapp-baileys');
 const WAMessageQueue = require('./services/wa-message-queue');
+const { isAdminOrModerator } = require('./role-utils');
 
 let waService = null;
 let waQueue = null;
@@ -93,7 +94,7 @@ function registerZonaEndpoints(app, supabase, createAuth) {
     app.post('/api/whatsapp/zona-groups', createAuth(), async (req, res) => {
         try {
             // Admin only
-            if (req.user?.role !== 'super_admin' && req.user?.role !== 'moderator') {
+            if (!isAdminOrModerator(req.user?.role)) {
                 return res.status(403).json({ error: 'Super admin only' });
             }
 

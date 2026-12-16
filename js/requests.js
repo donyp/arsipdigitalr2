@@ -42,7 +42,7 @@ function renderTable() {
     if (!requests || requests.length === 0) {
         tbody.innerHTML = '';
         emptyState.classList.remove('hidden');
-        if (currentUser.role === 'super_admin' || currentUser.role === 'moderator') {
+        if (window.isAdminOrModeratorRole(currentUser.role)) {
             document.getElementById('empty-sub').textContent = 'Belum ada Admin Zona yang mengirimkan request dokumen.';
         }
         return;
@@ -64,7 +64,7 @@ function renderTable() {
             statusBadge = '<span class="px-2.5 py-1 rounded-lg text-[9px] bg-red-50 text-red-600 border border-red-100 font-black tracking-[0.1em] uppercase">Ditolak</span>';
         }
 
-        const isAdmin = currentUser.role === 'super_admin' || currentUser.role === 'moderator';
+        const isAdmin = window.isAdminOrModeratorRole(currentUser.role);
 
         // Extracted Nama File logic
         let fileName = '-';

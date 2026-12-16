@@ -8,6 +8,7 @@ let multer, uuid, parseExcel, validateData, upload;
 const path = require('path');
 const fs = require('fs');
 const { updateFileCountDirectly, updateFilePath } = require('./direct-postgres-update');
+const { isAdminOrModerator } = require('./role-utils');
 const { logSecurityEvent, logWarning, logInfo, logDebug, isDebugMode } = require('./security-logging');
 const { sanitizeString } = require('./input-validators');
 const { ExcelUtils } = require('./excel-parser');
@@ -519,7 +520,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
     // ============================================================
     function enforceZoneOwnership(req, res, zonaIdRequested) {
         // super_admin dan moderator boleh akses semua zona
-        if (['super_admin', 'moderator'].includes(req.user.role)) return true;
+        if (isAdminOrModerator(req.user.role)) return true;
 
         // admin_zona & user hanya boleh akses zona mereka sendiri
         if (zonaIdRequested !== undefined && zonaIdRequested !== null) {
@@ -2462,7 +2463,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
 
                 // SECURITY: admin_zona & user hanya boleh melihat faktur di zonanya sendiri
                 // (selaras dengan endpoint download-file). super_admin & moderator tanpa batas.
-                const isPrivilegedUser = ['super_admin', 'moderator'].includes(req.user?.role);
+                const isPrivilegedUser = isAdminOrModerator(req.user?.role);
                 const requesterZona = parseInt(req.user?.zona_id, 10);
 
                 const canSeeZona = (zonaId) => {

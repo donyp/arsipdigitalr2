@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // Show/hide internal note checkbox for moderators
-    if (currentUser.role === 'moderator' || currentUser.role === 'super_admin') {
+    if (window.isAdminOrModeratorRole(currentUser.role)) {
         document.getElementById('internalNoteGroup').style.display = 'flex';
     }
 });
@@ -169,7 +169,7 @@ function formatFileSize(bytes) {
 
 function updateActionButtons() {
     const ticket = ticketData;
-    const isModerator = currentUser.role === 'moderator' || currentUser.role === 'super_admin';
+    const isModerator = window.isAdminOrModeratorRole(currentUser.role);
 
     // Show resolve/close buttons only for moderators
     if (isModerator && ticket.status !== 'Closed' && ticket.status !== 'Resolved') {

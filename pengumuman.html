@@ -703,8 +703,8 @@
                 await initAuth();
                 console.log('[Pengumuman] Auth initialized, currentUser:', currentUser?.id);
                 
-                // Check if user is moderator or super_admin
-                if (!currentUser || (currentUser.role !== 'moderator' && currentUser.role !== 'super_admin')) {
+                // Check if user is moderator-equivalent or super_admin
+                if (!currentUser || !window.isAdminOrModeratorRole(currentUser.role)) {
                     console.warn('[Pengumuman] Unauthorized access, redirecting...');
                     window.location.href = '/dashboard';
                     return;

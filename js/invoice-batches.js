@@ -17,9 +17,9 @@ async function init() {
         return;
     }
 
-    // Check role (super_admin or moderator only)
+    // Check role (super_admin or moderator-equivalent only)
     const user = getUserData();
-    if (!user || (user.role !== 'super_admin' && user.role !== 'moderator')) {
+    if (!user || !window.isAdminOrModeratorRole(user.role)) {
         if (typeof Toast !== 'undefined') {
             Toast.error('Akses ditolak. Hanya Super Admin dan Moderator yang dapat mengelola batch.');
         } else {

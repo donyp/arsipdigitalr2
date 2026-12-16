@@ -236,7 +236,11 @@ function formatRoleLabel(rawRole) {
     if (!rawRole) return '';
     const map = {
         super_admin: 'Super Admin',
-        moderator: 'Moderator',
+        moderator: 'Developer',
+        developer: 'Developer',
+        admin_anka: 'Admin ANKA',
+        it_support: 'IT Support',
+        marketing: 'Marketing',
         admin_zona: 'Admin Zona',
         admin: 'Admin',
         customer: 'Customer'
@@ -515,8 +519,8 @@ function goToMaintenance() {
     console.log('[Maintenance] Current user role:', userRole);
     console.log('[Maintenance] currentUser global:', typeof currentUser !== 'undefined' ? currentUser : 'undefined');
     
-    // Allow admin, super_admin, and moderator
-    const allowedRoles = ['admin', 'super_admin', 'moderator'];
+    // Allow admin, super_admin, and moderator-equivalent roles
+    const allowedRoles = ['admin', 'super_admin', 'moderator', 'developer', 'admin_anka', 'it_support', 'marketing'];
     if (!userRole || !allowedRoles.includes(userRole)) {
         // Show styled alert with debug info
         showMaintenanceAccessDenied(userRole, debugInfo);
@@ -640,8 +644,9 @@ function initHeaderProfileWidget() {
     function applyUserToHeader(user) {
         if (!user) return;
         const role = String(user.role || '').toLowerCase();
-        // Khusus akun moderator dan super_admin
-        if (role !== 'moderator' && role !== 'super_admin') {
+        // Khusus akun super_admin dan role setara moderator
+        const privilegedRoles = ['super_admin', 'moderator', 'developer', 'admin_anka', 'it_support', 'marketing'];
+        if (!privilegedRoles.includes(role)) {
             wrap.style.display = 'none';
             return;
         }

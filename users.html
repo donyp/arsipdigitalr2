@@ -166,7 +166,7 @@
                         </div>
 
                         <div class="card stat-card-compact">
-                            <div class="stat-label">Moderator</div>
+                            <div class="stat-label">Developer & Tim</div>
                             <div class="stat-value" id="stat-mod-users">0</div>
                         </div>
                     </div>
@@ -257,7 +257,10 @@
                     </label>
                     <select id="userRole" onchange="handleRoleChange()" style="padding:12px 14px;border:2px solid var(--color-border);background:var(--color-bg-tertiary);color:var(--color-text-primary);border-radius:10px;font-size:14px;transition:all 0.2s ease;outline:none;cursor:pointer;" onfocus="this.style.borderColor='#f59e0b';this.style.boxShadow='0 0 0 3px rgba(245,158,11,0.1)';" onfocusout="this.style.borderColor='var(--color-border)';this.style.boxShadow='none';">
                         <option value="super_admin">Super Admin</option>
-                        <option value="moderator">Moderator</option>
+                        <option value="developer">Developer</option>
+                        <option value="admin_anka">Admin ANKA</option>
+                        <option value="it_support">IT Support</option>
+                        <option value="marketing">Marketing</option>
                         <option value="admin_zona">Admin Zona</option>
                     </select>
                 </div>
@@ -350,7 +353,7 @@
                 // Update stats
                 document.getElementById('stat-total-users').textContent = currentUsers.length;
                 document.getElementById('stat-admin-users').textContent = currentUsers.filter(u => u.role === 'super_admin' && u.is_active).length;
-                document.getElementById('stat-mod-users').textContent = currentUsers.filter(u => u.role === 'moderator' && u.is_active).length;
+                document.getElementById('stat-mod-users').textContent = currentUsers.filter(u => window.isModeratorRole(u.role) && u.is_active).length;
                 
                 // Render table
                 renderUsersTable();
@@ -367,8 +370,18 @@
                 return;
             }
 
+            const ROLE_BADGE_MAP = {
+                super_admin: { label: 'Super Admin', bg: 'rgba(102,126,234,0.1)', text: '#667eea', border: 'rgba(102,126,234,0.3)' },
+                moderator: { label: 'Developer', bg: 'rgba(168,85,247,0.1)', text: '#a855f7', border: 'rgba(168,85,247,0.3)' },
+                developer: { label: 'Developer', bg: 'rgba(168,85,247,0.1)', text: '#a855f7', border: 'rgba(168,85,247,0.3)' },
+                admin_anka: { label: 'Admin ANKA', bg: 'rgba(14,165,233,0.1)', text: '#0ea5e9', border: 'rgba(14,165,233,0.3)' },
+                it_support: { label: 'IT Support', bg: 'rgba(20,184,166,0.1)', text: '#14b8a6', border: 'rgba(20,184,166,0.3)' },
+                marketing: { label: 'Marketing', bg: 'rgba(245,158,11,0.1)', text: '#f59e0b', border: 'rgba(245,158,11,0.3)' },
+                admin_zona: { label: 'Admin Zona', bg: 'rgba(59,130,246,0.1)', text: '#3b82f6', border: 'rgba(59,130,246,0.3)' }
+            };
+
             tbody.innerHTML = currentUsers.map(user => {
-                const roleInfo = user.role === 'super_admin' ? {label: 'Super Admin', bg: 'rgba(102,126,234,0.1)', text: '#667eea', border: 'rgba(102,126,234,0.3)'} : user.role === 'moderator' ? {label: 'Moderator', bg: 'rgba(168,85,247,0.1)', text: '#a855f7', border: 'rgba(168,85,247,0.3)'} : {label: 'Admin Zona', bg: 'rgba(59,130,246,0.1)', text: '#3b82f6', border: 'rgba(59,130,246,0.3)'};
+                const roleInfo = ROLE_BADGE_MAP[user.role] || ROLE_BADGE_MAP.admin_zona;
                 const statusInfo = user.is_active ? {label: 'Aktif', bg: 'rgba(34,197,94,0.1)', text: '#22c55e', border: 'rgba(34,197,94,0.3)'} : {label: 'Nonaktif', bg: 'rgba(239,68,68,0.1)', text: '#ef4444', border: 'rgba(239,68,68,0.3)'};
                 
                 return `
@@ -405,7 +418,7 @@
             document.getElementById('userUsername').value = '';
             document.getElementById('userName').value = '';
             document.getElementById('userPassword').value = '';
-            document.getElementById('userRole').value = 'moderator';
+            document.getElementById('userRole').value = 'developer';
             document.getElementById('userZona').value = '';
             document.getElementById('userActive').checked = true;
             document.getElementById('userModalTitle').innerHTML = '<i class="fas fa-plus" style="color:#667eea;"></i>Tambah User';
@@ -426,7 +439,7 @@
             document.getElementById('userUsername').value = user.username || '';
             document.getElementById('userName').value = user.name || '';
             document.getElementById('userPassword').value = '';
-            document.getElementById('userRole').value = user.role;
+            document.getElementById('userRole').value = user.role === 'moderator' ? 'developer' : user.role;
             document.getElementById('userZona').value = user.zona_id || '';
             document.getElementById('userActive').checked = user.is_active;
             document.getElementById('userModalTitle').innerHTML = '<i class="fas fa-edit" style="color:#667eea;"></i>Edit User';
@@ -525,7 +538,8 @@
             }
 
             // Role validation
-            if (!role || !['super_admin', 'moderator', 'admin_zona'].includes(role)) {
+            const validRoles = ['super_admin', 'moderator', 'developer', 'admin_anka', 'it_support', 'marketing', 'admin_zona'];
+            if (!role || !validRoles.includes(role)) {
                 Notify.error('Role tidak valid');
                 return;
             }

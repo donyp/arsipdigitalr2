@@ -217,7 +217,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     
     // Maintenance/Broadcast buttons only for admins
-    if (hasPermission('manage_system') || user.role === 'moderator' || user.role === 'super_admin') {
+    if (hasPermission('manage_system') || window.isAdminOrModeratorRole(user.role)) {
         document.getElementById('maintenance-btn')?.classList.replace('hidden', 'md:flex');
         document.getElementById('btn-manage-broadcast')?.classList.remove('hidden');
         // REMOVED: await loadMaintenanceStatus();
@@ -2840,7 +2840,7 @@ async function loadMonitoringStats() {
         const userRole = localStorage.getItem('user_role');
         
         // Only show for admins
-        if (userRole !== 'super_admin' && userRole !== 'moderator') {
+        if (!window.isAdminOrModeratorRole(userRole)) {
             return;
         }
 
@@ -3189,7 +3189,7 @@ async function renderInvoiceTable(invoices) {
                 <td style="padding: 15px 12px; font-size: ${tokoFontSize}; color: #2c3e50; vertical-align: middle;">${escapeHtml(tokoText)}</td>
                 <td style="padding: 15px 12px; font-size: 14px; color: #2c3e50; vertical-align: middle;">${formatCurrency(inv.total_jumlah_jual)}</td>
                 <td style="padding: 15px 12px; font-size: 14px; color: #2c3e50; vertical-align: middle;">${inv.keterangan || '-'}</td>
-                ${(currentUser?.role === 'super_admin' || currentUser?.role === 'moderator') ? `
+                ${window.isAdminOrModeratorRole(currentUser?.role) ? `
                 <td style="padding: 15px 12px; font-size: 14px; color: #2c3e50; vertical-align: middle; text-align: center; position: relative;">
                     <button onclick="toggleActionMenu(event, '${inv.faktur}', '${inv.id}')" style="background: none; border: none; cursor: pointer; color: #7f8c8d; font-size: 20px; padding: 8px 12px; min-width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 4px; transition: all 0.2s;" onmouseover="this.style.backgroundColor='#f0f0f0'; this.style.color='#2c3e50';" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#7f8c8d';" title="Aksi">
                         ⋮
@@ -3898,7 +3898,7 @@ function toggleActionMenu(event, faktur, invoiceId) {
 async function showInvoiceActionMenu(faktur, invoiceId) {
     try {
         // Get current user role
-        const isModerator = currentUser && (currentUser.role === 'moderator' || currentUser.role === 'super_admin');
+        const isModerator = currentUser && window.isAdminOrModeratorRole(currentUser.role);
         
         // Get file status from cached data attribute first (fastest)
         const row = document.querySelector(`tr[data-faktur="${faktur}"]`);

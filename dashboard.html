@@ -3125,8 +3125,8 @@
                     console.error('[Dashboard] initializeSessionStatusChecker not available');
                 }
                 
-                // Only moderator and super_admin can access main dashboard
-                if (userAuth.role !== 'moderator' && userAuth.role !== 'super_admin') {
+                // Only moderator-equivalent and super_admin can access main dashboard
+                if (!window.isAdminOrModeratorRole(userAuth.role)) {
                     window.location.href = 'index.html';
                     return;
                 }

@@ -7,6 +7,7 @@ module.exports = function registerSupportEndpoints(app, supabase, authenticateTo
     const AuditLogger = require('./audit-logger');
     const multer = require('multer');
     const supportStorage = require('./support-storage');
+    const { isAdminOrModerator } = require('./role-utils');
 
     // ============================================
     // Lampiran tiket: HANYA FOTO (JPG/PNG/WEBP), maks 5 MB
@@ -68,7 +69,7 @@ module.exports = function registerSupportEndpoints(app, supabase, authenticateTo
             // Moderator and Super Admin can see all tickets from all zonas
             // Admin Zona can see tickets only from their zona
             // Other users only see their own tickets
-            if (req.user.role === 'moderator' || req.user.role === 'super_admin') {
+            if (isAdminOrModerator(req.user.role)) {
                 console.log('[Support API] User is moderator/super_admin - showing all tickets');
                 // Moderator/Super Admin can see all
             } else if (req.user.role === 'admin_zona') {
@@ -204,7 +205,7 @@ module.exports = function registerSupportEndpoints(app, supabase, authenticateTo
             let baseQuery = supabase.from('support_tickets').select('status', { count: 'exact' });
 
             // Moderator/Super Admin see all, Admin Zona sees their zona, others see their own
-            if (req.user.role === 'moderator' || req.user.role === 'super_admin') {
+            if (isAdminOrModerator(req.user.role)) {
                 // See all
             } else if (req.user.role === 'admin_zona') {
                 // See only their zona's tickets
@@ -258,7 +259,7 @@ module.exports = function registerSupportEndpoints(app, supabase, authenticateTo
 
             // Check authorization (own ticket, moderator/super_admin, or admin_zona for their zona)
             const isOwner = ticket.user_id === req.user.userId;
-            const isModerator = req.user.role === 'moderator' || req.user.role === 'super_admin';
+            const isModerator = isAdminOrModerator(req.user.role);
             const isAdminZona = req.user.role === 'admin_zona' && ticket.zona_id === req.user.zona_id;
             
             if (!isOwner && !isModerator && !isAdminZona) {
@@ -355,7 +356,7 @@ module.exports = function registerSupportEndpoints(app, supabase, authenticateTo
             const startTime = Date.now();
             
             // Moderator and Super Admin cannot create tickets
-            if (req.user.role === 'moderator' || req.user.role === 'super_admin') {
+            if (isAdminOrModerator(req.user.role)) {
                 const { ipAddress } = AuditLogger.extractClientInfo(req);
                 await auditLogger.log({
                     userId: req.user.userId,
@@ -739,7 +740,7 @@ module.exports = function registerSupportEndpoints(app, supabase, authenticateTo
             // Otorisasi: pemilik tiket, moderator/super_admin, atau admin zona
             // yang sama. Tanpa ini, user login mana pun bisa membalas tiket orang lain.
             const isOwner = ticket.user_id === req.user.userId;
-            const isModerator = req.user.role === 'moderator' || req.user.role === 'super_admin';
+            const isModerator = isAdminOrModerator(req.user.role);
             const isAdminZona = req.user.role === 'admin_zona' && ticket.zona_id === req.user.zona_id;
 
             if (!isOwner && !isModerator && !isAdminZona) {
@@ -768,7 +769,7 @@ module.exports = function registerSupportEndpoints(app, supabase, authenticateTo
             }
 
             // Internal notes only for moderator/super_admin
-            if (is_internal && req.user.role !== 'moderator' && req.user.role !== 'super_admin') {
+            if (is_internal && !isAdminOrModerator(req.user.role)) {
                 const { ipAddress } = AuditLogger.extractClientInfo(req);
                 await auditLogger.log({
                     userId: req.user.userId,
@@ -810,7 +811,7 @@ module.exports = function registerSupportEndpoints(app, supabase, authenticateTo
             if (insertError) throw insertError;
 
             // Update ticket status if moderator is responding
-            if (!is_internal && (req.user.role === 'moderator' || req.user.role === 'super_admin')) {
+            if (!is_internal && isAdminOrModerator(req.user.role)) {
                 if (ticket.status === 'Open') {
                     await supabase
                         .from('support_tickets')
@@ -921,7 +922,7 @@ module.exports = function registerSupportEndpoints(app, supabase, authenticateTo
             }
 
             const isOwner = ticket.user_id === req.user.userId;
-            const isModerator = req.user.role === 'moderator' || req.user.role === 'super_admin';
+            const isModerator = isAdminOrModerator(req.user.role);
             const isAdminZona = req.user.role === 'admin_zona' && ticket.zona_id === req.user.zona_id;
 
             if (!isOwner && !isModerator && !isAdminZona) {
@@ -1009,7 +1010,7 @@ module.exports = function registerSupportEndpoints(app, supabase, authenticateTo
                 .single();
 
             const isOwner = ticket.user_id === req.user.userId;
-            const isModerator = req.user.role === 'moderator' || req.user.role === 'super_admin';
+            const isModerator = isAdminOrModerator(req.user.role);
             const isAdminZona = req.user.role === 'admin_zona' && ticket.zona_id === req.user.zona_id;
             
             if (!isOwner && !isModerator && !isAdminZona) {

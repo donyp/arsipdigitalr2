@@ -5,6 +5,28 @@
 
 let currentUser = null;
 
+window.MODERATOR_EQUIVALENT_ROLES = ['moderator', 'developer', 'admin_anka', 'it_support', 'marketing'];
+window.isModeratorRole = function (role) {
+    return window.MODERATOR_EQUIVALENT_ROLES.includes(String(role || '').trim().toLowerCase());
+};
+window.isAdminOrModeratorRole = function (role) {
+    const r = String(role || '').trim().toLowerCase();
+    return r === 'super_admin' || window.MODERATOR_EQUIVALENT_ROLES.includes(r);
+};
+window.formatRoleDisplay = function (rawRole) {
+    const map = {
+        super_admin: 'Super Admin',
+        moderator: 'Developer',
+        developer: 'Developer',
+        admin_anka: 'Admin ANKA',
+        it_support: 'IT Support',
+        marketing: 'Marketing',
+        admin_zona: 'Admin Zona'
+    };
+    const key = String(rawRole || '').trim().toLowerCase();
+    return map[key] || (key ? key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : 'User');
+};
+
 // ---- Get current user (public function) ----
 function getCurrentUser() {
     return currentUser;
@@ -72,9 +94,13 @@ async function initAuth(requiredRole = null) {
     // Role guard
     if (requiredRole) {
         let isAllowed = false;
+        const userIsMod = window.isModeratorRole(currentUser.role);
         if (Array.isArray(requiredRole)) {
-            isAllowed = requiredRole.includes(currentUser.role);
-        } else if (requiredRole === 'super_admin' && (currentUser.role === 'super_admin' || currentUser.role === 'moderator')) {
+            isAllowed = requiredRole.includes(currentUser.role)
+                || (userIsMod && (requiredRole.includes('moderator') || requiredRole.includes('super_admin')));
+        } else if (requiredRole === 'super_admin' && window.isAdminOrModeratorRole(currentUser.role)) {
+            isAllowed = true;
+        } else if (requiredRole === 'moderator' && userIsMod) {
             isAllowed = true;
         } else if (currentUser.role === requiredRole) {
             isAllowed = true;
@@ -395,9 +421,10 @@ async function logout() {
  */
 function getRoleLabel(user) {
     if (!user) return 'User';
-    if (user.role === 'super_admin') return 'Super Admin';
-    if (user.role === 'moderator' || (user.permissions && user.permissions.includes('IS_MODERATOR'))) return 'Moderator';
-    return 'Admin Zona';
+    if (user.permissions && user.permissions.includes('IS_MODERATOR') && user.role === 'super_admin') {
+        return 'Developer';
+    }
+    return window.formatRoleDisplay(user.role);
 }
 
 /**
@@ -457,7 +484,7 @@ function updateUserUI() {
             let styles = 'text-[10px] px-2 py-0.5 rounded-full border ';
             if (roleLabel === 'Super Admin') {
                 styles += 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30';
-            } else if (roleLabel === 'Moderator') {
+            } else if (window.isModeratorRole(currentUser.role)) {
                 styles += 'bg-purple-500/20 text-purple-400 border-purple-500/30';
             } else {
                 styles += 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
@@ -475,8 +502,9 @@ function updateUserUI() {
     // list, e.g. data-role="super_admin,moderator".
     document.querySelectorAll('[data-role]').forEach(el => {
         const allowedRoles = el.getAttribute('data-role').split(',').map(role => role.trim());
+        const userIsMod = window.isModeratorRole(currentUser.role);
         const isAllowed = allowedRoles.includes(currentUser.role)
-            || (allowedRoles.includes('super_admin') && currentUser.role === 'moderator');
+            || (userIsMod && (allowedRoles.includes('moderator') || allowedRoles.includes('super_admin')));
         
         // Debug logging for dashboard
         if (el.textContent.includes('Dashboard')) {
@@ -610,12 +638,12 @@ function closeProfileDetail() {
 
 // ---- Check if current user is Super Admin ----
 function isSuperAdmin() {
-    return currentUser?.role === 'super_admin' || currentUser?.role === 'moderator';
+    return window.isAdminOrModeratorRole(currentUser?.role);
 }
 
 function hasPermission(perm) {
     if (!currentUser) return false;
-    if (currentUser.role === 'moderator') return true;
+    if (window.isModeratorRole(currentUser.role)) return true;
     if (currentUser.role === 'super_admin' && perm !== 'manage_users') return true;
     return currentUser.permissions && currentUser.permissions.includes(perm);
 }

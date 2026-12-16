@@ -65,8 +65,9 @@ function generateTokenCode(length = 6) {
  *  Setiap user wajib token (admin_zona, moderator, super_admin) punya token SENDIRI.
  *  Email tujuan tetap bisa diarahkan ke 1 email induk untuk moderator/super_admin
  *  (lihat generateAndSendTokens / resendTokenForUser). */
+const { ALL_VALID_ROLES, isAdminOrModerator } = require('./role-utils');
 function scopeForUser(user) {
-    if (user.role === 'admin_zona' || user.role === 'moderator' || user.role === 'super_admin') {
+    if (user.role === 'admin_zona' || isAdminOrModerator(user.role)) {
         return `user:${user.id}`;
     }
     return null;
@@ -345,7 +346,7 @@ async function getTokenUsers(supabase) {
     const { data, error } = await supabase
         .from('users')
         .select('id, username, email, name, role, is_active')
-        .in('role', ['admin_zona', 'moderator', 'super_admin'])
+        .in('role', ALL_VALID_ROLES)
         .or('is_active.eq.true,is_active.is.null');
     if (error) throw new Error('Gagal ambil user: ' + error.message);
     return data || [];

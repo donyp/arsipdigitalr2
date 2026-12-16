@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const jwt = require('jsonwebtoken');
+const { MODERATOR_EQUIVALENT_ROLES, isModeratorEquivalent } = require('./role-utils');
 
 const MAINTENANCE_FILE = path.join(__dirname, '../data/maintenance-status.json');
 const FORCED_LOGOUT_FILE = path.join(__dirname, '../data/forced-logouts.json');
@@ -188,8 +189,8 @@ function enforceMaintenanceAccess(req, res, next) {
             return next(); // Normal operation
         }
 
-        // Only moderators allowed
-        if (req.user?.role !== 'moderator') {
+        // Only moderator-equivalent roles allowed
+        if (!isModeratorEquivalent(req.user?.role)) {
             return res.status(503).json({
                 error: 'Maintenance mode - access denied',
                 maintenance: {
@@ -251,7 +252,7 @@ async function forcedLogoutNonModerators(supabase, reason = 'maintenance_start')
             .from('active_sessions')
             .select('*')
             .eq('is_valid', true)
-            .neq('user_role', 'moderator');
+            .not('user_role', 'in', `(${MODERATOR_EQUIVALENT_ROLES.join(',')})`);
 
         if (error) {
             console.error('[Maintenance] Error querying active sessions:', error.message);
@@ -279,7 +280,7 @@ async function forcedLogoutNonModerators(supabase, reason = 'maintenance_start')
                 is_valid: false,
                 maintenance_forced_logout: true 
             })
-            .neq('user_role', 'moderator')
+            .not('user_role', 'in', `(${MODERATOR_EQUIVALENT_ROLES.join(',')})`)
             .eq('is_valid', true);
 
         if (updateError) {

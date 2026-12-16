@@ -25,6 +25,14 @@ const archiver = require('archiver');
 const R2Storage = require('./r2-storage');
 const { initializeClient: initializeSecretManager, getSecret } = require('./secretManager');
 const { logSecurityEvent, logWarning, logInfo, logDebug, logAudit, isDebugMode } = require('./security-logging');
+const {
+    MODERATOR_EQUIVALENT_ROLES,
+    ADMIN_AND_MODERATOR_ROLES,
+    ALL_VALID_ROLES,
+    isModeratorEquivalent,
+    isAdminOrModerator,
+    expandAllowedRoles
+} = require('./role-utils');
 
 // ============================================================
 // GLOBAL LOGS BUFFER - untuk monitoring real-time
@@ -1765,15 +1773,18 @@ function authenticateToken(req, res, next) {
  */
 
 function authorizeRole(...allowedRoles) {
+    const expandedRoles = expandAllowedRoles(allowedRoles);
     return (req, res, next) => {
+        const userRole = String(req.user?.role || '').toLowerCase();
+        const isAllowed = !!req.user && expandedRoles.includes(userRole);
         console.log('[RBAC] User role check:', {
             userRole: req.user?.role,
-            allowedRoles,
+            allowedRoles: expandedRoles,
             hasUser: !!req.user,
-            isAllowed: allowedRoles.includes(req.user?.role)
+            isAllowed
         });
         
-        if (!req.user || !allowedRoles.includes(req.user.role)) {
+        if (!isAllowed) {
             const payload = {
                 error: 'Anda tidak memiliki akses ke fitur ini.',
                 requiredRole: allowedRoles.join(' atau '),
@@ -1783,7 +1794,7 @@ function authorizeRole(...allowedRoles) {
             if (process.env.NODE_ENV !== 'production') {
                 payload.debug = {
                     userRole: req.user?.role,
-                    allowedRoles,
+                    allowedRoles: expandedRoles,
                     path: req.path
                 };
             }
@@ -1796,7 +1807,7 @@ function authorizeRole(...allowedRoles) {
 // Granular Permission Middleware
 function requirePermission(perm) {
     return (req, res, next) => {
-        if (req.user.role === 'moderator') return next();
+        if (isModeratorEquivalent(req.user.role)) return next();
         if (req.user.role === 'super_admin' && perm !== 'manage_users') return next();
         const perms = req.user.permissions || [];
         if (perms.includes(perm)) return next();
@@ -1806,14 +1817,14 @@ function requirePermission(perm) {
 
 // Any Upload Permission Middleware
 function requireUploadPermission(req, res, next) {
-    if (req.user.role === 'moderator' || req.user.role === 'super_admin') return next();
+    if (isAdminOrModerator(req.user.role)) return next();
     const perms = req.user.permissions || [];
     if (perms.includes('upload_single') || perms.includes('upload_batch')) return next();
     return res.status(403).json({ error: 'Anda tidak memiliki akses untuk mengunggah file.' });
 }
 
 function authorizeZone(req, res, next) {
-    if (req.user.role === 'moderator' || req.user.role === 'super_admin') return next(); // Bypass
+    if (isAdminOrModerator(req.user.role)) return next(); // Bypass
 
     const requestedZona = req.query.zona_id || req.body?.zona_id || req.params?.zona_id;
     if (requestedZona && parseInt(requestedZona) !== req.user.zona_id) {
@@ -1846,11 +1857,11 @@ async function createSystemNotification({ user_id, zona_id, title, message, type
 // Helper to notify all Moderators and Super Admins
 async function notifyModerators(title, message, link = null) {
     try {
-        // Fetch all users with role super_admin or moderator
+        // Fetch all users with role super_admin or moderator-equivalent
         const { data: mods, error } = await supabase
             .from('users')
             .select('id')
-            .in('role', ['super_admin', 'moderator']);
+            .in('role', ADMIN_AND_MODERATOR_ROLES);
 
         if (error) throw error;
 
@@ -2313,7 +2324,7 @@ app.post('/api/auth/verify-admin', async (req, res) => {
         const isMatch = await bcrypt.compare(password, user.password_hash);
         if (!isMatch) return res.json({ isAdmin: false });
 
-        const isAdmin = user.role === 'super_admin' || user.role === 'moderator';
+        const isAdmin = isAdminOrModerator(user.role);
         res.json({ isAdmin });
 
     } catch (err) {
@@ -2465,12 +2476,12 @@ app.get('/api/files', authenticateToken, authorizeZone, async (req, res) => {
         else if (req.query.zona_id) {
             if (LOG_LEVEL === "debug") console.log(`[/api/files] Filtering by optional zona_id: ${req.query.zona_id}`);
             query = query.eq('zona_id', parseInt(req.query.zona_id));
-        } else if (req.user.role === 'moderator' || req.user.role === 'super_admin') {
+        } else if (isAdminOrModerator(req.user.role)) {
             if (LOG_LEVEL === "debug") console.log(`[/api/files] ${req.user.role} viewing ALL files (no zona filter)`);
         }
 
         // Category filter (only for moderator/super_admin, not admin_zona)
-        if (req.query.category && (req.user.role === 'moderator' || req.user.role === 'super_admin')) {
+        if (req.query.category && isAdminOrModerator(req.user.role)) {
             if (LOG_LEVEL === "debug") console.log(`[/api/files] Applying category filter for ${req.user.role}: ${req.query.category}`);
             
             // Special handling for INVOICE category: includes PPN, NON, and INVOICE
@@ -2653,7 +2664,7 @@ async function enrichTokoData(files) {
 // ---- Diagnostic: Check all toko entries ----
 app.get('/api/diagnostic/all-tokos', authenticateToken, async (req, res) => {
     try {
-        if (req.user.role !== 'super_admin' && req.user.role !== 'moderator') {
+        if (!isAdminOrModerator(req.user.role)) {
             return res.status(403).json({ error: 'Akses ditolak' });
         }
         
@@ -3045,7 +3056,7 @@ app.post('/api/files/:id/share', authenticateToken, async (req, res) => {
         }
 
         // Zone access check (Security robustification for other roles)
-        if (req.user.role !== 'super_admin' && req.user.role !== 'moderator') {
+        if (!isAdminOrModerator(req.user.role)) {
             if (Number(file.zona_id) !== Number(req.user.zona_id)) {
                 return res.status(403).json({ error: 'Anda tidak memiliki akses ke file ini.' });
             }
@@ -3084,7 +3095,7 @@ app.post('/api/files/:id/share-advanced', authenticateToken, async (req, res) =>
         }
 
         // Zone access check
-        if (req.user.role !== 'super_admin' && req.user.role !== 'moderator') {
+        if (!isAdminOrModerator(req.user.role)) {
             if (Number(file.zona_id) !== Number(req.user.zona_id)) {
                 return res.status(403).json({ error: 'Anda tidak memiliki akses ke file ini.' });
             }
@@ -3149,7 +3160,7 @@ app.get('/api/files/:id/shares', authenticateToken, async (req, res) => {
         }
 
         // Zone access check
-        if (req.user.role !== 'super_admin' && req.user.role !== 'moderator') {
+        if (!isAdminOrModerator(req.user.role)) {
             if (Number(file.zona_id) !== Number(req.user.zona_id)) {
                 return res.status(403).json({ error: 'Anda tidak memiliki akses ke file ini.' });
             }
@@ -3190,9 +3201,7 @@ app.delete('/api/files/:id/share/:shareId', authenticateToken, async (req, res) 
         }
 
         // Check if user is the creator or has sufficient permissions
-        if (share.created_by !== req.user.userId && 
-            req.user.role !== 'super_admin' && 
-            req.user.role !== 'moderator') {
+        if (share.created_by !== req.user.userId && !isAdminOrModerator(req.user.role)) {
             return res.status(403).json({ error: 'Anda tidak memiliki izin untuk mencabut link ini.' });
         }
 
@@ -4698,7 +4707,7 @@ app.delete('/api/files/:id', authenticateToken, sensitiveOpsLimiter, async (req,
         const isHardDelete = req.query.hard === 'true';
 
         // Role-based bypass (consistent with requirePermission middleware)
-        const canBypass = req.user.role === 'super_admin' || req.user.role === 'moderator';
+        const canBypass = isAdminOrModerator(req.user.role);
 
         if (!canBypass) {
             const perms = req.user.permissions || [];
@@ -4994,8 +5003,8 @@ app.put('/api/files/:id', authenticateToken, authorizeRole('super_admin', 'moder
 // GET/POST /api/files/bulk-download - Download multiple files as ZIP
 app.all('/api/files/bulk-download', authenticateToken, async (req, res) => {
     try {
-        // Permission Check: super_admin, moderator, and admin_zona are allowed
-        if (req.user.role !== 'super_admin' && req.user.role !== 'moderator' && req.user.role !== 'admin_zona') {
+        // Permission Check: super_admin, moderator-equivalent, and admin_zona are allowed
+        if (!isAdminOrModerator(req.user.role) && req.user.role !== 'admin_zona') {
             const perms = req.user.permissions || [];
             if (!perms.includes('bulk_download')) {
                 return res.status(403).json({ error: 'Akses ditolak. Dibutuhkan izin Unduh ZIP Massal.' });
@@ -5152,8 +5161,8 @@ app.get('/api/users/names', authenticateToken, async (req, res) => {
 
 // POST /api/users — create user
 app.post('/api/users', authenticateToken, sensitiveOpsLimiter, async (req, res) => {
-    // Permission check: allow super_admin and moderator only
-    if (req.user.role !== 'super_admin' && req.user.role !== 'moderator') {
+    // Permission check: allow super_admin and moderator-equivalent only
+    if (!isAdminOrModerator(req.user.role)) {
         const { ipAddress } = AuditLogger.extractClientInfo(req);
         await auditLogger.log({
             userId: req.user.userId,
@@ -5738,7 +5747,7 @@ app.put('/api/users/:id', authenticateToken, async (req, res) => {
     // Permission check: allow users to update their own profile, or super_admin/moderator to update anyone
     const userId = req.params.id;
     const isOwnProfile = req.user.userId === userId;
-    const isAdmin = req.user.role === 'super_admin' || req.user.role === 'moderator';
+    const isAdmin = isAdminOrModerator(req.user.role);
     
     if (!isOwnProfile && !isAdmin) {
         const { ipAddress } = AuditLogger.extractClientInfo(req);
@@ -5860,9 +5869,8 @@ app.put('/api/users/:id', authenticateToken, async (req, res) => {
         }
 
         // Role validation
-        const validRoles = ['super_admin', 'moderator', 'admin_zona'];
-        if (!validRoles.includes(role)) {
-            return res.status(400).json({ error: 'Role tidak valid. Harus: super_admin, moderator, atau admin_zona.' });
+        if (!ALL_VALID_ROLES.includes(String(role || '').toLowerCase())) {
+            return res.status(400).json({ error: 'Role tidak valid.' });
         }
 
         const updates = {};
@@ -6330,7 +6338,7 @@ app.post('/api/system/sync-gdrive', authenticateToken, authorizeRole('super_admi
 // ============================================================
 
 function isPrivilegedStorageUser(req) {
-    return req.user?.role === 'super_admin' || req.user?.role === 'moderator';
+    return isAdminOrModerator(req.user?.role);
 }
 
 // Dashboard status is readable by all authenticated users, but paths are
@@ -7578,7 +7586,7 @@ app.post('/api/files/cleanup-bulk', authenticateToken, async (req, res) => {
 // ============================================================
 app.get('/api/audit-logs', authenticateToken, async (req, res) => {
     try {
-        if (req.user.role !== 'super_admin' && req.user.role !== 'moderator') {
+        if (!isAdminOrModerator(req.user.role)) {
             return res.status(403).json({ error: 'Akses ditolak.' });
         }
 
@@ -7693,7 +7701,7 @@ app.get('/api/requests', authenticateToken, async (req, res) => {
 // PUT /api/requests/:id
 app.put('/api/requests/:id', authenticateToken, async (req, res) => {
     try {
-        if (req.user.role !== 'super_admin' && req.user.role !== 'moderator') {
+        if (!isAdminOrModerator(req.user.role)) {
             return res.status(403).json({ error: 'Akses ditolak.' });
         }
 
@@ -7739,7 +7747,7 @@ app.put('/api/requests/:id', authenticateToken, async (req, res) => {
 // DELETE /api/requests/:id
 app.delete('/api/requests/:id', authenticateToken, async (req, res) => {
     try {
-        if (req.user.role !== 'super_admin' && req.user.role !== 'moderator') {
+        if (!isAdminOrModerator(req.user.role)) {
             return res.status(403).json({ error: 'Akses ditolak.' });
         }
 
@@ -7813,7 +7821,7 @@ app.get('/api/bugs', authenticateToken, async (req, res) => {
 // PUT /api/bugs/:id
 app.put('/api/bugs/:id', authenticateToken, async (req, res) => {
     try {
-        if (req.user.role !== 'super_admin' && req.user.role !== 'moderator') {
+        if (!isAdminOrModerator(req.user.role)) {
             return res.status(403).json({ error: 'Akses ditolak.' });
         }
         const { status, admin_notes } = req.body;
@@ -7843,7 +7851,7 @@ app.put('/api/bugs/:id', authenticateToken, async (req, res) => {
 // DELETE /api/bugs/:id
 app.delete('/api/bugs/:id', authenticateToken, async (req, res) => {
     try {
-        if (req.user.role !== 'super_admin' && req.user.role !== 'moderator') {
+        if (!isAdminOrModerator(req.user.role)) {
             return res.status(403).json({ error: 'Akses ditolak.' });
         }
         const { error } = await supabase.from('bug_reports').delete().eq('id', req.params.id);
@@ -8036,7 +8044,7 @@ app.get('/api/fleet', authenticateToken, async (req, res) => {
 // POST /api/fleet
 app.post('/api/fleet', authenticateToken, async (req, res) => {
     try {
-        if (req.user.role !== 'super_admin' && req.user.role !== 'moderator') {
+        if (!isAdminOrModerator(req.user.role)) {
             return res.status(403).json({ error: 'Akses ditolak.' });
         }
 
@@ -8076,7 +8084,7 @@ app.post('/api/fleet', authenticateToken, async (req, res) => {
 // PUT /api/fleet/:id
 app.put('/api/fleet/:id', authenticateToken, async (req, res) => {
     try {
-        if (req.user.role !== 'super_admin' && req.user.role !== 'moderator') {
+        if (!isAdminOrModerator(req.user.role)) {
             return res.status(403).json({ error: 'Akses ditolak.' });
         }
 
@@ -8102,7 +8110,7 @@ app.put('/api/fleet/:id', authenticateToken, async (req, res) => {
 // DELETE /api/fleet/:id
 app.delete('/api/fleet/:id', authenticateToken, async (req, res) => {
     try {
-        if (req.user.role !== 'super_admin' && req.user.role !== 'moderator') {
+        if (!isAdminOrModerator(req.user.role)) {
             return res.status(403).json({ error: 'Akses ditolak.' });
         }
 

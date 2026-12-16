@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     // Check if user can create tickets (not moderator/super_admin)
-    if (currentUser.role === 'moderator' || currentUser.role === 'super_admin') {
+    if (window.isAdminOrModeratorRole(currentUser.role)) {
         document.getElementById('btnCreateTicket').style.display = 'none';
     }
 });

@@ -1071,8 +1071,8 @@
                     return;
                 }
 
-                // Check if user is moderator/super_admin
-                if (currentUser.role !== 'moderator' && currentUser.role !== 'super_admin') {
+                // Check if user is moderator-equivalent/super_admin
+                if (!window.isAdminOrModeratorRole(currentUser.role)) {
                     // Redirect to customer detail page
                     window.location.href = `/support-ticket-detail.html?id=${ticketId}`;
                     return;

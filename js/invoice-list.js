@@ -1532,7 +1532,7 @@ window.showInvoiceDownloadMenu = function(faktur, invoiceId) {
         
         // Get current user role to check if moderator
         const currentUser = typeof window.currentUser !== 'undefined' ? window.currentUser : null;
-        const isModerator = currentUser && (currentUser.role === 'moderator' || currentUser.role === 'super_admin');
+        const isModerator = currentUser && window.isAdminOrModeratorRole(currentUser.role);
         
         // Build popup menu HTML
         let menuHTML = `<div style="display: flex; flex-direction: column; gap: 10px; text-align: left;">`;
