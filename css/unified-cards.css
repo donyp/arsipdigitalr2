@@ -8,8 +8,11 @@
    CARDS & CONTAINERS
    ============================================ */
 .card {
-    background-color: var(--ds-surface-card, rgba(24, 28, 37, 0.74));
-    border: 1px solid var(--color-border, rgba(255, 255, 255, 0.08));
+    background-color: var(--ds-surface-card, rgba(20, 23, 34, 0.46));
+    backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+    -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+    border: 1px solid var(--ds-border-subtle, rgba(255, 255, 255, 0.09));
+    box-shadow: var(--ds-glass-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.22));
     border-radius: 1rem;
     padding: 1.5rem;
     color: var(--color-text-secondary, #f1f5f9);
@@ -18,14 +21,14 @@
 
 .card-interactive:hover,
 a.card:hover {
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 10px 28px rgba(0, 0, 0, 0.28);
     transform: translateY(-2px);
 }
 
 html[data-dark-mode="true"] .card {
-    background-color: var(--color-bg-secondary);
-    border-color: var(--color-border);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    background-color: var(--ds-surface-card, var(--color-bg-secondary));
+    border-color: var(--ds-border-subtle, var(--color-border));
+    box-shadow: var(--ds-glass-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.25));
 }
 
 html[data-dark-mode="true"] .card-interactive:hover,
@@ -98,8 +101,11 @@ html[data-dark-mode="true"] .card-footer {
    STAT CARDS
    ============================================ */
 .stat-card {
-    background-color: var(--ds-surface-card, rgba(24, 28, 37, 0.74));
-    border: 1px solid var(--color-border, rgba(255, 255, 255, 0.08));
+    background-color: var(--ds-surface-card, rgba(20, 23, 34, 0.46));
+    backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+    -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+    border: 1px solid var(--ds-border-subtle, rgba(255, 255, 255, 0.09));
+    box-shadow: var(--ds-glass-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.22));
     border-radius: 0.75rem;
     padding: 1rem 1.25rem;
     display: flex;
@@ -110,8 +116,9 @@ html[data-dark-mode="true"] .card-footer {
 }
 
 html[data-dark-mode="true"] .stat-card {
-    background-color: var(--color-bg-secondary);
-    border-color: var(--color-border);
+    background-color: var(--ds-surface-card, var(--color-bg-secondary));
+    border-color: var(--ds-border-subtle, var(--color-border));
+    box-shadow: var(--ds-glass-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.25));
 }
 
 .stat-card.card-interactive:hover {

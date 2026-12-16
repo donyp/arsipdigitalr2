@@ -66,9 +66,9 @@
                     radial-gradient(ellipse 58% 46% at 88% 8%, rgba(139, 68, 198, 0.48) 0%, rgba(88, 44, 132, 0.22) 45%, transparent 76%),
                     radial-gradient(ellipse 68% 52% at 54% 96%, rgba(42, 108, 196, 0.50) 0%, rgba(25, 62, 118, 0.22) 48%, transparent 78%),
                     linear-gradient(180deg, #161733 0%, #0d101b 46%, #0b0f1c 100%);
-                --color-bg-primary: rgba(24, 28, 37, 0.74);
-                --color-bg-secondary: rgba(27, 32, 38, 0.74);
-                --color-bg-tertiary: rgba(35, 35, 47, 0.82);
+                --color-bg-primary: rgba(20, 23, 34, 0.46);
+                --color-bg-secondary: rgba(22, 26, 38, 0.48);
+                --color-bg-tertiary: rgba(30, 33, 46, 0.54);
                 --color-text-primary: #ffffff;
                 --color-text-secondary: #f1f5f9;
                 --color-text-tertiary: #9ca3af;
@@ -132,9 +132,9 @@
         if (isDark) {
             // Dark mode variables (design.md reference)
             root.setAttribute('data-dark-mode', 'true');
-            root.style.setProperty('--color-bg-primary', 'rgba(24, 28, 37, 0.74)');
-            root.style.setProperty('--color-bg-secondary', 'rgba(27, 32, 38, 0.74)');
-            root.style.setProperty('--color-bg-tertiary', 'rgba(35, 35, 47, 0.82)');
+            root.style.setProperty('--color-bg-primary', 'rgba(20, 23, 34, 0.46)');
+            root.style.setProperty('--color-bg-secondary', 'rgba(22, 26, 38, 0.48)');
+            root.style.setProperty('--color-bg-tertiary', 'rgba(30, 33, 46, 0.54)');
             root.style.setProperty('--color-text-primary', '#ffffff');
             root.style.setProperty('--color-text-secondary', '#f1f5f9');
             root.style.setProperty('--color-text-tertiary', '#9ca3af');

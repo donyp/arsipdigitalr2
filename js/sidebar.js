@@ -183,14 +183,15 @@
         menuItemPadding: '0.6rem 0.8rem',   // Uniform padding
         menuItemGap: '0.8rem',               // Space between icon and text
         menuItemFontSize: '0.875rem',        // 14px
+        submenuItemFontSize: '0.8125rem',    // 13px (lebih kecil dari parent)
         menuItemLineHeight: '1',             // No extra spacing
         
         // Icon sizing
         iconSize: '1.2rem',                  // 19.2px
         
         // Colors (Dark Navy Translucent Floating Sidebar Reference)
-        bgColor: 'rgba(17, 21, 27, 0.68)',
-        bgGradient: 'rgba(17, 21, 27, 0.68)',
+        bgColor: 'rgba(17, 21, 30, 0.52)',
+        bgGradient: 'rgba(17, 21, 30, 0.52)',
         textColor: '#f1f5f9',
         textMutedColor: '#9ca3af',
         hoverBg: '#2e2f40',
@@ -454,20 +455,76 @@
         updateDropdownRailIndicators();
     }
 
+    const RAIL_POS_STORAGE_KEY = 'sidebar_rail_prev_pos';
+
+    function readPrevRailPos() {
+        try {
+            if (typeof sessionStorage === 'undefined') return null;
+            const raw = sessionStorage.getItem(RAIL_POS_STORAGE_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function writePrevRailPos(dropdownId, topOffset) {
+        try {
+            if (typeof sessionStorage === 'undefined') return;
+            sessionStorage.setItem(RAIL_POS_STORAGE_KEY, JSON.stringify({ dropdownId, topOffset }));
+        } catch (e) {
+            // ignore storage errors
+        }
+    }
+
     function updateDropdownRailIndicators() {
         if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
+        const prevPos = readPrevRailPos();
+        let activeSaved = false;
+
         document.querySelectorAll('.sidebar-dropdown-content').forEach((container) => {
             const indicator = container.querySelector('.sidebar-rail-indicator');
             if (!indicator) return;
             const activeChild = container.querySelector('.sidebar-child-item.active');
             if (activeChild) {
                 const topOffset = activeChild.offsetTop + Math.max(0, (activeChild.offsetHeight - 18) / 2);
-                indicator.style.transform = `translate3d(0, ${topOffset}px, 0)`;
-                indicator.style.opacity = '1';
+                const dropdownId = container.id || '';
+                const shouldSlideFromPrev = prevPos
+                    && prevPos.dropdownId === dropdownId
+                    && typeof prevPos.topOffset === 'number'
+                    && prevPos.topOffset !== topOffset;
+
+                if (shouldSlideFromPrev && typeof requestAnimationFrame === 'function') {
+                    indicator.style.transition = 'none';
+                    indicator.style.transform = `translate3d(0, ${prevPos.topOffset}px, 0)`;
+                    indicator.style.opacity = '1';
+                    void indicator.offsetHeight;
+                    indicator.style.transition = '';
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            indicator.style.transform = `translate3d(0, ${topOffset}px, 0)`;
+                        });
+                    });
+                } else {
+                    indicator.style.transform = `translate3d(0, ${topOffset}px, 0)`;
+                    indicator.style.opacity = '1';
+                }
+
+                if (activeChild.offsetHeight > 0) {
+                    writePrevRailPos(dropdownId, topOffset);
+                    activeSaved = true;
+                }
             } else {
                 indicator.style.opacity = '0';
             }
         });
+
+        if (!activeSaved && document.querySelector('.sidebar-item.active')) {
+            try {
+                if (typeof sessionStorage !== 'undefined') {
+                    sessionStorage.removeItem(RAIL_POS_STORAGE_KEY);
+                }
+            } catch (e) {}
+        }
     }
 
     // ============================================================
@@ -549,7 +606,7 @@
                         background-color: ${isActive ? colors.hoverBg : 'transparent'};
                         color: ${isActive ? colors.activeTextColor : colors.textMutedColor};
                         text-decoration: none;
-                        font-size: ${STYLES.menuItemFontSize};
+                        font-size: ${STYLES.submenuItemFontSize};
                         line-height: ${STYLES.menuItemLineHeight};
                         border-radius: 9999px;
                         cursor: pointer;
@@ -635,7 +692,7 @@
                     </svg>
                 </button>
 
-                <div class="sidebar-dropdown-content ${isExpanded ? 'active' : ''}" 
+                <div class="sidebar-dropdown-content ${isExpanded ? 'active sidebar-preexpanded' : ''}" 
                     id="dd-${item.id}"
                     aria-hidden="${isExpanded ? 'false' : 'true'}"
                     style="
@@ -846,6 +903,10 @@
                 animation-delay: 140ms;
             }
 
+            .sidebar-dropdown-content.sidebar-preexpanded .sidebar-child-item {
+                animation: none !important;
+            }
+
             /* ============================================================
                Gaya garis submenu (dropdown tree) - straight vertical rail
                - Rail vertikal lurus di posisi ikon induk.
@@ -890,7 +951,7 @@
                 background-color: #a78bfa;
                 opacity: 0;
                 transform: translate3d(0, 0, 0);
-                transition: transform 260ms cubic-bezier(0.22, 0.61, 0.36, 1), opacity 180ms ease;
+                transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
                 pointer-events: none;
                 z-index: 2;
             }
