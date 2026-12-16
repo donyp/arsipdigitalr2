@@ -3399,16 +3399,18 @@ async function downloadInvoiceFile(btn, faktur, fileType) {
         Swal.fire({
             icon: 'success',
             title: 'Berhasil!',
-            text: `${colorConfig.text} berhasil diunduh`,
+            text: `${typeConfig.text} berhasil diunduh`,
             timer: 1500,
-            showConfirmButton: false
+            showConfirmButton: false,
+            scrollbarPadding: false
         });
     } catch (error) {
         Swal.fire({
             icon: 'error',
             title: 'Gagal Mengunduh',
             text: error.message,
-            confirmButtonColor: '#e74c3c'
+            confirmButtonColor: '#e74c3c',
+            scrollbarPadding: false
         });
     }
 }
