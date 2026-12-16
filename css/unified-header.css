@@ -382,7 +382,9 @@ html.dark-mode {
     }
     
     #unified-header:not(html.dark-mode *) {
-        background: #ffffff;
-        border-bottom-color: #e5e7eb;
+        background: var(--ds-surface-card, rgba(243, 244, 247, 0.78));
+        backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+        -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+        border-bottom-color: var(--ds-border-subtle, rgba(24, 24, 27, 0.09));
     }
 }

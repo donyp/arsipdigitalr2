@@ -202,14 +202,17 @@ class NotificationSystem {
             }
 
             .notification-modal {
-                background: #ffffff;
-                border-radius: 12px;
-                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2), 0 0 1px rgba(0, 0, 0, 0.1);
+                background: var(--ds-surface-card, rgba(243, 244, 247, 0.90));
+                backdrop-filter: blur(24px) saturate(160%);
+                -webkit-backdrop-filter: blur(24px) saturate(160%);
+                border-radius: 18px;
+                box-shadow: var(--ds-glass-shadow, 0 18px 42px rgba(0, 0, 0, 0.25));
                 padding: 24px;
-                max-width: 340px;
+                max-width: 360px;
                 width: 100%;
                 animation: modalSlideIn 0.3s ease-out;
-                border: 1px solid rgba(255, 255, 255, 0.8);
+                border: 1px solid var(--ds-border-subtle, rgba(255, 255, 255, 0.14));
+                color: var(--color-text-primary, #18181b);
             }
 
             @keyframes modalSlideIn {

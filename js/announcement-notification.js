@@ -91,14 +91,17 @@ class AnnouncementNotification {
             }
 
             .announcement-modal-content {
-                background: var(--color-bg-secondary, #ffffff);
-                border-radius: 12px;
+                background: var(--ds-surface-card, var(--color-bg-secondary, rgba(243, 244, 247, 0.88)));
+                backdrop-filter: blur(26px) saturate(165%);
+                -webkit-backdrop-filter: blur(26px) saturate(165%);
+                border: 1px solid var(--ds-border-subtle, rgba(255, 255, 255, 0.12));
+                border-radius: 20px;
                 max-width: 600px;
                 width: 90%;
                 max-height: 80vh;
                 display: flex;
                 flex-direction: column;
-                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+                box-shadow: var(--ds-glass-shadow, 0 20px 60px rgba(0, 0, 0, 0.25));
                 animation: slideUp 0.3s ease;
             }
 
@@ -279,13 +282,16 @@ class AnnouncementNotification {
             }
 
             .announcement-detail-content {
-                background: var(--color-bg-secondary, #ffffff);
-                border-radius: 12px;
+                background: var(--ds-surface-card, var(--color-bg-secondary, rgba(243, 244, 247, 0.88)));
+                backdrop-filter: blur(26px) saturate(165%);
+                -webkit-backdrop-filter: blur(26px) saturate(165%);
+                border: 1px solid var(--ds-border-subtle, rgba(255, 255, 255, 0.12));
+                border-radius: 20px;
                 max-width: 500px;
                 width: 90%;
                 max-height: 80vh;
                 overflow-y: auto;
-                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+                box-shadow: var(--ds-glass-shadow, 0 20px 60px rgba(0, 0, 0, 0.25));
                 animation: slideUp 0.3s ease;
             }
 

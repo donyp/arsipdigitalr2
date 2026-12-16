@@ -147,18 +147,22 @@ if (!document.getElementById('toast-animations')) {
         }
         
         .loading-modal {
-            background: white;
-            border-radius: 16px;
-            padding: 40px;
+            background: var(--ds-surface-card, rgba(243, 244, 247, 0.90));
+            backdrop-filter: blur(24px) saturate(160%);
+            -webkit-backdrop-filter: blur(24px) saturate(160%);
+            border: 1px solid var(--ds-border-subtle, rgba(24, 24, 27, 0.10));
+            border-radius: 18px;
+            padding: 36px;
             text-align: center;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            min-width: 350px;
+            box-shadow: var(--ds-glass-shadow, 0 20px 60px rgba(0, 0, 0, 0.3));
+            min-width: 340px;
             animation: slideUp 0.3s ease-out;
         }
         
         html[data-dark-mode="true"] .loading-modal {
-            background: #1e293b;
-            color: #f1f5f9;
+            background: var(--ds-surface-card, rgba(34, 36, 44, 0.86));
+            border: 1px solid var(--ds-border-subtle, rgba(255, 255, 255, 0.10));
+            color: #f4f4f5;
         }
         
         html[data-dark-mode="true"] .loading-text {
