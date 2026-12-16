@@ -62,10 +62,10 @@
             
             :root {
                 --ds-canvas-gradient:
-                    radial-gradient(ellipse 46% 38% at 14% 8%, rgba(46, 43, 92, 0.85) 0%, transparent 72%),
-                    radial-gradient(ellipse 48% 38% at 92% 10%, rgba(72, 36, 108, 0.82) 0%, transparent 72%),
-                    radial-gradient(ellipse 50% 38% at 54% 94%, rgba(20, 44, 84, 0.88) 0%, transparent 70%),
-                    linear-gradient(180deg, #111224 0%, #0b0e15 45%, #0b0e15 100%);
+                    radial-gradient(ellipse 42% 36% at 14% 8%, rgba(40, 39, 98, 0.92) 0%, transparent 70%),
+                    radial-gradient(ellipse 46% 36% at 88% 10%, rgba(56, 35, 82, 0.92) 0%, transparent 70%),
+                    radial-gradient(ellipse 52% 38% at 54% 94%, rgba(19, 36, 64, 0.92) 0%, transparent 72%),
+                    linear-gradient(180deg, #121324 0%, #0b0e14 42%, #0b0e14 100%);
                 --color-bg-primary: rgba(24, 28, 37, 0.74);
                 --color-bg-secondary: rgba(27, 32, 38, 0.74);
                 --color-bg-tertiary: rgba(35, 35, 47, 0.82);
