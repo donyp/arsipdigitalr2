@@ -25,25 +25,26 @@
         }
         
         html[data-dark-mode="true"] {
-            --color-bg-primary: #0f172a;
-            --color-bg-secondary: #1e293b;
-            --color-bg-tertiary: #334155;
-            --color-text-primary: #f1f5f9;
-            --color-text-secondary: #cbd5e1;
-            --color-border: #475569;
-            --color-accent: #ff6b6b;
+            --color-bg-primary: transparent;
+            --color-bg-secondary: var(--ds-surface-card, rgba(20, 23, 34, 0.46));
+            --color-bg-tertiary: var(--ds-surface-pill, rgba(30, 33, 46, 0.54));
+            --color-text-primary: #f8fafc;
+            --color-text-secondary: #94a3b8;
+            --color-border: rgba(255, 255, 255, 0.09);
+            --color-accent: #a78bfa;
         }
         
         body { 
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: var(--color-bg-primary);
+            font-family: var(--ds-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+            background: var(--ds-canvas-gradient, var(--color-bg-primary));
+            background-attachment: fixed;
             color: var(--color-text-primary);
             transition: background 0.3s, color 0.3s;
         }
         
         .gradient-header {
-            background: #e74c3c;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            background: transparent;
+            box-shadow: none;
         }
 
         @keyframes slideInDown {
@@ -109,30 +110,32 @@
 
         html[data-dark-mode="true"] .p-6 {
             padding: 1.5rem;
-            background: var(--color-bg-primary);
+            background: transparent;
         }
 
         html[data-dark-mode="true"] .sticky {
-            background: #e74c3c;
+            background: transparent;
         }
         
         .stat-card {
-            background: var(--color-bg-secondary);
-            border-radius: 12px;
-            padding: 20px;
+            background: var(--ds-surface-card, var(--color-bg-secondary));
+            backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+            -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+            border-radius: 16px;
+            padding: 18px 20px;
             display: flex;
             align-items: center;
-            gap: 16px;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            gap: 14px;
+            box-shadow: var(--ds-glass-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.22));
             transition: all 0.2s ease;
             border: 1px solid var(--color-border);
             animation: slideInUp 0.5s ease-out;
         }
 
         html[data-dark-mode="true"] .stat-card {
-            background: var(--color-bg-secondary);
-            border-color: var(--color-border);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            background: var(--ds-surface-card, rgba(20, 23, 34, 0.46));
+            border-color: rgba(255, 255, 255, 0.09);
+            box-shadow: var(--ds-glass-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.22));
         }
         
         .stat-card:hover {
@@ -183,78 +186,89 @@
             transition: all 0.3s;
         }
 
+        .tab-nav {
+            background: var(--ds-surface-card, rgba(20, 23, 34, 0.46));
+            backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+            -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 14px;
+            padding: 5px;
+            display: inline-flex;
+            gap: 4px;
+            margin-bottom: 16px;
+            box-shadow: var(--ds-glass-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.22));
+        }
+
         .tab-btn {
-            padding: 12px 16px;
-            background: none;
-            border: none;
+            padding: 9px 18px;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 10px;
             color: var(--color-text-secondary);
-            font-weight: 600;
+            font-weight: 500;
             cursor: pointer;
-            font-size: 14px;
-            border-bottom: 3px solid transparent;
-            transition: all 0.3s;
-            margin-bottom: -2px;
+            font-size: 13.5px;
+            transition: all 0.2s ease;
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
             position: relative;
         }
 
         .tab-btn:hover {
             color: var(--color-text-primary);
+            background: rgba(255, 255, 255, 0.05);
         }
 
         .tab-btn.active {
-            color: var(--color-accent);
-            border-bottom-color: var(--color-accent);
+            color: #ffffff;
+            font-weight: 600;
+            background: rgba(139, 92, 246, 0.24);
+            border-color: rgba(167, 139, 250, 0.36);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 14px rgba(139, 92, 246, 0.18);
         }
 
         .tab-btn.active::after {
-            content: '';
-            position: absolute;
-            bottom: -5px;
-            left: 0;
-            right: 0;
-            height: 2px;
-            background: var(--color-accent);
-            border-radius: 0;
+            display: none;
         }
         
         .filter-bar {
-            background: var(--color-bg-secondary);
+            background: var(--ds-surface-card, rgba(20, 23, 34, 0.46));
+            backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+            -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
             padding: 16px;
-            border-radius: 12px;
-            border: 1px solid var(--color-border);
-            margin-bottom: 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            margin-bottom: 16px;
             display: flex;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
             align-items: center;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            box-shadow: var(--ds-glass-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.22));
             animation: slideInUp 0.5s ease-out 0.1s backwards;
         }
 
         .search-input, .filter-select {
             padding: 10px 14px;
-            border: 1px solid var(--color-border);
-            border-radius: 8px;
-            font-size: 14px;
-            background: var(--color-bg-tertiary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            font-size: 13.5px;
+            background: rgba(11, 14, 22, 0.52);
             font-family: inherit;
             color: var(--color-text-primary);
-            transition: all 0.3s;
+            transition: all 0.2s ease;
         }
         
         .search-input:focus, .filter-select:focus {
             outline: none;
-            border-color: var(--color-accent);
-            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
-            background: var(--color-bg-secondary);
+            border-color: rgba(167, 139, 250, 0.5);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
+            background: rgba(11, 14, 22, 0.72);
         }
 
         html[data-dark-mode="true"] .search-input:focus,
         html[data-dark-mode="true"] .filter-select:focus {
-            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.2);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.22);
         }
         
         .search-input {
@@ -479,9 +493,14 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-top: 20px;
-            padding: 16px 0;
-            border-top: 2px solid var(--color-border);
+            margin-top: 16px;
+            padding: 14px 20px;
+            background: var(--ds-surface-card, rgba(20, 23, 34, 0.46));
+            backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+            -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 16px;
+            box-shadow: var(--ds-glass-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.22));
             animation: slideInUp 0.6s ease-out;
         }
         
@@ -638,41 +657,42 @@
         }
 
         html[data-dark-mode="true"] table {
-            background: var(--color-bg-secondary);
+            background: transparent;
         }
 
         table thead {
-            background: linear-gradient(135deg, var(--color-bg-tertiary) 0%, rgba(0,0,0,0.02) 100%);
+            background: rgba(255, 255, 255, 0.03);
         }
 
         html[data-dark-mode="true"] table thead {
-            background: linear-gradient(135deg, var(--color-bg-tertiary) 0%, rgba(255,255,255,0.02) 100%);
+            background: rgba(255, 255, 255, 0.03) !important;
         }
 
         table thead tr {
-            border-bottom: 2px solid var(--color-border);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         html[data-dark-mode="true"] table thead tr {
-            border-bottom-color: var(--color-border);
+            background: transparent !important;
+            border-bottom-color: rgba(255, 255, 255, 0.08) !important;
         }
 
         table tbody tr {
-            background: var(--color-bg-secondary);
-            border-bottom: 1px solid var(--color-border);
+            background: transparent;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
         }
 
         html[data-dark-mode="true"] table tbody tr {
-            background: var(--color-bg-secondary);
-            border-bottom-color: var(--color-border);
+            background: transparent;
+            border-bottom-color: rgba(255, 255, 255, 0.06);
         }
 
         table tbody tr:hover {
-            background: var(--color-bg-tertiary);
+            background: rgba(255, 255, 255, 0.04);
         }
 
         html[data-dark-mode="true"] table tbody tr:hover {
-            background: var(--color-bg-tertiary);
+            background: rgba(255, 255, 255, 0.04);
         }
 
         table th,
@@ -683,8 +703,8 @@
         }
 
         html[data-dark-mode="true"] table th {
-            color: var(--color-text-secondary);
-            background: transparent;
+            color: #94a3b8 !important;
+            background: transparent !important;
         }
 
         html[data-dark-mode="true"] table td {
@@ -696,14 +716,20 @@
             border-color: var(--color-border);
         }
 
-        /* Overflow hidden containers */
-        html[data-dark-mode="true"] .overflow-hidden {
-            background: var(--color-bg-secondary);
+        /* Glass table container */
+        .support-table-card {
+            background: var(--ds-surface-card, rgba(20, 23, 34, 0.46)) !important;
+            backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+            -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+            border: 1px solid rgba(255, 255, 255, 0.09) !important;
+            border-radius: 16px !important;
+            box-shadow: var(--ds-glass-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.22)) !important;
+            overflow: hidden;
         }
 
         /* Main content area */
         html[data-dark-mode="true"] [style*="margin-left"] {
-            background: var(--color-bg-primary);
+            background: transparent;
         }
 
         /* Ensure text is always visible */
@@ -721,22 +747,22 @@
         }
 
         html[data-dark-mode="true"] tbody {
-            background: var(--color-bg-secondary);
+            background: transparent;
         }
 
         html[data-dark-mode="true"] thead {
-            background: linear-gradient(135deg, var(--color-bg-tertiary) 0%, rgba(255,255,255,0.02) 100%);
+            background: rgba(255, 255, 255, 0.03) !important;
         }
 
         /* Ensure all links are readable */
         html[data-dark-mode="true"] a {
-            color: #60a5fa;
+            color: #a78bfa;
             text-decoration: none;
             transition: color 0.2s;
         }
 
         html[data-dark-mode="true"] a:hover {
-            color: #93c5fd;
+            color: #c4b5fd;
         }
 
         /* Action buttons in table */
@@ -744,14 +770,21 @@
         html[data-dark-mode="true"] button[onclick*="view"],
         html[data-dark-mode="true"] button[onclick*="delete"],
         html[data-dark-mode="true"] button[onclick*="edit"] {
-            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
-            color: white;
-            border: none;
+            background: rgba(139, 92, 246, 0.18) !important;
+            border: 1px solid rgba(167, 139, 250, 0.34) !important;
+            color: #c4b5fd !important;
+            border-radius: 8px !important;
+        }
+
+        html[data-dark-mode="true"] .action-btn:hover,
+        html[data-dark-mode="true"] button[onclick*="view"]:hover {
+            background: rgba(139, 92, 246, 0.30) !important;
+            color: #ffffff !important;
         }
 
         /* Ensure table rows have proper background in dark mode */
         html[data-dark-mode="true"] tbody tr {
-            background-color: var(--color-bg-secondary);
+            background-color: transparent;
         }
 
         /* Filter labels in dark mode */
@@ -870,17 +903,17 @@
         <div id="sidebar"></div>
 
         <!-- Main Content -->
-        <div id="main-content" style="margin-left: 16rem; width: calc(100% - 16rem);">
-            <!-- Header -->
-            <div class="gradient-header text-white sticky top-0 z-30 shadow">
-                <div class="px-6 py-5">
-                    <div class="flex items-center gap-3">
-                        <div class="bg-white/20 p-2.5 rounded-lg">
-                            <i class="fas fa-headset text-xl"></i>
+        <div id="main-content" style="margin-left: 14rem; width: calc(100% - 14rem);">
+            <!-- Clean Transparent Header -->
+            <div class="gradient-header text-white">
+                <div class="px-6 pt-5 pb-1">
+                    <div class="flex items-center gap-3.5">
+                        <div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(139, 92, 246, 0.16); border: 1px solid rgba(167, 139, 250, 0.28); color: #a78bfa; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 17px;">
+                            <i class="fas fa-headset" aria-hidden="true"></i>
                         </div>
                         <div>
-                            <h1 class="text-2xl font-bold">Support Ticketing</h1>
-                            <p class="text-red-100 text-xs mt-0.5">Kelola tiket support dari semua zona</p>
+                            <h1 class="text-2xl font-bold" style="letter-spacing: -0.02em; color: #ffffff;">Support Ticketing</h1>
+                            <p class="text-sm mt-0.5" style="color: #94a3b8;">Kelola tiket support dari semua zona</p>
                         </div>
                     </div>
                 </div>
@@ -970,11 +1003,11 @@
                     <!-- Filter Action Buttons -->
                     <div style="display: flex; gap: 8px; flex: 0 1 auto;">
                         <button onclick="applyModeratorFilters()" style="
-                            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-                            color: white;
-                            border: none;
-                            padding: 8px 16px;
-                            border-radius: 6px;
+                            background: rgba(139, 92, 246, 0.22);
+                            color: #c4b5fd;
+                            border: 1px solid rgba(167, 139, 250, 0.36);
+                            padding: 9px 16px;
+                            border-radius: 10px;
                             font-weight: 600;
                             font-size: 13px;
                             cursor: pointer;
@@ -983,15 +1016,15 @@
                             display: flex;
                             align-items: center;
                             gap: 6px;
-                        " onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(59, 130, 246, 0.3)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+                        " onmouseover="this.style.background='rgba(139, 92, 246, 0.34)'; this.style.color='#ffffff'" onmouseout="this.style.background='rgba(139, 92, 246, 0.22)'; this.style.color='#c4b5fd'">
                             <i class="fas fa-check"></i> Terapkan
                         </button>
                         <button onclick="resetModeratorFilters()" style="
-                            background: #f3f4f6;
-                            color: #374151;
-                            border: none;
-                            padding: 8px 16px;
-                            border-radius: 6px;
+                            background: rgba(255, 255, 255, 0.06);
+                            color: #cbd5e1;
+                            border: 1px solid rgba(255, 255, 255, 0.12);
+                            padding: 9px 16px;
+                            border-radius: 10px;
                             font-weight: 600;
                             font-size: 13px;
                             cursor: pointer;
@@ -1000,24 +1033,24 @@
                             display: flex;
                             align-items: center;
                             gap: 6px;
-                        " onmouseover="this.style.background='#e5e7eb'; this.style.transform='translateY(-1px)'" onmouseout="this.style.background='#f3f4f6'; this.style.transform='translateY(0)'">
+                        " onmouseover="this.style.background='rgba(255, 255, 255, 0.12)'; this.style.color='#ffffff'" onmouseout="this.style.background='rgba(255, 255, 255, 0.06)'; this.style.color='#cbd5e1'">
                             <i class="fas fa-redo"></i> Reset
                         </button>
                     </div>
                 </div>
 
                 <!-- Tickets Table -->
-                <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden" style="margin-top: 16px;">
+                <div class="support-table-card" style="margin-top: 16px;">
                     <table style="width: 100%; border-collapse: collapse;">
                         <thead>
-                            <tr style="background: #f9fafb; border-bottom: 1px solid #e5e7eb;">
-                                <th style="text-align: left; padding: 12px 16px; font-weight: 600; font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; width: 12%;">TIKET</th>
-                                <th style="text-align: left; padding: 12px 16px; font-weight: 600; font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; width: 28%;">SUBJEK</th>
-                                <th style="text-align: left; padding: 12px 16px; font-weight: 600; font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; width: 15%;">ZONA</th>
-                                <th style="text-align: left; padding: 12px 16px; font-weight: 600; font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; width: 13%;">PRIORITAS</th>
-                                <th style="text-align: left; padding: 12px 16px; font-weight: 600; font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; width: 15%;">STATUS</th>
-                                <th style="text-align: left; padding: 12px 16px; font-weight: 600; font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; width: 12%;">DIBUAT PADA</th>
-                                <th style="text-align: center; padding: 12px 16px; font-weight: 600; font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; width: 5%;">AKSI</th>
+                            <tr>
+                                <th style="text-align: left; padding: 12px 16px; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; width: 12%;">TIKET</th>
+                                <th style="text-align: left; padding: 12px 16px; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; width: 28%;">SUBJEK</th>
+                                <th style="text-align: left; padding: 12px 16px; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; width: 15%;">ZONA</th>
+                                <th style="text-align: left; padding: 12px 16px; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; width: 13%;">PRIORITAS</th>
+                                <th style="text-align: left; padding: 12px 16px; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; width: 15%;">STATUS</th>
+                                <th style="text-align: left; padding: 12px 16px; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; width: 12%;">DIBUAT PADA</th>
+                                <th style="text-align: center; padding: 12px 16px; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; width: 5%;">AKSI</th>
                             </tr>
                         </thead>
                         <tbody id="ticketsContainer">
