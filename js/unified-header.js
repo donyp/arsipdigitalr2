@@ -588,6 +588,6 @@ window.addEventListener('pageshow', function (event) {
     if (typeof initializeUnifiedHeader === 'function') {
         initializeUnifiedHeader();
         const app = document.getElementById('app');
-        if (app) app.style.setProperty('padding-top', '80px', 'important');
+        if (app) app.style.setProperty('padding-top', '0px', 'important');
     }
 });

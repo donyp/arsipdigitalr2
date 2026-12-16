@@ -791,7 +791,7 @@ class SPARouter {
             // karena init halaman bisa menimpa style ini.)
             const appElPad = document.getElementById('app');
             if (appElPad) {
-                appElPad.style.setProperty('padding-top', document.getElementById('unified-header') ? '80px' : '0px', 'important');
+                appElPad.style.setProperty('padding-top', '0px', 'important');
             }
             
             // Inject page-specific styles into head
@@ -1035,7 +1035,7 @@ class SPARouter {
             try {
                 const appElFinal = document.getElementById('app');
                 if (appElFinal) {
-                    appElFinal.style.setProperty('padding-top', document.getElementById('unified-header') ? '80px' : '0px', 'important');
+                    appElFinal.style.setProperty('padding-top', '0px', 'important');
                 }
             } catch (e) { /* abaikan */ }
 
