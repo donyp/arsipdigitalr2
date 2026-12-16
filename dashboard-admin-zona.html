@@ -2020,7 +2020,15 @@
             --az-text-muted: #a1a1aa;
         }
 
-        /* Background Gradient */
+        /* Background Gradient & Inter Font (matching Dashboard) */
+        body.admin-zona-dashboard,
+        body.admin-zona-dashboard input,
+        body.admin-zona-dashboard button,
+        body.admin-zona-dashboard select,
+        body.admin-zona-dashboard textarea {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+        }
+
         body.admin-zona-dashboard {
             min-height: 100vh;
             background:
@@ -2063,12 +2071,14 @@
 
         .welcome-text h2 {
             color: var(--az-text-main) !important;
-            font-weight: 800 !important;
+            font-size: 26px !important;
+            font-weight: 700 !important;
             letter-spacing: -0.02em;
         }
 
         .welcome-text p {
             color: var(--az-text-muted) !important;
+            font-size: 13.5px !important;
         }
 
         /* Header Action Group Box */
@@ -2561,13 +2571,82 @@
             background: rgba(59, 130, 246, 0.14) !important;
         }
 
-        /* SweetAlert2 Glass */
+        /* SweetAlert2 Glass & Download Popups */
         html[data-dark-mode="true"] .swal2-popup,
         body.dark-mode .swal2-popup {
-            background: rgba(15, 23, 42, 0.88) !important;
-            border: 1px solid rgba(255, 255, 255, 0.14) !important;
-            backdrop-filter: blur(22px) !important;
-            border-radius: 20px !important;
+            background: var(--az-glass-bg) !important;
+            border: 1px solid var(--az-glass-border) !important;
+            box-shadow: var(--az-glass-shadow) !important;
+            backdrop-filter: blur(24px) saturate(160%) !important;
+            -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+            border-radius: 22px !important;
+            color: var(--az-text-main) !important;
+        }
+
+        .swal2-popup.download-menu-popup-admin-zona,
+        .swal2-popup.colored-download-popup,
+        .swal2-popup.download-success-popup,
+        .swal2-popup.download-error-popup {
+            background: var(--az-glass-bg) !important;
+            border: 1px solid var(--az-glass-border) !important;
+            box-shadow: var(--az-glass-shadow) !important;
+            backdrop-filter: blur(26px) saturate(165%) !important;
+            -webkit-backdrop-filter: blur(26px) saturate(165%) !important;
+            border-radius: 22px !important;
+            color: var(--az-text-main) !important;
+        }
+
+        .swal2-popup.download-menu-popup-admin-zona .swal2-title,
+        .swal2-popup.colored-download-popup .swal2-title,
+        .swal2-popup.download-success-popup .swal2-title,
+        .swal2-popup.download-error-popup .swal2-title {
+            color: var(--az-text-main) !important;
+            font-size: 18px !important;
+            font-weight: 700 !important;
+        }
+
+        .swal2-popup.download-menu-popup-admin-zona .swal2-html-container,
+        .swal2-popup.colored-download-popup .swal2-html-container,
+        .swal2-popup.download-success-popup .swal2-html-container,
+        .swal2-popup.download-error-popup .swal2-html-container {
+            color: var(--az-text-muted) !important;
+        }
+
+        .admin-zona-download-btn,
+        .admin-zona-combine-btn {
+            background: var(--az-glass-bg-soft) !important;
+            border: 1px solid var(--az-glass-border-subtle) !important;
+            color: var(--az-text-main) !important;
+            border-radius: 12px !important;
+            box-shadow: none !important;
+            padding: 12px 14px !important;
+            margin-top: 0 !important;
+        }
+
+        .admin-zona-download-btn:hover,
+        .admin-zona-combine-btn:hover {
+            background: rgba(59, 130, 246, 0.14) !important;
+            border-color: rgba(96, 165, 250, 0.42) !important;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.14) !important;
+        }
+
+        .admin-zona-download-btn[data-type="invoice"] i:first-child { color: #3b82f6 !important; }
+        .admin-zona-download-btn[data-type="bukti_bayar"] i:first-child { color: #10b981 !important; }
+        .admin-zona-download-btn[data-type="faktur_pajak"] i:first-child { color: #a855f7 !important; }
+        .admin-zona-combine-btn i:first-child { color: #f59e0b !important; }
+
+        .swal2-popup.download-error-popup .swal2-confirm {
+            background: rgba(239, 68, 68, 0.18) !important;
+            border: 1px solid rgba(248, 113, 113, 0.40) !important;
+            color: #ef4444 !important;
+            border-radius: 10px !important;
+            font-weight: 600 !important;
+            padding: 9px 22px !important;
+        }
+
+        html[data-dark-mode="true"] .swal2-popup.download-error-popup .swal2-confirm,
+        body.dark-mode .swal2-popup.download-error-popup .swal2-confirm {
+            color: #fca5a5 !important;
         }
     </style>
 
@@ -4876,14 +4955,12 @@
                 </div>
                 `;
                 
-                // Show popup with dark mode support
+                // Show popup with glassmorphism dark/light mode support
                 Swal.fire({
-                    title: '📥 Download Files',
+                    title: 'Download Files',
                     html: menuHTML,
                     icon: 'info',
                     showConfirmButton: false,
-                    background: isDarkMode ? '#1e293b' : '#ffffff',
-                    color: isDarkMode ? '#f1f5f9' : '#3d3b6b',
                     customClass: {
                         popup: 'download-menu-popup-admin-zona',
                         title: 'download-menu-title',
@@ -4894,19 +4971,9 @@
                     willOpen: () => {
                         const popup = Swal.getPopup();
                         if (popup) {
-                            popup.style.width = '340px';
+                            popup.style.width = '360px';
                             popup.style.maxWidth = '90vw';
-                            popup.style.borderRadius = '12px';
-                            popup.style.boxShadow = isDarkMode 
-                                ? '0 20px 60px rgba(0,0,0,0.6)' 
-                                : '0 20px 60px rgba(0,0,0,0.15)';
-                            popup.style.border = isDarkMode 
-                                ? '1px solid rgba(71, 85, 105, 0.3)' 
-                                : '1px solid rgba(61, 59, 107, 0.12)';
-                            popup.style.backdropFilter = 'blur(10px)';
-                            
-                            // Animate popup entrance
-                            popup.style.animation = 'popupIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                            popup.style.animation = 'popupIn 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
                             
                             // Clean up icon styling
                             const icon = popup.querySelector('.swal2-icon');
@@ -5073,20 +5140,20 @@
             // Show loading modal and execute download inside didOpen
             return new Promise((resolve) => {
                 Swal.fire({
-                    title: `${colorConfig.icon} Mengunduh ${colorConfig.text}`,
+                    title: `Mengunduh ${colorConfig.text}`,
                     html: `
-                        <div style="display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 20px 0;">
+                        <div style="display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 16px 0;">
                             <div class="download-spinner" style="
-                                width: 60px;
-                                height: 60px;
-                                border: 3px solid rgba(255,255,255,0.2);
-                                border-top: 3px solid white;
+                                width: 52px;
+                                height: 52px;
+                                border: 3px solid rgba(59, 130, 246, 0.22);
+                                border-top: 3px solid #3b82f6;
                                 border-radius: 50%;
-                                animation: spin 1s linear infinite;
+                                animation: spin 0.9s linear infinite;
                             "></div>
                             <div style="text-align: center; width: 100%;">
-                                <p style="margin: 0; font-size: 15px; color: rgba(255,255,255,0.95); font-weight: 500;">Sedang mengunduh file...</p>
-                                <p style="margin: 6px 0 0 0; font-size: 12px; color: rgba(255,255,255,0.7);">Jangan tutup halaman ini</p>
+                                <p style="margin: 0; font-size: 14px; color: var(--az-text-main); font-weight: 600;">Sedang mengunduh file...</p>
+                                <p style="margin: 6px 0 0 0; font-size: 12px; color: var(--az-text-muted);">Jangan tutup halaman ini</p>
                                 <div id="download-progress" style="padding: 0 16px;"></div>
                             </div>
                         </div>
@@ -5094,18 +5161,14 @@
                     showConfirmButton: false,
                     allowOutsideClick: false,
                     allowEscapeKey: false,
-                    background: colorConfig.bg,
-                    color: '#ffffff',
                     customClass: {
                         popup: 'colored-download-popup'
                     },
                     willOpen: () => {
                         const popup = Swal.getPopup();
                         if (popup) {
-                            popup.style.width = '320px';
-                            popup.style.borderRadius = '12px';
-                            popup.style.boxShadow = '0 20px 60px rgba(0,0,0,0.3)';
-                            popup.style.animation = 'popupIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                            popup.style.width = '340px';
+                            popup.style.animation = 'popupIn 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
                             
                             // Add spin animation keyframes
                             if (!document.querySelector('#download-animations')) {
@@ -5280,32 +5343,31 @@
                                 Swal.fire({
                                     title: 'Berhasil Diunduh',
                                     html: `
-                                        <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 16px 0;">
+                                        <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 12px 0;">
                                             <div style="
-                                                width: 70px;
-                                                height: 70px;
-                                                background: linear-gradient(135deg, #27ae60, #229954);
-                                                border-radius: 50%;
+                                                width: 60px;
+                                                height: 60px;
+                                                background: rgba(16, 185, 129, 0.16);
+                                                border: 1px solid rgba(52, 211, 153, 0.35);
+                                                border-radius: 16px;
                                                 display: flex;
                                                 align-items: center;
                                                 justify-content: center;
-                                                animation: successBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-                                                box-shadow: 0 8px 24px rgba(39, 174, 96, 0.3);
+                                                color: #10b981;
+                                                animation: successBounce 0.5s cubic-bezier(0.22, 1, 0.36, 1);
                                             ">
-                                                <i class="fas fa-check" style="font-size: 36px; color: white;"></i>
+                                                <i class="fas fa-check" style="font-size: 26px;"></i>
                                             </div>
                                             <div style="text-align: center;">
-                                                <p style="margin: 0; font-size: 14px; color: ${isDarkMode ? '#f1f5f9' : '#3d3b6b'}; font-weight: 600;">
+                                                <p style="margin: 0; font-size: 14px; color: var(--az-text-main); font-weight: 600;">
                                                     File sudah tersimpan
                                                 </p>
-                                                <p style="margin: 6px 0 0 0; font-size: 12px; color: ${isDarkMode ? '#cbd5e1' : 'rgba(61, 59, 107, 0.6)'}; font-weight: 500;">
+                                                <p style="margin: 6px 0 0 0; font-size: 12px; color: var(--az-text-muted); font-weight: 500;">
                                                     Cek folder download Anda
                                                 </p>
                                             </div>
                                         </div>
                                     `,
-                                    background: isDarkMode ? '#1e293b' : '#ffffff',
-                                    color: isDarkMode ? '#f1f5f9' : '#3d3b6b',
                                     timer: 1800,
                                     timerProgressBar: true,
                                     showConfirmButton: false,
@@ -5315,15 +5377,8 @@
                                     willOpen: () => {
                                         const popup = Swal.getPopup();
                                         if (popup) {
-                                            popup.style.width = '320px';
-                                            popup.style.borderRadius = '12px';
-                                            popup.style.boxShadow = isDarkMode 
-                                                ? '0 20px 60px rgba(0,0,0,0.4)' 
-                                                : '0 20px 60px rgba(0,0,0,0.15)';
-                                            popup.style.border = isDarkMode 
-                                                ? '1px solid rgba(71, 85, 105, 0.3)' 
-                                                : '1px solid rgba(61, 59, 107, 0.12)';
-                                            popup.style.animation = 'popupIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                                            popup.style.width = '340px';
+                                            popup.style.animation = 'popupIn 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
                                             
                                             // Style title
                                             const title = popup.querySelector('.swal2-title');
@@ -5366,30 +5421,31 @@
                             } catch (error) {
                                 Swal.close();
                                 Swal.fire({
-                                    icon: 'error',
                                     title: 'Download Gagal',
                                     html: `
                                         <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 0;">
                                             <div style="
-                                                width: 70px;
-                                                height: 70px;
-                                                background: linear-gradient(135deg, #e74c3c, #c0392b);
-                                                border-radius: 50%;
+                                                width: 60px;
+                                                height: 60px;
+                                                background: rgba(239, 68, 68, 0.16);
+                                                border: 1px solid rgba(248, 113, 113, 0.35);
+                                                border-radius: 16px;
                                                 display: flex;
                                                 align-items: center;
                                                 justify-content: center;
-                                                animation: successBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+                                                color: #ef4444;
+                                                animation: successBounce 0.5s cubic-bezier(0.22, 1, 0.36, 1);
                                             ">
-                                                <i class="fas fa-exclamation" style="font-size: 36px; color: white;"></i>
+                                                <i class="fas fa-exclamation-triangle" style="font-size: 24px;"></i>
                                             </div>
-                                            <p style="margin: 0; font-size: 14px; color: #e74c3c; font-weight: 600;">
+                                            <p style="margin: 0; font-size: 13.5px; color: var(--az-text-muted); font-weight: 500; line-height: 1.5;">
                                                 ${error.message}
                                             </p>
                                         </div>
                                     `,
-                                    background: isDarkMode ? '#1e293b' : '#ffffff',
-                                    color: isDarkMode ? '#f1f5f9' : '#3d3b6b',
-                                    confirmButtonColor: '#e74c3c',
+                                    customClass: {
+                                        popup: 'download-error-popup'
+                                    },
                                     confirmButtonText: 'Tutup'
                                 });
                                 resolve();
@@ -5409,20 +5465,20 @@
             // Show loading modal and execute combine inside didOpen
             return new Promise((resolve) => {
                 Swal.fire({
-                    title: '🔗 Menggabungkan PDF',
+                    title: 'Menggabungkan PDF',
                     html: `
-                        <div style="display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 20px 0;">
+                        <div style="display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 16px 0;">
                             <div class="download-spinner" style="
-                                width: 60px;
-                                height: 60px;
-                                border: 3px solid rgba(255,255,255,0.2);
-                                border-top: 3px solid white;
+                                width: 52px;
+                                height: 52px;
+                                border: 3px solid rgba(59, 130, 246, 0.22);
+                                border-top: 3px solid #3b82f6;
                                 border-radius: 50%;
-                                animation: spin 1s linear infinite;
+                                animation: spin 0.9s linear infinite;
                             "></div>
                             <div style="text-align: center; width: 100%;">
-                                <p style="margin: 0; font-size: 15px; color: rgba(255,255,255,0.95); font-weight: 500;">Sedang menggabungkan file...</p>
-                                <p style="margin: 6px 0 0 0; font-size: 12px; color: rgba(255,255,255,0.7);">Jangan tutup halaman ini</p>
+                                <p style="margin: 0; font-size: 14px; color: var(--az-text-main); font-weight: 600;">Sedang menggabungkan file...</p>
+                                <p style="margin: 6px 0 0 0; font-size: 12px; color: var(--az-text-muted);">Jangan tutup halaman ini</p>
                                 <div id="combine-progress" style="padding: 0 16px;"></div>
                             </div>
                         </div>
@@ -5430,15 +5486,14 @@
                     showConfirmButton: false,
                     allowOutsideClick: false,
                     allowEscapeKey: false,
-                    background: isDarkMode ? '#e67e22' : '#3d3b6b',
-                    color: '#ffffff',
+                    customClass: {
+                        popup: 'colored-download-popup'
+                    },
                     willOpen: () => {
                         const popup = Swal.getPopup();
                         if (popup) {
-                            popup.style.width = '320px';
-                            popup.style.borderRadius = '12px';
-                            popup.style.boxShadow = '0 20px 60px rgba(0,0,0,0.3)';
-                            popup.style.animation = 'popupIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                            popup.style.width = '340px';
+                            popup.style.animation = 'popupIn 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
                         }
                     },
                     didOpen: async () => {
@@ -5530,49 +5585,44 @@
                             window.URL.revokeObjectURL(url);
                             
                             Swal.fire({
-                                title: `PDF Berhasil Digabungkan`,
+                                title: 'PDF Berhasil Digabungkan',
                                 html: `
-                                    <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 16px 0;">
+                                    <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 12px 0;">
                                         <div style="
-                                            width: 70px;
-                                            height: 70px;
-                                            background: ${isDarkMode ? 'linear-gradient(135deg, #e67e22, #d35400)' : 'linear-gradient(135deg, #3d3b6b, #2d2a4f)'};
-                                            border-radius: 50%;
+                                            width: 60px;
+                                            height: 60px;
+                                            background: rgba(16, 185, 129, 0.16);
+                                            border: 1px solid rgba(52, 211, 153, 0.35);
+                                            border-radius: 16px;
                                             display: flex;
                                             align-items: center;
                                             justify-content: center;
-                                            animation: successBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-                                            box-shadow: 0 8px 24px ${isDarkMode ? 'rgba(230, 126, 34, 0.3)' : 'rgba(61, 59, 107, 0.3)'};
+                                            color: #10b981;
+                                            animation: successBounce 0.5s cubic-bezier(0.22, 1, 0.36, 1);
                                         ">
-                                            <i class="fas fa-file-pdf" style="font-size: 36px; color: white;"></i>
+                                            <i class="fas fa-file-pdf" style="font-size: 26px;"></i>
                                         </div>
                                         <div style="text-align: center;">
-                                            <p style="margin: 0; font-size: 14px; color: ${isDarkMode ? '#f1f5f9' : '#3d3b6b'}; font-weight: 600;">
+                                            <p style="margin: 0; font-size: 14px; color: var(--az-text-main); font-weight: 600;">
                                                 File sudah tersimpan
                                             </p>
-                                            <p style="margin: 6px 0 0 0; font-size: 12px; color: ${isDarkMode ? '#cbd5e1' : 'rgba(61, 59, 107, 0.6)'}; font-weight: 500;">
+                                            <p style="margin: 6px 0 0 0; font-size: 12px; color: var(--az-text-muted); font-weight: 500;">
                                                 Cek folder download Anda
                                             </p>
                                         </div>
                                     </div>
                                 `,
-                                background: isDarkMode ? '#1e293b' : '#ffffff',
-                                color: isDarkMode ? '#f1f5f9' : '#3d3b6b',
                                 timer: 1800,
                                 timerProgressBar: true,
                                 showConfirmButton: false,
+                                customClass: {
+                                    popup: 'download-success-popup'
+                                },
                                 willOpen: () => {
                                     const popup = Swal.getPopup();
                                     if (popup) {
-                                        popup.style.width = '320px';
-                                        popup.style.borderRadius = '12px';
-                                        popup.style.boxShadow = isDarkMode 
-                                            ? '0 20px 60px rgba(0,0,0,0.4)' 
-                                            : '0 20px 60px rgba(0,0,0,0.15)';
-                                        popup.style.border = isDarkMode 
-                                            ? '1px solid rgba(71, 85, 105, 0.3)' 
-                                            : '1px solid rgba(61, 59, 107, 0.12)';
-                                        popup.style.animation = 'popupIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                                        popup.style.width = '340px';
+                                        popup.style.animation = 'popupIn 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
                                         
                                         // Style title
                                         const title = popup.querySelector('.swal2-title');
@@ -5615,30 +5665,31 @@
                         } catch (error) {
                             Swal.close();
                             Swal.fire({
-                                icon: 'error',
                                 title: 'Gabung PDF Gagal',
                                 html: `
                                     <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 0;">
                                         <div style="
-                                            width: 70px;
-                                            height: 70px;
-                                            background: linear-gradient(135deg, #e74c3c, #c0392b);
-                                            border-radius: 50%;
+                                            width: 60px;
+                                            height: 60px;
+                                            background: rgba(239, 68, 68, 0.16);
+                                            border: 1px solid rgba(248, 113, 113, 0.35);
+                                            border-radius: 16px;
                                             display: flex;
                                             align-items: center;
                                             justify-content: center;
-                                            animation: successBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+                                            color: #ef4444;
+                                            animation: successBounce 0.5s cubic-bezier(0.22, 1, 0.36, 1);
                                         ">
-                                            <i class="fas fa-exclamation" style="font-size: 36px; color: white;"></i>
+                                            <i class="fas fa-exclamation-triangle" style="font-size: 24px;"></i>
                                         </div>
-                                        <p style="margin: 0; font-size: 14px; color: #e74c3c; font-weight: 600;">
+                                        <p style="margin: 0; font-size: 13.5px; color: var(--az-text-muted); font-weight: 500; line-height: 1.5;">
                                             ${error.message}
                                         </p>
                                     </div>
                                 `,
-                                background: isDarkMode ? '#1e293b' : '#ffffff',
-                                color: isDarkMode ? '#f1f5f9' : '#3d3b6b',
-                                confirmButtonColor: '#e74c3c',
+                                customClass: {
+                                    popup: 'download-error-popup'
+                                },
                                 confirmButtonText: 'Tutup'
                             });
                             resolve();
