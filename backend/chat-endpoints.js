@@ -173,9 +173,57 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
         });
     };
 
+    function isDeveloperRole(role) {
+        const r = String(role || '').trim().toLowerCase();
+        return r === 'developer' || r === 'moderator';
+    }
+
+    async function getDirectPartnerIdsForUser(myId) {
+        const partnerIds = new Set();
+        if (await checkSupabaseChatTables()) {
+            const { data: myMemberships } = await supabase
+                .from('chat_members')
+                .select('conversation_id')
+                .eq('user_id', myId);
+            const myConvIds = (myMemberships || []).map((m) => m.conversation_id);
+            if (myConvIds.length === 0) return partnerIds;
+
+            const { data: directConvs } = await supabase
+                .from('chat_conversations')
+                .select('id')
+                .in('id', myConvIds)
+                .eq('type', 'direct');
+            const directIds = (directConvs || []).map((c) => c.id);
+            if (directIds.length === 0) return partnerIds;
+
+            const { data: otherMembers } = await supabase
+                .from('chat_members')
+                .select('user_id')
+                .in('conversation_id', directIds)
+                .neq('user_id', myId);
+            (otherMembers || []).forEach((m) => partnerIds.add(String(m.user_id)));
+            return partnerIds;
+        }
+
+        const store = readLocalStore();
+        const myConvIds = new Set(
+            store.members.filter((m) => String(m.user_id) === myId).map((m) => String(m.conversation_id))
+        );
+        store.conversations
+            .filter((c) => c.type === 'direct' && myConvIds.has(String(c.id)))
+            .forEach((c) => {
+                store.members
+                    .filter((m) => String(m.conversation_id) === String(c.id) && String(m.user_id) !== myId)
+                    .forEach((m) => partnerIds.add(String(m.user_id)));
+            });
+        return partnerIds;
+    }
+
     // GET /api/chat/users — List all active users + online status & last_seen_at (cached 30s)
     app.get('/api/chat/users', authenticateToken, async (req, res) => {
         attachTyping();
+        const myId = getAuthUserId(req);
+        const myRole = String((req.user && req.user.role) || '').toLowerCase();
         try {
             let users = usersCache.data;
             if (!users || Date.now() > usersCache.expiresAt) {
@@ -202,26 +250,38 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
             const wsServer = typeof getChatWs === 'function' ? getChatWs() : null;
             const onlineSet = new Set(wsServer ? wsServer.getOnlineUserIds() : []);
 
-            const list = users.map((u) => {
-                const zonaName = u.zona_id
-                    ? (zonasCache.map.get(String(u.zona_id)) || `Zona ${u.zona_id}`)
-                    : null;
-                return {
-                    id: String(u.id),
-                    name: u.name || u.username || u.email || 'User',
-                    username: u.username || '',
-                    email: u.email || '',
-                    role: u.role || 'user',
-                    zona_id: u.zona_id || null,
-                    zona_name: zonaName,
-                    toko_id: u.toko_id || null,
-                    avatar: u.avatar || null,
-                    is_online: onlineSet.has(String(u.id)),
-                    last_seen_at: wsServer ? wsServer.getLastSeen(u.id) : null
-                };
-            });
+            let directPartnerIds = null;
+            if (myRole === 'admin_zona') {
+                directPartnerIds = await getDirectPartnerIdsForUser(myId);
+            }
 
-            res.json({ users: list, currentUserId: getAuthUserId(req) });
+            const list = users
+                .filter((u) => {
+                    if (myRole === 'admin_zona' && isDeveloperRole(u.role)) {
+                        return directPartnerIds.has(String(u.id));
+                    }
+                    return true;
+                })
+                .map((u) => {
+                    const zonaName = u.zona_id
+                        ? (zonasCache.map.get(String(u.zona_id)) || `Zona ${u.zona_id}`)
+                        : null;
+                    return {
+                        id: String(u.id),
+                        name: u.name || u.username || u.email || 'User',
+                        username: u.username || '',
+                        email: u.email || '',
+                        role: u.role || 'user',
+                        zona_id: u.zona_id || null,
+                        zona_name: zonaName,
+                        toko_id: u.toko_id || null,
+                        avatar: u.avatar || null,
+                        is_online: onlineSet.has(String(u.id)),
+                        last_seen_at: wsServer ? wsServer.getLastSeen(u.id) : null
+                    };
+                });
+
+            res.json({ users: list, currentUserId: myId, currentUserRole: myRole });
         } catch (err) {
             console.error('[Chat] GET /api/chat/users error:', err.message);
             res.status(500).json({ error: 'Gagal memuat daftar pengguna chat.' });
@@ -510,6 +570,18 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
                     }
                 }
 
+                // Admin Zona cannot initiate a new direct chat with a Developer
+                if (String((req.user && req.user.role) || '').toLowerCase() === 'admin_zona') {
+                    const { data: targetUser } = await supabase
+                        .from('users')
+                        .select('role')
+                        .eq('id', targetId)
+                        .maybeSingle();
+                    if (targetUser && isDeveloperRole(targetUser.role)) {
+                        return res.status(403).json({ error: 'Hanya Developer yang dapat memulai percakapan terlebih dahulu.' });
+                    }
+                }
+
                 const { data: newConv, error: cErr } = await supabase
                     .from('chat_conversations')
                     .insert({ type: 'direct', created_by: myId })
@@ -555,6 +627,18 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
                         member_ids: [myId, targetId]
                     }
                 });
+            }
+
+            // Admin Zona cannot initiate a new direct chat with a Developer
+            if (String((req.user && req.user.role) || '').toLowerCase() === 'admin_zona') {
+                const { data: targetUser } = await supabase
+                    .from('users')
+                    .select('role')
+                    .eq('id', targetId)
+                    .maybeSingle();
+                if (targetUser && isDeveloperRole(targetUser.role)) {
+                    return res.status(403).json({ error: 'Hanya Developer yang dapat memulai percakapan terlebih dahulu.' });
+                }
             }
 
             const nowIso = new Date().toISOString();

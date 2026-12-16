@@ -971,10 +971,15 @@
                 const entries = [];
 
                 // Direct users (every other active user)
+                const isAdminZona = String(state.currentUserRole || '').toLowerCase() === 'admin_zona';
                 state.users
                     .filter((u) => String(u.id) !== String(state.currentUserId))
                     .forEach((u) => {
                         const conv = findDirectConversationWith(u.id);
+                        const targetRole = String(u.role || '').toLowerCase();
+                        if (isAdminZona && (targetRole === 'developer' || targetRole === 'moderator') && !conv) {
+                            return;
+                        }
                         const hasLastMsg = !!(conv && conv.last_message);
                         const zonaPill = u.zona_name || (u.zona_id ? `Zona ${u.zona_id}` : '');
                         const roleMap = {
@@ -1498,6 +1503,7 @@
                         apiFetch('/api/chat/conversations')
                     ]);
                     state.currentUserId = String(uRes.currentUserId);
+                    state.currentUserRole = String(uRes.currentUserRole || '').toLowerCase();
                     state.users = uRes.users || [];
                     state.conversations = cRes.conversations || [];
                     state.users.forEach((u) => {
