@@ -180,7 +180,26 @@
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
+        @keyframes ankaLogoShimmer {
+            0%, 78% {
+                background-position: 160% 0;
+                opacity: 0;
+            }
+            82% {
+                opacity: 0.95;
+            }
+            96% {
+                background-position: -90% 0;
+                opacity: 0.95;
+            }
+            100% {
+                background-position: -90% 0;
+                opacity: 0;
+            }
+        }
+
         .logo-anka {
+            position: relative;
             width: 170px;
             height: 70px;
             margin-bottom: 24px;
@@ -188,6 +207,40 @@
             background-size: contain;
             background-repeat: no-repeat;
             background-position: left center;
+            filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.22));
+        }
+
+        .logo-anka::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(
+                115deg,
+                transparent 32%,
+                rgba(255, 255, 255, 0.28) 44%,
+                rgba(191, 219, 254, 0.95) 50%,
+                rgba(255, 255, 255, 0.28) 56%,
+                transparent 68%
+            );
+            background-size: 260% 100%;
+            -webkit-mask-size: contain;
+            mask-size: contain;
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-position: left center;
+            mask-position: left center;
+            animation: ankaLogoShimmer 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        .logo-anka-light::after {
+            -webkit-mask-image: url('/logo/ANKABIRU.svg');
+            mask-image: url('/logo/ANKABIRU.svg');
+        }
+
+        .logo-anka-dark::after {
+            -webkit-mask-image: url('/logo/ANKAPUTIH.svg');
+            mask-image: url('/logo/ANKAPUTIH.svg');
         }
 
         .logo-anka-light { display: block; }
@@ -669,7 +722,52 @@
         .left-section,
         .right-section {
             position: relative;
-            z-index: 1;
+            z-index: 2;
+        }
+
+        @property --login-stroke-angle {
+            syntax: '<angle>';
+            initial-value: 0deg;
+            inherits: false;
+        }
+
+        @keyframes loginStrokeSlide {
+            0% {
+                --login-stroke-angle: 0deg;
+            }
+            100% {
+                --login-stroke-angle: 360deg;
+            }
+        }
+
+        .form-container {
+            position: relative;
+            z-index: 5;
+            isolation: isolate;
+        }
+
+        .form-container::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1.5px;
+            background: conic-gradient(
+                from var(--login-stroke-angle),
+                transparent 0deg,
+                transparent 230deg,
+                rgba(59, 130, 246, 0.35) 275deg,
+                rgba(96, 165, 250, 0.95) 315deg,
+                rgba(191, 219, 254, 1) 338deg,
+                rgba(96, 165, 250, 0.45) 355deg,
+                transparent 360deg
+            );
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            pointer-events: none;
+            animation: loginStrokeSlide 5.5s cubic-bezier(0.12, 0.85, 0.25, 1) infinite;
         }
 
         @keyframes featureChipFloat {
@@ -1455,7 +1553,7 @@
                 ctx.clearRect(0, 0, width, height);
                 const isDark = document.documentElement.getAttribute('data-dark-mode') === 'true';
                 const repelRadius = 120;
-                const linkDist = 135;
+                const linkDist = 185;
                 const nowSec = performance.now() * 0.0015;
 
                 for (let i = 0; i < particles.length; i++) {
@@ -1495,14 +1593,14 @@
                         const dy = a.y - b.y;
                         const d = Math.hypot(dx, dy);
                         if (d < linkDist) {
-                            const lineAlpha = (1 - d / linkDist) * (isDark ? 0.16 : 0.11);
+                            const lineAlpha = (1 - d / linkDist) * (isDark ? 0.40 : 0.28);
                             ctx.beginPath();
                             ctx.moveTo(a.x, a.y);
                             ctx.lineTo(b.x, b.y);
                             ctx.strokeStyle = isDark
-                                ? `rgba(96, 165, 250, ${lineAlpha})`
+                                ? `rgba(129, 168, 255, ${lineAlpha})`
                                 : `rgba(37, 99, 235, ${lineAlpha})`;
-                            ctx.lineWidth = 0.8;
+                            ctx.lineWidth = 1.1;
                             ctx.stroke();
                         }
                     }
