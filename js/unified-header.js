@@ -684,7 +684,7 @@ function initHeaderProfileWidget() {
         }
 
         const annBtn = document.getElementById('announcementManageBtn');
-        if (annBtn && (role === 'marketing' || role === 'admin_anka')) {
+        if (annBtn && role === 'marketing') {
             annBtn.style.display = 'none';
         }
 

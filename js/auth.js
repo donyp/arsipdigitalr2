@@ -109,6 +109,7 @@ async function initAuth(requiredRole = null) {
             const adminAnkaAllowed = [
                 '/dashboard', '/dashboard.html',
                 '/notifikasi', '/notifikasi.html',
+                '/pengumuman', '/pengumuman.html',
                 '/chat', '/chat-internal', '/chat-internal.html',
                 '/excel', '/upload-excel', '/upload-excel.html',
                 '/invoice', '/upload-invoice-pdf', '/upload-invoice-pdf.html',

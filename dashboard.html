@@ -3089,7 +3089,7 @@
                     const u = JSON.parse(localStorage.getItem('user') || localStorage.getItem('user_info') || '{}');
                     callerRole = String(u.role || '').toLowerCase();
                 } catch (_) {}
-                if (headerRight && callerRole !== 'marketing' && callerRole !== 'admin_anka') {
+                if (headerRight && callerRole !== 'marketing') {
                     const sudahAda = headerRight.querySelectorAll('[data-announcement-manage]');
                     sudahAda.forEach((el, i) => { if (i > 0) el.remove(); });
                     if (sudahAda.length === 0) {
