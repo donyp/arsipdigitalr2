@@ -3220,128 +3220,115 @@ function formatCurrency(value) {
     return 'Rp ' + parseInt(value).toLocaleString('id-ID');
 }
 
+function buildDownloadProgressHTML({ title, subtitle, iconClass, accentColor, accentBg, accentBorder, stageText, percent }) {
+    return `
+        <div style="display: flex; flex-direction: column; gap: 16px; text-align: left;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                    <div style="width: 36px; height: 36px; border-radius: 10px; background: ${accentBg}; border: 1px solid ${accentBorder}; color: ${accentColor}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px;">
+                        <i class="${iconClass}" aria-hidden="true"></i>
+                    </div>
+                    <div style="min-width: 0;">
+                        <div style="font-size: 14.5px; font-weight: 600; color: #ffffff; line-height: 1.25;">${title}</div>
+                        <div style="font-size: 12px; color: #94a3b8; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${subtitle || ''}</div>
+                    </div>
+                </div>
+                <div style="width: 22px; height: 22px; border-radius: 9999px; border: 2px solid rgba(255, 255, 255, 0.12); border-top-color: ${accentColor}; animation: download-spin 0.8s linear infinite; flex-shrink: 0;" aria-hidden="true"></div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <div style="width: 100%; height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 9999px; overflow: hidden;">
+                    <div style="width: ${percent}%; height: 100%; background: linear-gradient(90deg, ${accentColor}, #a78bfa); border-radius: 9999px; transition: width 0.3s ease;"></div>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px;">
+                    <span style="color: #cbd5e1; font-weight: 500;">${stageText}</span>
+                    <span style="color: #ffffff; font-weight: 600; font-variant-numeric: tabular-nums;">${percent}%</span>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
 async function downloadInvoiceFile(btn, faktur, fileType) {
     try {
-        // Define colors and stages for each file type
-        const fileTypeColors = {
-            'invoice': { bg: '#3498db', icon: '📄', text: 'Invoice' },
-            'bukti_bayar': { bg: '#27ae60', icon: '💰', text: 'Bukti Bayar' },
-            'faktur_pajak': { bg: '#9b59b6', icon: '📋', text: 'Faktur Pajak' }
+        // Define glass accent colors and icons for each file type
+        const fileTypeConfigs = {
+            'invoice': {
+                iconClass: 'fas fa-file-pdf',
+                accentColor: '#60a5fa',
+                accentBg: 'rgba(59, 130, 246, 0.16)',
+                accentBorder: 'rgba(96, 165, 250, 0.28)',
+                text: 'Invoice'
+            },
+            'bukti_bayar': {
+                iconClass: 'fas fa-receipt',
+                accentColor: '#34d399',
+                accentBg: 'rgba(16, 185, 129, 0.16)',
+                accentBorder: 'rgba(52, 211, 153, 0.28)',
+                text: 'Bukti Bayar'
+            },
+            'faktur_pajak': {
+                iconClass: 'fas fa-file-invoice-dollar',
+                accentColor: '#a78bfa',
+                accentBg: 'rgba(139, 92, 246, 0.16)',
+                accentBorder: 'rgba(167, 139, 250, 0.28)',
+                text: 'Faktur Pajak'
+            }
         };
         
-        const colorConfig = fileTypeColors[fileType] || { bg: '#95a5a6', icon: '📁', text: 'File' };
+        const typeConfig = fileTypeConfigs[fileType] || {
+            iconClass: 'fas fa-file',
+            accentColor: '#94a3b8',
+            accentBg: 'rgba(148, 163, 184, 0.16)',
+            accentBorder: 'rgba(148, 163, 184, 0.28)',
+            text: 'File'
+        };
         
         const stages = [
-            { num: 1, text: 'Mencari file...', percent: 0 },
-            { num: 2, text: 'Mengambil file dari server...', percent: 30 },
-            { num: 3, text: 'Memproses file...', percent: 60 },
-            { num: 4, text: 'Mendownload file...', percent: 90 },
-            { num: 5, text: 'Selesai!', percent: 100 }
+            { text: 'Mencari file...', percent: 0 },
+            { text: 'Mengambil file dari server...', percent: 30 },
+            { text: 'Memproses file...', percent: 60 },
+            { text: 'Mendownload file...', percent: 90 },
+            { text: 'Selesai!', percent: 100 }
         ];
         
         let currentStage = 0;
+        const progressOpts = {
+            title: `Mengunduh ${typeConfig.text}`,
+            subtitle: faktur,
+            iconClass: typeConfig.iconClass,
+            accentColor: typeConfig.accentColor,
+            accentBg: typeConfig.accentBg,
+            accentBorder: typeConfig.accentBorder
+        };
         
         // Helper function to update progress display
         const updateProgress = (stageIndex) => {
             if (stageIndex >= stages.length) return;
-            
             const stage = stages[stageIndex];
-            const progressPercent = stage.percent;
-            
-            // Update SweetAlert with new progress
             Swal.update({
-                html: `
-                    <div style="margin: 20px 0; display: flex; flex-direction: column; align-items: center; gap: 15px;">
-                        <div style="position: relative; width: 60px; height: 60px;">
-                            <i class="fas fa-spinner fa-spin" style="
-                                font-size: 3rem;
-                                color: rgba(255,255,255,0.8);
-                                animation: spin 2s linear infinite;
-                            "></i>
-                        </div>
-                        <div style="
-                            width: 200px;
-                            height: 8px;
-                            background: rgba(255,255,255,0.3);
-                            border-radius: 4px;
-                            overflow: hidden;
-                        ">
-                            <div style="
-                                width: ${progressPercent}%;
-                                height: 100%;
-                                background: linear-gradient(90deg, rgba(255,255,255,0.8), rgba(255,255,255,1), rgba(255,255,255,0.8));
-                                border-radius: 4px;
-                                transition: width 0.3s ease;
-                            "></div>
-                        </div>
-                        <div style="text-align: center;">
-                            <p style="color: rgba(255,255,255,0.9); margin: 10px 0 5px 0; font-size: 16px; font-weight: 600;">
-                                ${stage.num}️⃣ ${stage.text}
-                            </p>
-                            <p style="color: rgba(255,255,255,0.7); margin: 0; font-size: 14px;">
-                                ${progressPercent}%
-                            </p>
-                        </div>
-                    </div>
-                    <style>
-                        @keyframes spin {
-                            0% { transform: rotate(0deg); }
-                            100% { transform: rotate(360deg); }
-                        }
-                    </style>
-                `
+                html: buildDownloadProgressHTML({
+                    ...progressOpts,
+                    stageText: stage.text,
+                    percent: stage.percent
+                })
             });
         };
         
         // Show initial progress popup
         Swal.fire({
-            title: `${colorConfig.icon} Mengunduh ${colorConfig.text}`,
-            html: `
-                <div style="margin: 20px 0; display: flex; flex-direction: column; align-items: center; gap: 15px;">
-                    <div style="position: relative; width: 60px; height: 60px;">
-                        <i class="fas fa-spinner fa-spin" style="
-                            font-size: 3rem;
-                            color: rgba(255,255,255,0.8);
-                            animation: spin 2s linear infinite;
-                        "></i>
-                    </div>
-                    <div style="
-                        width: 200px;
-                        height: 8px;
-                        background: rgba(255,255,255,0.3);
-                        border-radius: 4px;
-                        overflow: hidden;
-                    ">
-                        <div style="
-                            width: 0%;
-                            height: 100%;
-                            background: linear-gradient(90deg, rgba(255,255,255,0.8), rgba(255,255,255,1), rgba(255,255,255,0.8));
-                            border-radius: 4px;
-                            transition: width 0.3s ease;
-                        "></div>
-                    </div>
-                    <div style="text-align: center;">
-                        <p style="color: rgba(255,255,255,0.9); margin: 10px 0 5px 0; font-size: 16px; font-weight: 600;">
-                            1️⃣ Mencari file...
-                        </p>
-                        <p style="color: rgba(255,255,255,0.7); margin: 0; font-size: 14px;">
-                            0%
-                        </p>
-                    </div>
-                </div>
-                <style>
-                    @keyframes spin {
-                        0% { transform: rotate(0deg); }
-                        100% { transform: rotate(360deg); }
-                    }
-                </style>
-            `,
+            html: buildDownloadProgressHTML({
+                ...progressOpts,
+                stageText: stages[0].text,
+                percent: stages[0].percent
+            }),
             showConfirmButton: false,
             allowOutsideClick: false,
-            background: colorConfig.bg,
-            color: '#ffffff',
+            scrollbarPadding: false,
+            background: 'rgba(20, 23, 34, 0.76)',
+            backdrop: 'rgba(6, 8, 15, 0.62)',
+            color: '#f1f5f9',
             customClass: {
-                popup: 'colored-download-popup'
+                popup: 'download-progress-popup'
             }
         });
         
@@ -3430,116 +3417,51 @@ async function downloadInvoiceFile(btn, faktur, fileType) {
 async function combinePDF(faktur) {
     try {
         const stages = [
-            { num: 1, text: 'Mencari file...', percent: 0 },
-            { num: 2, text: 'Mengambil file dari server...', percent: 30 },
-            { num: 3, text: 'Menggabungkan PDF...', percent: 60 },
-            { num: 4, text: 'Memproses hasil gabungan...', percent: 90 },
-            { num: 5, text: 'Selesai!', percent: 100 }
+            { text: 'Mencari file...', percent: 0 },
+            { text: 'Mengambil file dari server...', percent: 30 },
+            { text: 'Menggabungkan PDF...', percent: 60 },
+            { text: 'Memproses hasil gabungan...', percent: 90 },
+            { text: 'Selesai!', percent: 100 }
         ];
         
         let currentStage = 0;
+        const progressOpts = {
+            title: 'Menggabungkan PDF',
+            subtitle: faktur,
+            iconClass: 'fas fa-layer-group',
+            accentColor: '#fbbf24',
+            accentBg: 'rgba(245, 158, 11, 0.16)',
+            accentBorder: 'rgba(251, 191, 36, 0.28)'
+        };
         
         // Helper function to update progress display
         const updateProgress = (stageIndex) => {
             if (stageIndex >= stages.length) return;
-            
             const stage = stages[stageIndex];
-            const progressPercent = stage.percent;
-            
-            // Update SweetAlert with new progress
             Swal.update({
-                html: `
-                    <div style="margin: 20px 0; display: flex; flex-direction: column; align-items: center; gap: 15px;">
-                        <div style="position: relative; width: 60px; height: 60px;">
-                            <i class="fas fa-spinner fa-spin" style="
-                                font-size: 3rem;
-                                color: rgba(255,255,255,0.8);
-                                animation: spin 2s linear infinite;
-                            "></i>
-                        </div>
-                        <div style="
-                            width: 200px;
-                            height: 8px;
-                            background: rgba(255,255,255,0.3);
-                            border-radius: 4px;
-                            overflow: hidden;
-                        ">
-                            <div style="
-                                width: ${progressPercent}%;
-                                height: 100%;
-                                background: linear-gradient(90deg, rgba(255,255,255,0.8), rgba(255,255,255,1), rgba(255,255,255,0.8));
-                                border-radius: 4px;
-                                transition: width 0.3s ease;
-                            "></div>
-                        </div>
-                        <div style="text-align: center;">
-                            <p style="color: rgba(255,255,255,0.9); margin: 10px 0 5px 0; font-size: 16px; font-weight: 600;">
-                                ${stage.num}️⃣ ${stage.text}
-                            </p>
-                            <p style="color: rgba(255,255,255,0.7); margin: 0; font-size: 14px;">
-                                ${progressPercent}%
-                            </p>
-                        </div>
-                    </div>
-                    <style>
-                        @keyframes spin {
-                            0% { transform: rotate(0deg); }
-                            100% { transform: rotate(360deg); }
-                        }
-                    </style>
-                `
+                html: buildDownloadProgressHTML({
+                    ...progressOpts,
+                    stageText: stage.text,
+                    percent: stage.percent
+                })
             });
         };
         
         // Show initial progress popup
         Swal.fire({
-            title: '📄 Menggabungkan PDF',
-            html: `
-                <div style="margin: 20px 0; display: flex; flex-direction: column; align-items: center; gap: 15px;">
-                    <div style="position: relative; width: 60px; height: 60px;">
-                        <i class="fas fa-spinner fa-spin" style="
-                            font-size: 3rem;
-                            color: rgba(255,255,255,0.8);
-                            animation: spin 2s linear infinite;
-                        "></i>
-                    </div>
-                    <div style="
-                        width: 200px;
-                        height: 8px;
-                        background: rgba(255,255,255,0.3);
-                        border-radius: 4px;
-                        overflow: hidden;
-                    ">
-                        <div style="
-                            width: 0%;
-                            height: 100%;
-                            background: linear-gradient(90deg, rgba(255,255,255,0.8), rgba(255,255,255,1), rgba(255,255,255,0.8));
-                            border-radius: 4px;
-                            transition: width 0.3s ease;
-                        "></div>
-                    </div>
-                    <div style="text-align: center;">
-                        <p style="color: rgba(255,255,255,0.9); margin: 10px 0 5px 0; font-size: 16px; font-weight: 600;">
-                            1️⃣ Mencari file...
-                        </p>
-                        <p style="color: rgba(255,255,255,0.7); margin: 0; font-size: 14px;">
-                            0%
-                        </p>
-                    </div>
-                </div>
-                <style>
-                    @keyframes spin {
-                        0% { transform: rotate(0deg); }
-                        100% { transform: rotate(360deg); }
-                    }
-                </style>
-            `,
+            html: buildDownloadProgressHTML({
+                ...progressOpts,
+                stageText: stages[0].text,
+                percent: stages[0].percent
+            }),
             showConfirmButton: false,
             allowOutsideClick: false,
-            background: '#3498db',
-            color: '#ffffff',
+            scrollbarPadding: false,
+            background: 'rgba(20, 23, 34, 0.76)',
+            backdrop: 'rgba(6, 8, 15, 0.62)',
+            color: '#f1f5f9',
             customClass: {
-                popup: 'colored-download-popup'
+                popup: 'download-progress-popup'
             }
         });
 
@@ -4073,6 +3995,7 @@ async function showInvoiceActionMenu(faktur, invoiceId) {
         Swal.fire({
             html: menuHTML,
             showConfirmButton: false,
+            scrollbarPadding: false,
             background: 'rgba(20, 23, 34, 0.72)',
             backdrop: 'rgba(6, 8, 15, 0.62)',
             customClass: {

@@ -2034,8 +2034,9 @@
             margin: 0 !important;
         }
 
-        /* Glassmorphism Download Files Popup */
-        .download-menu-popup {
+        /* Glassmorphism Download Files & Progress Popup */
+        .download-menu-popup,
+        .download-progress-popup {
             width: 360px !important;
             max-width: calc(100vw - 32px) !important;
             padding: 18px 20px !important;
@@ -2048,10 +2049,22 @@
             color: #f1f5f9 !important;
         }
 
-        .download-menu-popup .swal2-html-container {
+        .download-menu-popup .swal2-html-container,
+        .download-progress-popup .swal2-html-container {
             margin: 0 !important;
             padding: 0 !important;
             overflow: visible !important;
+        }
+
+        @keyframes download-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Prevent SweetAlert2 from shifting/shrinking page layout when scrollbar-gutter: stable is active */
+        html.swal2-shown,
+        body.swal2-shown {
+            padding-right: 0 !important;
         }
 
         .download-action-btn {
