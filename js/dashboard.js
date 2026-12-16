@@ -3220,6 +3220,49 @@ function formatCurrency(value) {
     return 'Rp ' + parseInt(value).toLocaleString('id-ID');
 }
 
+function showDownloadResultPopup({ isSuccess, title, message, timer }) {
+    const accentColor = isSuccess ? '#34d399' : '#fca5a5';
+    const accentBg = isSuccess ? 'rgba(16, 185, 129, 0.16)' : 'rgba(239, 68, 68, 0.16)';
+    const accentBorder = isSuccess ? 'rgba(52, 211, 153, 0.30)' : 'rgba(248, 113, 113, 0.30)';
+    const iconClass = isSuccess ? 'fas fa-check' : 'fas fa-exclamation-triangle';
+
+    const actionFooter = isSuccess
+        ? ''
+        : `<div style="display: flex; justify-content: flex-end; margin-top: 2px;">
+               <button type="button" onclick="Swal.close()" style="padding: 8px 18px; border-radius: 10px; background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(248, 113, 113, 0.32); color: #fca5a5; font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color 0.18s ease, border-color 0.18s ease;" onmouseover="this.style.background='rgba(239,68,68,0.26)'" onmouseout="this.style.background='rgba(239,68,68,0.16)'">
+                   Tutup
+               </button>
+           </div>`;
+
+    return Swal.fire({
+        html: `
+            <div style="display: flex; flex-direction: column; gap: 14px; text-align: left;">
+                <div style="display: flex; align-items: flex-start; gap: 12px;">
+                    <div style="width: 38px; height: 38px; border-radius: 11px; background: ${accentBg}; border: 1px solid ${accentBorder}; color: ${accentColor}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px;">
+                        <i class="${iconClass}" aria-hidden="true"></i>
+                    </div>
+                    <div style="min-width: 0; flex: 1;">
+                        <div style="font-size: 15px; font-weight: 600; color: #ffffff; line-height: 1.3;">${title}</div>
+                        <div style="font-size: 13px; color: #cbd5e1; margin-top: 4px; line-height: 1.45; word-break: break-word;">${message || ''}</div>
+                    </div>
+                </div>
+                ${actionFooter}
+            </div>
+        `,
+        timer: isSuccess ? (timer || 1500) : undefined,
+        showConfirmButton: false,
+        scrollbarPadding: false,
+        background: 'rgba(20, 23, 34, 0.76)',
+        backdrop: 'rgba(6, 8, 15, 0.62)',
+        color: '#f1f5f9',
+        customClass: {
+            popup: 'download-result-popup'
+        },
+        allowOutsideClick: true,
+        allowEscapeKey: true
+    });
+}
+
 function buildDownloadProgressHTML({ title, subtitle, iconClass, accentColor, accentBg, accentBorder, stageText, percent }) {
     return `
         <div style="display: flex; flex-direction: column; gap: 16px; text-align: left;">
@@ -3396,21 +3439,17 @@ async function downloadInvoiceFile(btn, faktur, fileType) {
         
         // Close loading and show success
         await new Promise(resolve => setTimeout(resolve, 100)); // Reduced from 500ms for faster feedback
-        Swal.fire({
-            icon: 'success',
+        showDownloadResultPopup({
+            isSuccess: true,
             title: 'Berhasil!',
-            text: `${typeConfig.text} berhasil diunduh`,
-            timer: 1500,
-            showConfirmButton: false,
-            scrollbarPadding: false
+            message: `${typeConfig.text} berhasil diunduh`,
+            timer: 1500
         });
     } catch (error) {
-        Swal.fire({
-            icon: 'error',
+        showDownloadResultPopup({
+            isSuccess: false,
             title: 'Gagal Mengunduh',
-            text: error.message,
-            confirmButtonColor: '#e74c3c',
-            scrollbarPadding: false
+            message: error.message
         });
     }
 }
@@ -3518,19 +3557,17 @@ async function combinePDF(faktur) {
 
         // Show success
         await new Promise(resolve => setTimeout(resolve, 100)); // Reduced from 500ms for faster feedback
-        Swal.fire({
-            icon: 'success',
+        showDownloadResultPopup({
+            isSuccess: true,
             title: 'Berhasil!',
-            text: 'PDF berhasil digabungkan dan diunduh',
-            timer: 1500,
-            showConfirmButton: false
+            message: 'PDF berhasil digabungkan dan diunduh',
+            timer: 1500
         });
     } catch (error) {
-        Swal.fire({
-            icon: 'error',
+        showDownloadResultPopup({
+            isSuccess: false,
             title: 'Gagal Menggabungkan',
-            text: error.message,
-            confirmButtonColor: '#e74c3c'
+            message: error.message
         });
     }
 }
