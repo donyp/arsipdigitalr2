@@ -28,501 +28,548 @@
     </script>
     <style>
         .font-inter {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         }
-        
-        /* DARK MODE CSS VARIABLES */
+
         :root {
-            --color-bg-primary: #ffffff;
-            --color-bg-secondary: #f5f5f5;
-            --color-text-primary: #3d3b6b;
-            --color-text-secondary: #666;
-            --color-border: #ddd;
-            --color-form-input-border: #ddd;
-            --color-form-input-text: #3d3b6b;
-            --color-form-placeholder: #a8afd8;
-            --color-form-bg: transparent;
+            --color-bg-primary: #f1f5f9;
+            --color-bg-secondary: #e2e8f0;
+            --color-text-primary: #0f172a;
+            --color-text-secondary: #475569;
+            --color-border: rgba(15, 23, 42, 0.12);
+            --color-form-input-border: rgba(15, 23, 42, 0.14);
+            --color-form-input-text: #0f172a;
+            --color-form-placeholder: #94a3b8;
+            --color-form-bg: rgba(255, 255, 255, 0.65);
+            --glass-card-bg: rgba(255, 255, 255, 0.72);
+            --glass-card-border: rgba(255, 255, 255, 0.75);
+            --glass-card-shadow: 0 24px 60px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            --glass-pill-bg: rgba(255, 255, 255, 0.62);
+            --glass-pill-border: rgba(15, 23, 42, 0.08);
         }
-        
+
         html[data-dark-mode="true"] {
-            --color-bg-primary: #0f172a;
-            --color-bg-secondary: #1e293b;
-            --color-text-primary: #f1f5f9;
-            --color-text-secondary: #cbd5e1;
-            --color-border: #475569;
-            --color-form-input-border: #475569;
-            --color-form-input-text: #60a5fa;
+            --color-bg-primary: #060914;
+            --color-bg-secondary: #0f172a;
+            --color-text-primary: #f8fafc;
+            --color-text-secondary: #94a3b8;
+            --color-border: rgba(255, 255, 255, 0.12);
+            --color-form-input-border: rgba(255, 255, 255, 0.12);
+            --color-form-input-text: #f8fafc;
             --color-form-placeholder: #64748b;
-            --color-form-bg: transparent;
+            --color-form-bg: rgba(15, 23, 42, 0.55);
+            --glass-card-bg: rgba(15, 23, 42, 0.62);
+            --glass-card-border: rgba(255, 255, 255, 0.12);
+            --glass-card-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            --glass-pill-bg: rgba(255, 255, 255, 0.05);
+            --glass-pill-border: rgba(255, 255, 255, 0.10);
         }
 
-        /* Form input icons - responsive to dark mode */
-        .form-group svg {
-            color: #3d3b6b !important;
-            transition: color 0.3s;
+        * {
+            box-sizing: border-box;
         }
 
-        html[data-dark-mode="true"] .form-group svg {
-            color: #ffffff !important;
-        }
-
-        /* Theme toggle SVG icons */
-        .theme-toggle-icon {
-            fill: #3d3b6b;
-            transition: fill 0.3s;
-        }
-
-        html[data-dark-mode="true"] .theme-toggle-icon {
-            fill: #cbd5e1;
-        }
-        
-        .gradient-blue {
-            background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 50%, #1d4ed8 100%);
-        }
         body {
             margin: 0;
             padding: 0;
             background: var(--color-bg-primary);
             color: var(--color-text-primary);
-            transition: background 0.3s, color 0.3s;
+            transition: background 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
         }
+
         .login-container {
-            display: flex;
-            height: 100vh;
-            overflow: hidden;
-            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 25%, #dbeafe 65%, #f8fafc 100%);
-            transition: background 0.3s;
-        }
-        
-        html[data-dark-mode="true"] .login-container {
-            background: linear-gradient(135deg, #0f172a 0%, #1a1f35 15%, #243550 30%, #1e293b 50%, #1a2332 70%, #0f172a 85%, #0a0f1a 100%);
-        }
-        .left-section {
-            flex: 1;
-            background: transparent;
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-start;
-            align-items: flex-start;
-            padding: 80px 80px;
             position: relative;
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
             overflow: hidden;
-            transition: background 0.3s;
-            text-align: left;
+            background:
+                radial-gradient(circle at 12% 18%, rgba(59, 130, 246, 0.24) 0%, transparent 45%),
+                radial-gradient(circle at 86% 16%, rgba(99, 102, 241, 0.20) 0%, transparent 42%),
+                radial-gradient(circle at 72% 88%, rgba(14, 165, 233, 0.16) 0%, transparent 45%),
+                linear-gradient(135deg, #eff6ff 0%, #f8fafc 48%, #e0f2fe 100%);
+            transition: background 0.35s ease;
         }
-        .left-section::before {
+
+        html[data-dark-mode="true"] .login-container {
+            background:
+                radial-gradient(circle at 14% 20%, rgba(59, 130, 246, 0.26) 0%, transparent 44%),
+                radial-gradient(circle at 85% 18%, rgba(139, 92, 246, 0.22) 0%, transparent 42%),
+                radial-gradient(circle at 60% 90%, rgba(37, 99, 235, 0.18) 0%, transparent 46%),
+                linear-gradient(140deg, #050814 0%, #091024 45%, #0c142c 100%);
+        }
+
+        .login-container::before {
             content: '';
             position: absolute;
-            top: 0;
-            right: 0;
-            width: 800px;
-            height: 800px;
-            background: transparent;
-            transform: rotate(45deg) translate(200px, -200px);
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+            background-size: 44px 44px;
+            pointer-events: none;
+            z-index: 0;
         }
+
+        html[data-dark-mode="true"] .login-container::before {
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+        }
+
+        .left-section {
+            flex: 1.1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 56px 72px;
+            position: relative;
+            z-index: 2;
+        }
+
         .right-section {
-            flex: 1;
-            background: transparent;
+            flex: 0.9;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            padding: 60px 40px;
-            transition: background 0.3s;
-            animation: slideInRight 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+            padding: 40px 32px;
+            position: relative;
+            z-index: 2;
+            animation: slideInRight 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .left-content {
             position: relative;
             z-index: 10;
-            color: white;
-            animation: slideInLeft 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+            max-width: 540px;
+            margin-top: auto;
+            margin-bottom: auto;
+            animation: slideInLeft 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
-        /* Animasi masuk: hanya transform (tanpa fade/opacity) */
         @keyframes slideInLeft {
-            from { transform: translateX(-56px); }
-            to   { transform: translateX(0); }
+            from { opacity: 0; transform: translateX(-32px); }
+            to { opacity: 1; transform: translateX(0); }
         }
 
         @keyframes slideInRight {
-            from { transform: translateX(56px); }
-            to   { transform: translateX(0); }
-        }
-
-        @keyframes riseIn {
-            from { transform: translateY(24px); }
-            to   { transform: translateY(0); }
+            from { opacity: 0; transform: translateX(32px); }
+            to { opacity: 1; transform: translateX(0); }
         }
 
         @keyframes popInForm {
-            from { transform: translateY(28px) scale(0.96); }
-            to   { transform: translateY(0) scale(1); }
+            from { opacity: 0; transform: translateY(18px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
+
         .logo-anka {
-            width: 200px;
-            height: 200px;
-            margin-bottom: 0px;
-            margin-top: 0px;
+            width: 170px;
+            height: 70px;
+            margin-bottom: 24px;
             display: block;
             background-size: contain;
             background-repeat: no-repeat;
-            background-position: center;
+            background-position: left center;
         }
-        
-        .logo-anka-light {
-            display: block;
+
+        .logo-anka-light { display: block; }
+        .logo-anka-dark { display: none; }
+        html[data-dark-mode="true"] .logo-anka-light { display: none; }
+        html[data-dark-mode="true"] .logo-anka-dark { display: block; }
+
+        .brand-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            background: var(--glass-pill-bg);
+            border: 1px solid var(--glass-pill-border);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #2563eb;
+            margin-bottom: 18px;
         }
-        
-        .logo-anka-dark {
-            display: none;
+
+        html[data-dark-mode="true"] .brand-pill {
+            color: #93c5fd;
         }
-        
-        html[data-dark-mode="true"] .logo-anka-light {
-            display: none;
+
+        .brand-pill-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #3b82f6;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.8);
         }
-        
-        html[data-dark-mode="true"] .logo-anka-dark {
-            display: block;
-        }
+
         .left-heading {
-            font-size: 36px;
-            font-weight: 900;
-            line-height: 1.1;
-            margin-bottom: 10px;
-            margin-top: -30px;
-            letter-spacing: -0.5px;
-            color: #3d3b6b;
-            transition: color 0.3s;
-            display: block;
+            font-size: 42px;
+            font-weight: 800;
+            line-height: 1.15;
+            margin: 0 0 14px;
+            letter-spacing: -0.025em;
+            color: var(--color-text-primary);
         }
-        
-        html[data-dark-mode="true"] .left-heading {
-            color: #ffffff;
-        }
+
         .left-description {
             font-size: 15px;
-            font-weight: 500;
-            line-height: 1.6;
+            font-weight: 400;
+            line-height: 1.65;
+            max-width: 460px;
+            color: var(--color-text-secondary);
+            margin: 0 0 28px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
             max-width: 500px;
-            opacity: 0.95;
-            color: #3d3b6b;
-            transition: color 0.3s;
-            display: block;
-            margin-top: 0px;
         }
-        
-        html[data-dark-mode="true"] .left-description {
-            color: #ffffff;
+
+        .feature-chip {
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: var(--glass-pill-bg);
+            border: 1px solid var(--glass-pill-border);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
         }
+
+        .feature-chip-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--color-text-primary);
+            margin-bottom: 2px;
+        }
+
+        .feature-chip-sub {
+            font-size: 11px;
+            color: var(--color-text-secondary);
+        }
+
         .left-footer {
-            position: absolute;
-            bottom: 40px;
-            left: 80px;
-            font-size: 14px;
-            opacity: 0.6;
-            color: #3d3b6b;
-            transition: color 0.3s;
-            height: 20px;
-            line-height: 1;
-            white-space: nowrap;
-            animation: riseIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+            position: relative;
+            z-index: 10;
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            opacity: 0.8;
         }
-        
-        html[data-dark-mode="true"] .left-footer {
-            color: #ffffff;
+
+        .mobile-brand-header {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+            text-align: center;
         }
+
+        .mobile-brand-header .logo-anka {
+            width: 140px;
+            height: 54px;
+            margin-bottom: 6px;
+            background-position: center;
+        }
+
         .form-container {
             width: 100%;
-            max-width: 360px;
-            background: #ffffff;
-            border-radius: 16px;
-            padding: 28px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-            border: 1px solid #e5e7eb;
-            transition: all 0.3s;
-            animation: popInForm 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+            max-width: 400px;
+            background: var(--glass-card-bg);
+            border-radius: 24px;
+            padding: 36px 32px 30px;
+            box-shadow: var(--glass-card-shadow);
+            border: 1px solid var(--glass-card-border);
+            backdrop-filter: blur(26px) saturate(165%);
+            -webkit-backdrop-filter: blur(26px) saturate(165%);
+            transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+            animation: popInForm 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
         }
 
         @media (prefers-reduced-motion: reduce) {
             .left-content,
             .right-section,
-            .left-footer,
             .form-container {
                 animation: none;
             }
         }
-        
-        html[data-dark-mode="true"] .form-container {
-            background: #1e293b;
-            border: 1px solid #334155;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-        }
-        .brand-name {
-            font-size: 24px;
-            font-weight: 900;
-            color: #3d3b6b;
-            margin-bottom: 30px;
-            transition: color 0.3s;
-        }
-        
-        html[data-dark-mode="true"] .brand-name {
-            color: #60a5fa;
-        }
+
         .welcome-heading {
-            font-size: 22px;
-            font-weight: 900;
+            font-size: 24px;
+            font-weight: 800;
             color: var(--color-text-primary);
-            margin-bottom: 12px;
-            transition: color 0.3s;
+            margin: 0 0 6px;
+            letter-spacing: -0.02em;
         }
+
         .welcome-subtitle {
-            font-size: 12px;
+            font-size: 13.5px;
             color: var(--color-text-secondary);
-            margin-bottom: 20px;
+            margin: 0 0 26px;
             line-height: 1.5;
-            transition: color 0.3s;
         }
-        .welcome-subtitle a {
-            color: #3d3b6b;
-            font-weight: 900;
-            text-decoration: underline;
-        }
+
         .form-group {
             margin-bottom: 16px;
         }
+
+        .input-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .input-shell {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            width: 17px;
+            height: 17px;
+            color: var(--color-text-secondary);
+            pointer-events: none;
+            transition: color 0.2s;
+        }
+
         .form-input {
             width: 100%;
-            padding: 12px 0;
-            border: none;
-            border-bottom: 2px solid var(--color-form-input-border);
+            height: 46px;
+            padding: 0 42px 0 42px;
+            border: 1px solid var(--color-form-input-border);
+            border-radius: 12px;
             font-size: 14px;
             font-weight: 500;
             color: var(--color-form-input-text);
             background: var(--color-form-bg);
-            transition: border-color 0.3s, color 0.3s, box-shadow 0.3s;
-            padding-left: 28px;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
         }
+
         .form-input::placeholder {
             color: var(--color-form-placeholder);
         }
+
         .form-input:focus {
-            outline: 2px solid #2563eb;
-            outline-offset: 2px;
-            border-bottom-color: #1e40af;
-            box-shadow: 0 2px 0 rgba(30, 64, 175, 0.3);
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
         }
+
+        .input-shell:focus-within .input-icon {
+            color: #3b82f6;
+        }
+
+        .eye-toggle-btn {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+            color: var(--color-text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            transition: color 0.2s, background 0.2s;
+        }
+
+        .eye-toggle-btn:hover {
+            color: var(--color-text-primary);
+            background: rgba(148, 163, 184, 0.14);
+        }
+
         .login-btn {
             width: 100%;
-            padding: 12px 18px;
-            background: linear-gradient(135deg, #3d3b6b 0%, #3d3b6b 100%);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 900;
+            height: 46px;
+            padding: 0 18px;
+            background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
             cursor: pointer;
-            transition: all 0.3s;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-top: 22px;
-            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+            transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+            letter-spacing: 0.02em;
+            margin-top: 10px;
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.30);
         }
+
         .login-btn:hover {
-            background: linear-gradient(135deg, #3d3b6b 0%, #2b4bbb 100%);
-            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
-            transform: translateY(-2px);
+            filter: brightness(1.06);
+            box-shadow: 0 14px 30px rgba(37, 99, 235, 0.42);
+            transform: translateY(-1px);
         }
 
-        html[data-dark-mode="true"] .login-btn {
-            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
-        }
-
-        html[data-dark-mode="true"] .login-btn:hover {
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
-        }
         .login-btn:active {
             transform: translateY(0);
         }
 
-        /* ---------- PIN/Token kotak digit ---------- */
+        .login-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* PIN/Token verification */
         .token-icon-box {
-            width: 56px;
-            height: 56px;
-            background: #eef2ff;
-            color: #4f46e5;
+            width: 54px;
+            height: 54px;
+            background: rgba(59, 130, 246, 0.14);
+            border: 1px solid rgba(96, 165, 250, 0.28);
+            color: #2563eb;
             border-radius: 16px;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0 auto 12px;
-            transition: background 0.3s, color 0.3s;
+            margin: 0 auto 14px;
         }
+
         html[data-dark-mode="true"] .token-icon-box {
-            background: #1e1b4b;
-            color: #818cf8;
+            background: rgba(59, 130, 246, 0.16);
+            color: #60a5fa;
         }
+
         .pin-input {
             display: flex;
             justify-content: center;
             gap: 8px;
             flex-wrap: nowrap;
         }
+
         .pin-input input {
             width: 46px;
-            height: 56px;
+            height: 54px;
             text-align: center;
-            font-family: monospace;
-            font-size: 26px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 24px;
             font-weight: 800;
             color: var(--color-text-primary);
-            background: var(--color-bg-primary);
-            border: 2px solid var(--color-border);
-            border-radius: 10px;
+            background: var(--color-form-bg);
+            border: 1.5px solid var(--color-form-input-border);
+            border-radius: 12px;
             transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
             -moz-appearance: textfield;
             appearance: textfield;
         }
+
         .pin-input input::-webkit-outer-spin-button,
         .pin-input input::-webkit-inner-spin-button {
             -webkit-appearance: none;
             margin: 0;
         }
+
         .pin-input input:focus {
-            outline: 2px solid #2563eb;
-            outline-offset: 2px;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
         }
+
         .pin-input input.filled {
-            border-color: #4f46e5;
-            background: #eef2ff;
-        }
-        html[data-dark-mode="true"] .pin-input input.filled {
-            background: #1e1b4b;
             border-color: #6366f1;
+            background: rgba(99, 102, 241, 0.12);
         }
-        .google-btn {
-            width: 100%;
-            padding: 14px 20px;
-            background: var(--color-bg-secondary);
-            color: var(--color-text-primary);
-            border: 1px solid var(--color-border);
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            margin-top: 15px;
-        }
-        .google-btn:hover {
-            background: var(--color-bg-primary);
-            border-color: var(--color-border);
-        }
+
         .forgot-password {
             text-align: center;
-            margin-top: 20px;
+            margin-top: 18px;
             font-size: 13px;
             color: var(--color-text-secondary);
-            transition: color 0.3s;
         }
+
         .forgot-password a {
-            color: #3d3b6b;
-            font-weight: 900;
+            color: #2563eb;
+            font-weight: 600;
             text-decoration: none;
         }
+
+        html[data-dark-mode="true"] .forgot-password a {
+            color: #60a5fa;
+        }
+
         .forgot-password a:hover {
             text-decoration: underline;
         }
-        
+
         /* Dark Mode Toggle Button */
         .dark-mode-toggle {
-            position: absolute;
+            position: fixed;
             top: 20px;
             right: 20px;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background: #ffffff;
-            border: 1px solid #e5e7eb;
-            color: #3d3b6b;
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: var(--glass-card-bg);
+            border: 1px solid var(--glass-card-border);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            color: var(--color-text-primary);
             cursor: pointer;
-            font-size: 20px;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.3s;
+            transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
             z-index: 50;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
         }
-        
+
         .dark-mode-toggle:hover {
-            background: #f3f4f6;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
         }
-        
-        html[data-dark-mode="true"] .dark-mode-toggle {
-            background: #1e293b;
-            border-color: #334155;
-            color: #cbd5e1;
+
+        .theme-toggle-icon {
+            fill: #334155;
+            transition: fill 0.3s;
         }
-        
-        html[data-dark-mode="true"] .dark-mode-toggle:hover {
-            background: #334155;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+
+        html[data-dark-mode="true"] .theme-toggle-icon {
+            fill: #e2e8f0;
         }
+
         @media (max-width: 1024px) {
             .left-section {
                 display: none;
             }
             .right-section {
                 flex: 1;
+                padding: 28px 20px;
+            }
+            .mobile-brand-header {
+                display: flex;
             }
         }
-        
-        /* SweetAlert2 Dark Mode */
+
+        /* SweetAlert2 Glass Dark Mode */
         html[data-dark-mode="true"] .swal2-popup {
-            background: #1e293b !important;
+            background: rgba(15, 23, 42, 0.92) !important;
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            backdrop-filter: blur(20px) !important;
             color: #f1f5f9 !important;
+            border-radius: 20px !important;
         }
-        
-        html[data-dark-mode="true"] .swal2-title {
-            color: #f1f5f9 !important;
-        }
-        
-        html[data-dark-mode="true"] .swal2-html-container {
-            color: #cbd5e1 !important;
-        }
-        
+
+        html[data-dark-mode="true"] .swal2-title { color: #f8fafc !important; }
+        html[data-dark-mode="true"] .swal2-html-container { color: #cbd5e1 !important; }
         html[data-dark-mode="true"] .swal2-actions button {
             background: #3b82f6 !important;
             color: #ffffff !important;
+            border-radius: 10px !important;
         }
-        
         html[data-dark-mode="true"] .swal2-actions button:hover {
             background: #2563eb !important;
-        }
-        
-        html[data-dark-mode="true"] .swal2-icon {
-            border-color: #3b82f6 !important;
-        }
-        
-        html[data-dark-mode="true"] .swal2-icon.swal2-success {
-            border-color: #10b981 !important;
-        }
-        
-        html[data-dark-mode="true"] .swal2-icon.swal2-success [class*='success-line'] {
-            background: #10b981 !important;
-        }
-        
-        html[data-dark-mode="true"] .swal2-icon.swal2-error {
-            border-color: #ef4444 !important;
         }
     </style>
 </head>
@@ -534,8 +581,28 @@
             <div class="left-content">
                 <div class="logo-anka logo-anka-light"></div>
                 <div class="logo-anka logo-anka-dark"></div>
+                <div class="brand-pill">
+                    <span class="brand-pill-dot"></span>
+                    <span>Portal Arsip Digital ANKA</span>
+                </div>
                 <h1 class="left-heading">Sistem Arsip Digital</h1>
-
+                <p class="left-description">
+                    Kelola dokumen invoice, faktur pajak, bukti bayar, dan notifikasi operasional dalam satu ruang kerja terpadu yang cepat dan aman.
+                </p>
+                <div class="feature-grid">
+                    <div class="feature-chip">
+                        <div class="feature-chip-title">Terpusat</div>
+                        <div class="feature-chip-sub">Arsip multi-zona</div>
+                    </div>
+                    <div class="feature-chip">
+                        <div class="feature-chip-title">Terlindungi</div>
+                        <div class="feature-chip-sub">Sesi &amp; token aman</div>
+                    </div>
+                    <div class="feature-chip">
+                        <div class="feature-chip-title">Realtime</div>
+                        <div class="feature-chip-sub">Notifikasi instan</div>
+                    </div>
+                </div>
             </div>
             <div class="left-footer">© <span id="currentYear">2026</span> PT Garuda Gemilang Indonesia. All rights reserved.</div>
         </div>
@@ -544,30 +611,35 @@
         <div class="right-section">
             <!-- Dark Mode Toggle -->
             <button id="dark-mode-btn" class="dark-mode-toggle" title="Toggle dark mode" onclick="toggleDarkMode()">
-                <svg class="sun-icon theme-toggle-icon" style="width: 18px; height: 18px; display: none;" version="1.0" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64" enable-background="new 0 0 64 64" xml:space="preserve"><g><circle fill-rule="evenodd" clip-rule="evenodd" cx="32.003" cy="32.005" r="16.001"></circle><path fill-rule="evenodd" clip-rule="evenodd" d="M12.001,31.997c0-2.211-1.789-4-4-4H4c-2.211,0-4,1.789-4,4 s1.789,4,4,4h4C10.212,35.997,12.001,34.208,12.001,31.997z"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M12.204,46.139l-2.832,2.833c-1.563,1.562-1.563,4.094,0,5.656 c1.562,1.562,4.094,1.562,5.657,0l2.833-2.832c1.562-1.562,1.562-4.095,0-5.657C16.298,44.576,13.767,44.576,12.204,46.139z"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M32.003,51.999c-2.211,0-4,1.789-4,4V60c0,2.211,1.789,4,4,4 s4-1.789,4-4l-0.004-4.001C36.003,53.788,34.21,51.999,32.003,51.999z"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M51.798,46.143c-1.559-1.566-4.091-1.566-5.653-0.004 s-1.562,4.095,0,5.657l2.829,2.828c1.562,1.57,4.094,1.562,5.656,0s1.566-4.09,0-5.656L51.798,46.143z"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M60.006,27.997l-4.009,0.008 c-2.203-0.008-3.992,1.781-3.992,3.992c-0.008,2.211,1.789,4,3.992,4h4.001c2.219,0.008,4-1.789,4-4 C64.002,29.79,62.217,27.997,60.006,27.997z"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M51.798,17.859l2.828-2.829c1.574-1.566,1.562-4.094,0-5.657 c-1.559-1.567-4.09-1.567-5.652-0.004l-2.829,2.836c-1.562,1.555-1.562,4.086,0,5.649C47.699,19.426,50.239,19.418,51.798,17.859z"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M32.003,11.995c2.207,0.016,4-1.789,4-3.992v-4 c0-2.219-1.789-4-4-4c-2.211-0.008-4,1.781-4,3.993l0.008,4.008C28.003,10.206,29.792,11.995,32.003,11.995z"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M12.212,17.855c1.555,1.562,4.079,1.562,5.646-0.004 c1.574-1.551,1.566-4.09,0.008-5.649l-2.829-2.828c-1.57-1.571-4.094-1.559-5.657,0c-1.575,1.559-1.575,4.09-0.012,5.653 L12.212,17.855z"></path></g></svg>
+                <svg class="sun-icon theme-toggle-icon" style="width: 18px; height: 18px; display: none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
                 <svg class="moon-icon theme-toggle-icon" style="width: 18px; height: 18px; display: block;" fill="currentColor" viewBox="0 0 24 24"><path d="M12,2h-.46a1,1,0,0,0-.44,1.86A5.94,5.94,0,0,1,14,9,6,6,0,0,1,3.93,13.4a1,1,0,0,0-1.65,1A10,10,0,1,0,12,2Z"></path></svg>
             </button>
-            
+
+            <div class="mobile-brand-header">
+                <div class="logo-anka logo-anka-light"></div>
+                <div class="logo-anka logo-anka-dark"></div>
+            </div>
+
             <div class="form-container">
                 <!-- Welcome Section (hidden when token form is shown) -->
                 <div id="welcome-section">
                     <h2 class="welcome-heading">Selamat Datang</h2>
                     <p class="welcome-subtitle">
-                        Masuk ke akun
+                        Masuk ke akun Arsip Digital Anda
                     </p>
                 </div>
 
                 <!-- Maintenance Notice -->
-                <div id="maintenance-notice" class="hidden mb-6 p-4 bg-red-50 border border-red-100 rounded-xl" style="display: none;">
+                <div id="maintenance-notice" class="hidden mb-6 p-4 bg-red-500/10 border border-red-500/25 rounded-xl" style="display: none;">
                     <div class="flex items-start gap-3">
-                        <div class="w-6 h-6 rounded bg-red-500/10 flex items-center justify-center text-red-500 flex-shrink-0 mt-0.5">
+                        <div class="w-6 h-6 rounded bg-red-500/15 flex items-center justify-center text-red-400 flex-shrink-0 mt-0.5">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                             </svg>
                         </div>
                         <div>
-                            <p style="font-size: 12px; font-weight: 900; color: #dc2626; text-transform: uppercase; margin-bottom: 4px;">System Maintenance</p>
-                            <p style="font-size: 13px; font-weight: 600; color: #991b1b;">Sistem sedang dalam pemeliharaan</p>
+                            <p style="font-size: 12px; font-weight: 800; color: #f87171; text-transform: uppercase; margin-bottom: 4px;">System Maintenance</p>
+                            <p style="font-size: 13px; font-weight: 500; color: #fca5a5;">Sistem sedang dalam pemeliharaan</p>
                         </div>
                     </div>
                 </div>
@@ -575,21 +647,23 @@
                 <!-- STEP 1: Login Form (Username & Password) -->
                 <form id="login-form" autocomplete="on" style="display: block;">
                     <div class="form-group">
-                        <div style="position: relative;">
-                            <svg style="position: absolute; left: 0; top: 12px; width: 18px; height: 18px; color: #3d3b6b; fill: currentColor; transition: color 0.3s;" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 1c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4z"/>
+                        <label class="input-label" for="username">Username</label>
+                        <div class="input-shell">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
                             </svg>
-                            <input type="text" id="username" name="username" autocomplete="username" placeholder="Username" class="form-input" style="padding-left: 28px;" required>
+                            <input type="text" id="username" name="username" autocomplete="username" placeholder="Masukkan username" class="form-input" required>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <div style="position: relative;">
-                            <svg style="position: absolute; left: 0; top: 12px; width: 18px; height: 18px; color: #3d3b6b; fill: currentColor; transition: color 0.3s;" viewBox="-1 0 19 19" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M16.417 9.583A7.917 7.917 0 1 1 8.5 1.666a7.917 7.917 0 0 1 7.917 7.917zm-4.23-.585a.476.476 0 0 0-.475-.475h-.7V7.262a2.52 2.52 0 0 0-5.041 0v1.261h-.7a.476.476 0 0 0-.475.475v5.108a.476.476 0 0 0 .475.475h6.44a.477.477 0 0 0 .476-.475zM10.22 7.262v1.261H6.762V7.262a1.73 1.73 0 0 1 3.459 0zm-1.413 4.363v1.309a.317.317 0 1 1-.633 0v-1.309a.79.79 0 1 1 .633 0z"></path>
+                        <label class="input-label" for="password">Password</label>
+                        <div class="input-shell">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                             </svg>
-                            <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Password" class="form-input" style="padding-left: 28px;" required>
-                            <button type="button" onclick="togglePasswordVisibility()" style="position: absolute; right: 0; top: 12px; background: none; border: none; cursor: pointer; padding: 0; color: #999;">
+                            <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Masukkan password" class="form-input" required>
+                            <button type="button" class="eye-toggle-btn" onclick="togglePasswordVisibility()" aria-label="Tampilkan atau sembunyikan password">
                                 <svg id="eye-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -606,13 +680,13 @@
 
                 <!-- STEP 2: Token Verification Form (hidden by default) -->
                 <form id="token-form" autocomplete="off" style="display: none;">
-                    <div style="margin-bottom: 16px; text-align: center;">
+                    <div style="margin-bottom: 18px; text-align: center;">
                         <div class="token-icon-box">
                             <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                             </svg>
                         </div>
-                        <p style="font-size: 14px; font-weight: 600; color: var(--color-text-primary); margin: 0 0 4px;">Masukkan Token</p>
+                        <p style="font-size: 16px; font-weight: 700; color: var(--color-text-primary); margin: 0 0 4px;">Masukkan Token</p>
                         <p id="token-email-hint" style="font-size: 13px; color: var(--color-text-secondary); margin: 0;">
                             Kode telah dikirim ke email tujuan.
                         </p>
@@ -626,31 +700,29 @@
 
                     <button type="submit" id="token-btn" class="login-btn">Verifikasi</button>
 
-                    <div style="display: flex; justify-content: center; margin-top: 12px;">
+                    <div style="display: flex; justify-content: center; margin-top: 14px;">
                         <button type="button" id="token-back-btn" onclick="hideTokenForm()" style="background: none; border: none; cursor: pointer; color: var(--color-text-secondary); font-size: 13px; font-weight: 600;">
                             ← Kembali
                         </button>
                     </div>
                 </form>
-
-
             </div>
         </div>
     </div>
 
     <!-- Custom Alert Box -->
     <div id="custom-alert" class="hidden" role="dialog" aria-modal="true" aria-labelledby="custom-alert-title" style="position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px;">
-        <button type="button" aria-label="Tutup dialog" onclick="closeAlert()" style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; background: rgba(0,0,0,0.6); cursor: pointer;"></button>
-        <div class="relative bg-white rounded-2xl shadow-2xl p-8 transform scale-95 transition-all duration-300 opacity-0" id="alert-content" style="width: 100%; max-width: 400px; position: relative; z-index: 1;">
+        <button type="button" aria-label="Tutup dialog" onclick="closeAlert()" style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; background: rgba(6, 10, 24, 0.62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); cursor: pointer;"></button>
+        <div class="relative rounded-2xl p-7 transform scale-95 transition-all duration-300 opacity-0" id="alert-content" style="width: 100%; max-width: 390px; position: relative; z-index: 1; background: var(--glass-card-bg); border: 1px solid var(--glass-card-border); box-shadow: var(--glass-card-shadow); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border-radius: 20px;">
             <div style="text-align: center;">
-                <div style="width: 56px; height: 56px; background: #fee2e2; color: #dc2626; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; box-shadow: 0 -2px 4px rgba(0,0,0,0.05) inset;">
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div style="width: 52px; height: 52px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(248, 113, 113, 0.30); color: #f87171; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                     </svg>
                 </div>
-                <h3 style="font-size: 18px; font-weight: 900; color: #3d3b6b; margin-bottom: 8px;">Informasi Sistem</h3>
-                <p id="alert-message" style="font-size: 14px; font-weight: 500; color: #666; line-height: 1.5; margin-bottom: 32px;">Sistem sedang dalam perbaikan.</p>
-                <button onclick="closeAlert()" style="width: 100%; padding: 12px; background: #3d3b6b; color: white; font-weight: 900; border: none; border-radius: 6px; cursor: pointer; text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px;">
+                <h3 id="custom-alert-title" style="font-size: 18px; font-weight: 700; color: var(--color-text-primary); margin: 0 0 8px;">Informasi Sistem</h3>
+                <p id="alert-message" style="font-size: 13.5px; font-weight: 400; color: var(--color-text-secondary); line-height: 1.5; margin: 0 0 24px;">Sistem sedang dalam perbaikan.</p>
+                <button onclick="closeAlert()" class="login-btn" style="margin-top: 0;">
                     Oke, Mengerti
                 </button>
             </div>
@@ -1102,9 +1174,11 @@
         
         function updateThemeIcon() {
             const isDark = localStorage.getItem('dark_mode_enabled') === 'true';
-            const icon = document.getElementById('theme-icon');
-            if (icon) {
-                icon.textContent = isDark ? '☀️' : '🌙';
+            const sunIcon = document.querySelector('#dark-mode-btn .sun-icon');
+            const moonIcon = document.querySelector('#dark-mode-btn .moon-icon');
+            if (sunIcon && moonIcon) {
+                sunIcon.style.display = isDark ? 'block' : 'none';
+                moonIcon.style.display = isDark ? 'none' : 'block';
             }
         }
         
