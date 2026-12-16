@@ -504,7 +504,8 @@
 </head>
 <body>
     <div id="app">
-        <div class="container">
+        <div id="sidebar"></div>
+        <div id="main-content" class="container">
             <div class="header">
                 <div class="header-left">
                     <button class="back-btn" onclick="window.history.back()">← Kembali</button>
@@ -1058,5 +1059,6 @@
         updateMetrics();
         setInterval(updateMetrics, CONFIG.UPDATE_INTERVAL);
     </script>
+    <script src="/js/sidebar.js?v=12&cb=20261103"></script>
 </body>
 </html>

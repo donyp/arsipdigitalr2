@@ -35,14 +35,27 @@ html[data-dark-mode="true"] .bg-gray-100 {
 .gradient-header,
 .page-header,
 #main-content > header,
+#main-content > .header,
+#main-content > .audit-header,
 #main-content > .bg-gradient-to-r,
+#main-content > .bg-white.sticky,
+#main-content > div > .bg-white.sticky,
+#main-content .sticky.top-0,
 html[data-dark-mode="true"] .gradient-header,
 html[data-dark-mode="true"] .page-header,
-html[data-dark-mode="true"] #main-content > header {
+html[data-dark-mode="true"] #main-content > header,
+html[data-dark-mode="true"] #main-content > .header,
+html[data-dark-mode="true"] #main-content > .audit-header,
+html[data-dark-mode="true"] #main-content > .bg-white.sticky,
+html[data-dark-mode="true"] #main-content > div > .bg-white.sticky,
+html[data-dark-mode="true"] #main-content .sticky.top-0 {
     background: transparent !important;
     background-image: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     border: none !important;
     border-bottom: none !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
     position: relative !important;
 }
@@ -73,7 +86,13 @@ html[data-dark-mode="true"] .page-header p {
 .table-container,
 .section-card,
 .info-card,
-#main-content .bg-white,
+.metric-card,
+.summary-card,
+.audit-card,
+.backup-card,
+.storage-card,
+.panel,
+#main-content .bg-white:not(.sticky),
 html[data-dark-mode="true"] .card,
 html[data-dark-mode="true"] .stat-card,
 html[data-dark-mode="true"] .modern-card,
@@ -81,7 +100,13 @@ html[data-dark-mode="true"] .glass-card,
 html[data-dark-mode="true"] .filter-bar,
 html[data-dark-mode="true"] .filters-container,
 html[data-dark-mode="true"] .table-container,
-html[data-dark-mode="true"] #main-content .bg-white {
+html[data-dark-mode="true"] .metric-card,
+html[data-dark-mode="true"] .summary-card,
+html[data-dark-mode="true"] .audit-card,
+html[data-dark-mode="true"] .backup-card,
+html[data-dark-mode="true"] .storage-card,
+html[data-dark-mode="true"] .panel,
+html[data-dark-mode="true"] #main-content .bg-white:not(.sticky) {
     background: var(--ds-surface-card) !important;
     backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%)) !important;
     -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%)) !important;
@@ -89,6 +114,34 @@ html[data-dark-mode="true"] #main-content .bg-white {
     box-shadow: var(--ds-glass-shadow) !important;
     border-radius: 16px !important;
     color: var(--color-text-primary) !important;
+}
+
+#main-content .border-gray-100,
+#main-content .border-gray-200,
+#main-content .border-b,
+#main-content .border-t {
+    border-color: var(--ds-border-subtle) !important;
+}
+
+/* Compact Stat Cards matching Dashboard Total Penjualan */
+#main-content .stat-card-compact {
+    padding: 14px 18px !important;
+    border-radius: 14px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+#main-content .stat-card-compact .stat-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-secondary) !important;
+    line-height: 1.2;
+}
+#main-content .stat-card-compact .stat-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--color-text-primary) !important;
+    line-height: 1.2;
 }
 
 /* Typography contrast in both themes */
