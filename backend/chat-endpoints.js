@@ -1,0 +1,649 @@
+/**
+ * Internal Chat REST API Endpoints (Direct & Group Chat)
+ * Uses Supabase PostgreSQL if chat tables exist, with automatic fallback to
+ * persistent local JSON storage (backend/data/internal-chat.json) so it works
+ * immediately out of the box.
+ */
+
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const LOCAL_STORE_PATH = path.join(__dirname, 'data', 'internal-chat.json');
+
+function ensureLocalStore() {
+    const dir = path.dirname(LOCAL_STORE_PATH);
+    if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+    }
+    if (!fs.existsSync(LOCAL_STORE_PATH)) {
+        fs.writeFileSync(LOCAL_STORE_PATH, JSON.stringify({ conversations: [], members: [], messages: [] }, null, 2));
+    }
+}
+
+function readLocalStore() {
+    ensureLocalStore();
+    try {
+        const raw = fs.readFileSync(LOCAL_STORE_PATH, 'utf8');
+        const parsed = JSON.parse(raw);
+        return {
+            conversations: Array.isArray(parsed.conversations) ? parsed.conversations : [],
+            members: Array.isArray(parsed.members) ? parsed.members : [],
+            messages: Array.isArray(parsed.messages) ? parsed.messages : []
+        };
+    } catch (_) {
+        return { conversations: [], members: [], messages: [] };
+    }
+}
+
+function writeLocalStore(store) {
+    ensureLocalStore();
+    fs.writeFileSync(LOCAL_STORE_PATH, JSON.stringify(store, null, 2));
+}
+
+function isMissingTableError(err) {
+    if (!err) return false;
+    const msg = String(err.message || err.details || err.hint || '');
+    return err.code === '42P01' || err.code === 'PGRST205' || msg.includes('does not exist') || msg.includes('Could not find the table');
+}
+
+function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) {
+    let useLocalFallback = false;
+
+    async function checkSupabaseChatTables() {
+        if (useLocalFallback || !supabase) return false;
+        try {
+            const { error } = await supabase.from('chat_conversations').select('id').limit(1);
+            if (error && isMissingTableError(error)) {
+                console.warn('[Chat] Supabase chat tables not found — using local JSON store at backend/data/internal-chat.json');
+                useLocalFallback = true;
+                return false;
+            }
+            return !error;
+        } catch (_) {
+            useLocalFallback = true;
+            return false;
+        }
+    }
+
+    // Wire WS typing notifications to members of the conversation
+    const attachTyping = () => {
+        const wsServer = typeof getChatWs === 'function' ? getChatWs() : null;
+        if (!wsServer || wsServer._chatTypingWired) return;
+        wsServer._chatTypingWired = true;
+        wsServer.setTypingHandler(async (senderId, senderName, msg) => {
+            const convId = String(msg.conversationId || '');
+            if (!convId) return;
+            try {
+                let memberIds = [];
+                if (await checkSupabaseChatTables()) {
+                    const { data } = await supabase
+                        .from('chat_members')
+                        .select('user_id')
+                        .eq('conversation_id', convId);
+                    memberIds = (data || []).map((m) => String(m.user_id));
+                } else {
+                    const store = readLocalStore();
+                    memberIds = store.members
+                        .filter((m) => String(m.conversation_id) === convId)
+                        .map((m) => String(m.user_id));
+                }
+                const recipients = memberIds.filter((uid) => uid !== String(senderId));
+                wsServer.sendToUsers(recipients, {
+                    type: 'chat:typing',
+                    conversationId: convId,
+                    userId: String(senderId),
+                    userName: senderName,
+                    isTyping: !!msg.isTyping
+                });
+            } catch (_) {}
+        });
+    };
+
+    // GET /api/chat/users — List all active users + online status
+    app.get('/api/chat/users', authenticateToken, async (req, res) => {
+        attachTyping();
+        try {
+            const { data: users, error } = await supabase
+                .from('users')
+                .select('id, name, username, email, role, zona_id, toko_id, avatar, is_active')
+                .neq('is_active', false)
+                .order('name', { ascending: true });
+
+            if (error) throw error;
+
+            const wsServer = typeof getChatWs === 'function' ? getChatWs() : null;
+            const onlineSet = new Set(wsServer ? wsServer.getOnlineUserIds() : []);
+
+            const list = (users || []).map((u) => ({
+                id: String(u.id),
+                name: u.name || u.username || u.email || 'User',
+                username: u.username || '',
+                email: u.email || '',
+                role: u.role || 'user',
+                zona_id: u.zona_id || null,
+                toko_id: u.toko_id || null,
+                avatar: u.avatar || null,
+                is_online: onlineSet.has(String(u.id))
+            }));
+
+            res.json({ users: list, currentUserId: String(req.user.id) });
+        } catch (err) {
+            console.error('[Chat] GET /api/chat/users error:', err.message);
+            res.status(500).json({ error: 'Gagal memuat daftar pengguna chat.' });
+        }
+    });
+
+    // GET /api/chat/conversations — List conversations for current user
+    app.get('/api/chat/conversations', authenticateToken, async (req, res) => {
+        attachTyping();
+        const myId = String(req.user.id);
+        try {
+            if (await checkSupabaseChatTables()) {
+                const { data: myMemberships, error: mErr } = await supabase
+                    .from('chat_members')
+                    .select('conversation_id, last_read_at')
+                    .eq('user_id', myId);
+                if (mErr) throw mErr;
+
+                const convIds = (myMemberships || []).map((m) => m.conversation_id);
+                if (convIds.length === 0) return res.json({ conversations: [] });
+
+                const lastReadMap = new Map(
+                    (myMemberships || []).map((m) => [String(m.conversation_id), m.last_read_at])
+                );
+
+                const { data: convs, error: cErr } = await supabase
+                    .from('chat_conversations')
+                    .select('*')
+                    .in('id', convIds)
+                    .order('last_message_at', { ascending: false });
+                if (cErr) throw cErr;
+
+                const { data: allMembers } = await supabase
+                    .from('chat_members')
+                    .select('conversation_id, user_id, last_read_at')
+                    .in('conversation_id', convIds);
+
+                const { data: recentMsgs } = await supabase
+                    .from('chat_messages')
+                    .select('*')
+                    .in('conversation_id', convIds)
+                    .order('created_at', { ascending: false });
+
+                const result = (convs || []).map((c) => {
+                    const cid = String(c.id);
+                    const members = (allMembers || []).filter((m) => String(m.conversation_id) === cid);
+                    const msgs = (recentMsgs || []).filter((m) => String(m.conversation_id) === cid);
+                    const lastMsg = msgs[0] || null;
+                    const myLastRead = lastReadMap.get(cid) ? new Date(lastReadMap.get(cid)).getTime() : 0;
+                    const unreadCount = msgs.filter(
+                        (m) => String(m.sender_id) !== myId && new Date(m.created_at).getTime() > myLastRead
+                    ).length;
+
+                    return {
+                        id: cid,
+                        type: c.type,
+                        name: c.name || null,
+                        last_message_at: c.last_message_at,
+                        last_message: lastMsg,
+                        unread_count: unreadCount,
+                        member_ids: members.map((m) => String(m.user_id))
+                    };
+                });
+
+                return res.json({ conversations: result });
+            }
+
+            // Local JSON fallback
+            const store = readLocalStore();
+            const myMemberships = store.members.filter((m) => String(m.user_id) === myId);
+            const convIds = new Set(myMemberships.map((m) => String(m.conversation_id)));
+            const lastReadMap = new Map(myMemberships.map((m) => [String(m.conversation_id), m.last_read_at]));
+
+            const result = store.conversations
+                .filter((c) => convIds.has(String(c.id)))
+                .sort((a, b) => new Date(b.last_message_at || b.created_at) - new Date(a.last_message_at || a.created_at))
+                .map((c) => {
+                    const cid = String(c.id);
+                    const members = store.members.filter((m) => String(m.conversation_id) === cid);
+                    const msgs = store.messages
+                        .filter((m) => String(m.conversation_id) === cid)
+                        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+                    const lastMsg = msgs[0] || null;
+                    const myLastRead = lastReadMap.get(cid) ? new Date(lastReadMap.get(cid)).getTime() : 0;
+                    const unreadCount = msgs.filter(
+                        (m) => String(m.sender_id) !== myId && new Date(m.created_at).getTime() > myLastRead
+                    ).length;
+
+                    return {
+                        id: cid,
+                        type: c.type,
+                        name: c.name || null,
+                        last_message_at: c.last_message_at,
+                        last_message: lastMsg,
+                        unread_count: unreadCount,
+                        member_ids: members.map((m) => String(m.user_id))
+                    };
+                });
+
+            res.json({ conversations: result });
+        } catch (err) {
+            console.error('[Chat] GET /api/chat/conversations error:', err.message);
+            res.status(500).json({ error: 'Gagal memuat daftar percakapan.' });
+        }
+    });
+
+    // POST /api/chat/conversations/direct — Get or create 1-on-1 conversation
+    app.post('/api/chat/conversations/direct', authenticateToken, async (req, res) => {
+        attachTyping();
+        const myId = String(req.user.id);
+        const targetId = String((req.body && req.body.targetUserId) || '');
+        if (!targetId || targetId === myId) {
+            return res.status(400).json({ error: 'Target user tidak valid.' });
+        }
+
+        try {
+            if (await checkSupabaseChatTables()) {
+                const { data: myConvs } = await supabase
+                    .from('chat_members')
+                    .select('conversation_id')
+                    .eq('user_id', myId);
+                const myConvIds = (myConvs || []).map((m) => m.conversation_id);
+
+                if (myConvIds.length > 0) {
+                    const { data: targetConvs } = await supabase
+                        .from('chat_members')
+                        .select('conversation_id')
+                        .eq('user_id', targetId)
+                        .in('conversation_id', myConvIds);
+
+                    const sharedIds = (targetConvs || []).map((m) => m.conversation_id);
+                    if (sharedIds.length > 0) {
+                        const { data: directConv } = await supabase
+                            .from('chat_conversations')
+                            .select('*')
+                            .in('id', sharedIds)
+                            .eq('type', 'direct')
+                            .limit(1)
+                            .maybeSingle();
+
+                        if (directConv) {
+                            return res.json({
+                                conversation: {
+                                    id: String(directConv.id),
+                                    type: 'direct',
+                                    name: null,
+                                    member_ids: [myId, targetId]
+                                }
+                            });
+                        }
+                    }
+                }
+
+                const { data: newConv, error: cErr } = await supabase
+                    .from('chat_conversations')
+                    .insert({ type: 'direct', created_by: myId })
+                    .select()
+                    .single();
+                if (cErr) throw cErr;
+
+                const nowIso = new Date().toISOString();
+                await supabase.from('chat_members').insert([
+                    { conversation_id: newConv.id, user_id: myId, last_read_at: nowIso },
+                    { conversation_id: newConv.id, user_id: targetId, last_read_at: nowIso }
+                ]);
+
+                return res.json({
+                    conversation: {
+                        id: String(newConv.id),
+                        type: 'direct',
+                        name: null,
+                        member_ids: [myId, targetId]
+                    }
+                });
+            }
+
+            // Local JSON fallback
+            const store = readLocalStore();
+            const myConvIds = new Set(store.members.filter((m) => String(m.user_id) === myId).map((m) => String(m.conversation_id)));
+            const existing = store.conversations.find((c) => {
+                if (c.type !== 'direct' || !myConvIds.has(String(c.id))) return false;
+                const members = store.members.filter((m) => String(m.conversation_id) === String(c.id)).map((m) => String(m.user_id));
+                return members.includes(myId) && members.includes(targetId);
+            });
+
+            if (existing) {
+                return res.json({
+                    conversation: {
+                        id: String(existing.id),
+                        type: 'direct',
+                        name: null,
+                        member_ids: [myId, targetId]
+                    }
+                });
+            }
+
+            const nowIso = new Date().toISOString();
+            const convId = crypto.randomUUID();
+            store.conversations.push({
+                id: convId,
+                type: 'direct',
+                name: null,
+                created_by: myId,
+                last_message_at: nowIso,
+                created_at: nowIso
+            });
+            store.members.push(
+                { conversation_id: convId, user_id: myId, last_read_at: nowIso, joined_at: nowIso },
+                { conversation_id: convId, user_id: targetId, last_read_at: nowIso, joined_at: nowIso }
+            );
+            writeLocalStore(store);
+
+            res.json({
+                conversation: {
+                    id: convId,
+                    type: 'direct',
+                    name: null,
+                    member_ids: [myId, targetId]
+                }
+            });
+        } catch (err) {
+            console.error('[Chat] POST /api/chat/conversations/direct error:', err.message);
+            res.status(500).json({ error: 'Gagal membuka percakapan.' });
+        }
+    });
+
+    // POST /api/chat/conversations/group — Create group chat
+    app.post('/api/chat/conversations/group', authenticateToken, async (req, res) => {
+        attachTyping();
+        const myId = String(req.user.id);
+        const name = String((req.body && req.body.name) || '').trim();
+        const rawMembers = Array.isArray(req.body && req.body.memberIds) ? req.body.memberIds : [];
+        const memberSet = new Set([myId, ...rawMembers.map((id) => String(id)).filter(Boolean)]);
+
+        if (!name || name.length < 2) {
+            return res.status(400).json({ error: 'Nama grup minimal 2 karakter.' });
+        }
+        if (memberSet.size < 2) {
+            return res.status(400).json({ error: 'Pilih minimal 1 anggota lain.' });
+        }
+
+        const memberIds = Array.from(memberSet);
+        const nowIso = new Date().toISOString();
+
+        try {
+            let convObj;
+            if (await checkSupabaseChatTables()) {
+                const { data: newConv, error: cErr } = await supabase
+                    .from('chat_conversations')
+                    .insert({ type: 'group', name, created_by: myId, last_message_at: nowIso })
+                    .select()
+                    .single();
+                if (cErr) throw cErr;
+
+                await supabase.from('chat_members').insert(
+                    memberIds.map((uid) => ({
+                        conversation_id: newConv.id,
+                        user_id: uid,
+                        last_read_at: nowIso
+                    }))
+                );
+
+                convObj = {
+                    id: String(newConv.id),
+                    type: 'group',
+                    name,
+                    last_message_at: nowIso,
+                    last_message: null,
+                    unread_count: 0,
+                    member_ids: memberIds
+                };
+            } else {
+                const store = readLocalStore();
+                const convId = crypto.randomUUID();
+                store.conversations.push({
+                    id: convId,
+                    type: 'group',
+                    name,
+                    created_by: myId,
+                    last_message_at: nowIso,
+                    created_at: nowIso
+                });
+                memberIds.forEach((uid) => {
+                    store.members.push({
+                        conversation_id: convId,
+                        user_id: uid,
+                        last_read_at: nowIso,
+                        joined_at: nowIso
+                    });
+                });
+                writeLocalStore(store);
+
+                convObj = {
+                    id: convId,
+                    type: 'group',
+                    name,
+                    last_message_at: nowIso,
+                    last_message: null,
+                    unread_count: 0,
+                    member_ids: memberIds
+                };
+            }
+
+            const wsServer = typeof getChatWs === 'function' ? getChatWs() : null;
+            if (wsServer) {
+                wsServer.sendToUsers(memberIds, {
+                    type: 'chat:group_created',
+                    conversation: convObj
+                });
+            }
+
+            res.json({ conversation: convObj });
+        } catch (err) {
+            console.error('[Chat] POST /api/chat/conversations/group error:', err.message);
+            res.status(500).json({ error: 'Gagal membuat grup chat.' });
+        }
+    });
+
+    // GET /api/chat/conversations/:id/messages — Load messages
+    app.get('/api/chat/conversations/:id/messages', authenticateToken, async (req, res) => {
+        attachTyping();
+        const myId = String(req.user.id);
+        const convId = String(req.params.id);
+
+        try {
+            if (await checkSupabaseChatTables()) {
+                const { data: membership } = await supabase
+                    .from('chat_members')
+                    .select('user_id')
+                    .eq('conversation_id', convId)
+                    .eq('user_id', myId)
+                    .maybeSingle();
+
+                if (!membership) {
+                    return res.status(403).json({ error: 'Anda bukan anggota percakapan ini.' });
+                }
+
+                const { data: messages, error: msgErr } = await supabase
+                    .from('chat_messages')
+                    .select('*')
+                    .eq('conversation_id', convId)
+                    .order('created_at', { ascending: true })
+                    .limit(200);
+                if (msgErr) throw msgErr;
+
+                return res.json({ messages: messages || [] });
+            }
+
+            const store = readLocalStore();
+            const isMember = store.members.some(
+                (m) => String(m.conversation_id) === convId && String(m.user_id) === myId
+            );
+            if (!isMember) {
+                return res.status(403).json({ error: 'Anda bukan anggota percakapan ini.' });
+            }
+
+            const messages = store.messages
+                .filter((m) => String(m.conversation_id) === convId)
+                .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
+                .slice(-200);
+
+            res.json({ messages });
+        } catch (err) {
+            console.error('[Chat] GET messages error:', err.message);
+            res.status(500).json({ error: 'Gagal memuat pesan.' });
+        }
+    });
+
+    // POST /api/chat/conversations/:id/messages — Send message + broadcast realtime
+    app.post('/api/chat/conversations/:id/messages', authenticateToken, async (req, res) => {
+        attachTyping();
+        const myId = String(req.user.id);
+        const convId = String(req.params.id);
+        const content = String((req.body && req.body.content) || '').trim();
+
+        if (!content) {
+            return res.status(400).json({ error: 'Pesan tidak boleh kosong.' });
+        }
+        if (content.length > 4000) {
+            return res.status(400).json({ error: 'Pesan maksimal 4000 karakter.' });
+        }
+
+        const nowIso = new Date().toISOString();
+
+        try {
+            let newMessage;
+            let memberIds = [];
+
+            if (await checkSupabaseChatTables()) {
+                const { data: members } = await supabase
+                    .from('chat_members')
+                    .select('user_id')
+                    .eq('conversation_id', convId);
+
+                memberIds = (members || []).map((m) => String(m.user_id));
+                if (!memberIds.includes(myId)) {
+                    return res.status(403).json({ error: 'Anda bukan anggota percakapan ini.' });
+                }
+
+                const { data: inserted, error: insErr } = await supabase
+                    .from('chat_messages')
+                    .insert({
+                        conversation_id: convId,
+                        sender_id: myId,
+                        content,
+                        created_at: nowIso
+                    })
+                    .select()
+                    .single();
+                if (insErr) throw insErr;
+
+                await supabase
+                    .from('chat_conversations')
+                    .update({ last_message_at: nowIso })
+                    .eq('id', convId);
+
+                await supabase
+                    .from('chat_members')
+                    .update({ last_read_at: nowIso })
+                    .eq('conversation_id', convId)
+                    .eq('user_id', myId);
+
+                newMessage = inserted;
+            } else {
+                const store = readLocalStore();
+                memberIds = store.members
+                    .filter((m) => String(m.conversation_id) === convId)
+                    .map((m) => String(m.user_id));
+
+                if (!memberIds.includes(myId)) {
+                    return res.status(403).json({ error: 'Anda bukan anggota percakapan ini.' });
+                }
+
+                newMessage = {
+                    id: crypto.randomUUID(),
+                    conversation_id: convId,
+                    sender_id: myId,
+                    content,
+                    created_at: nowIso
+                };
+                store.messages.push(newMessage);
+
+                const conv = store.conversations.find((c) => String(c.id) === convId);
+                if (conv) conv.last_message_at = nowIso;
+
+                const mem = store.members.find(
+                    (m) => String(m.conversation_id) === convId && String(m.user_id) === myId
+                );
+                if (mem) mem.last_read_at = nowIso;
+
+                writeLocalStore(store);
+            }
+
+            const wsServer = typeof getChatWs === 'function' ? getChatWs() : null;
+            if (wsServer) {
+                wsServer.sendToUsers(memberIds, {
+                    type: 'chat:message',
+                    conversationId: convId,
+                    message: newMessage
+                });
+            }
+
+            res.json({ message: newMessage });
+        } catch (err) {
+            console.error('[Chat] POST message error:', err.message);
+            res.status(500).json({ error: 'Gagal mengirim pesan.' });
+        }
+    });
+
+    // POST /api/chat/conversations/:id/read — Mark conversation as read
+    app.post('/api/chat/conversations/:id/read', authenticateToken, async (req, res) => {
+        const myId = String(req.user.id);
+        const convId = String(req.params.id);
+        const nowIso = new Date().toISOString();
+
+        try {
+            let memberIds = [];
+            if (await checkSupabaseChatTables()) {
+                await supabase
+                    .from('chat_members')
+                    .update({ last_read_at: nowIso })
+                    .eq('conversation_id', convId)
+                    .eq('user_id', myId);
+
+                const { data: members } = await supabase
+                    .from('chat_members')
+                    .select('user_id')
+                    .eq('conversation_id', convId);
+                memberIds = (members || []).map((m) => String(m.user_id));
+            } else {
+                const store = readLocalStore();
+                const mem = store.members.find(
+                    (m) => String(m.conversation_id) === convId && String(m.user_id) === myId
+                );
+                if (mem) {
+                    mem.last_read_at = nowIso;
+                    writeLocalStore(store);
+                }
+                memberIds = store.members
+                    .filter((m) => String(m.conversation_id) === convId)
+                    .map((m) => String(m.user_id));
+            }
+
+            const wsServer = typeof getChatWs === 'function' ? getChatWs() : null;
+            if (wsServer) {
+                wsServer.sendToUsers(
+                    memberIds.filter((uid) => uid !== myId),
+                    { type: 'chat:read', conversationId: convId, userId: myId, readAt: nowIso }
+                );
+            }
+
+            res.json({ success: true, readAt: nowIso });
+        } catch (err) {
+            res.status(500).json({ error: 'Gagal menandai pesan terbaca.' });
+        }
+    });
+}
+
+module.exports = registerChatEndpoints;

@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Internal | Arsip Digital ANKA</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <script src="/js/dark-mode-init.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/tailwind.generated.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/color-vars.css">
+    <link rel="stylesheet" href="/css/submenu-theme.css?v=2">
+    <style>
+        .chat-page-wrap {
+            padding: 20px 24px;
+            height: 100vh;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-shell {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            border-radius: 18px;
+            background: var(--ds-surface-card);
+            backdrop-filter: var(--ds-glass-blur, blur(20px) saturate(150%));
+            -webkit-backdrop-filter: var(--ds-glass-blur, blur(20px) saturate(150%));
+            border: 1px solid var(--ds-border-subtle);
+            box-shadow: var(--ds-glass-shadow);
+            overflow: hidden;
+        }
+
+        .chat-sidebar-pane {
+            width: 330px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--ds-border-subtle);
+            background: rgba(0, 0, 0, 0.04);
+            min-height: 0;
+        }
+
+        html[data-dark-mode="true"] .chat-sidebar-pane {
+            background: rgba(0, 0, 0, 0.14);
+        }
+
+        .chat-sidebar-top {
+            padding: 18px 16px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chat-sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .chat-sidebar-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--color-text-primary);
+            letter-spacing: -0.015em;
+            margin: 0;
+        }
+
+        .chat-new-group-btn {
+            background: transparent;
+            border: none;
+            color: #6366f1;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 8px;
+            transition: background 0.18s ease, color 0.18s ease;
+        }
+
+        html[data-dark-mode="true"] .chat-new-group-btn {
+            color: #818cf8;
+        }
+
+        .chat-new-group-btn:hover {
+            background: rgba(99, 102, 241, 0.14);
+        }
+
+        .chat-search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .chat-search-box i {
+            position: absolute;
+            left: 12px;
+            font-size: 12.5px;
+            color: var(--color-text-secondary);
+            pointer-events: none;
+        }
+
+        .chat-search-input {
+            width: 100%;
+            height: 38px;
+            padding: 0 12px 0 34px;
+            border-radius: 9999px !important;
+            background: var(--ds-surface-pill) !important;
+            border: 1px solid var(--ds-border-control) !important;
+            color: var(--color-text-primary) !important;
+            font-size: 12.5px;
+            outline: none;
+        }
+
+        .chat-search-input:focus {
+            border-color: #3b82f6 !important;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+        }
+
+        .chat-filter-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            padding: 4px;
+            border-radius: 9999px;
+            background: var(--ds-surface-pill);
+            border: 1px solid var(--ds-border-subtle);
+        }
+
+        .chat-filter-tab {
+            border: none;
+            background: transparent;
+            color: var(--color-text-secondary);
+            font-size: 12px;
+            font-weight: 500;
+            padding: 6px 8px;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background 0.18s ease, color 0.18s ease;
+            white-space: nowrap;
+        }
+
+        .chat-filter-tab.active {
+            background: var(--ds-surface-card);
+            color: var(--color-text-primary);
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+
+        .chat-contact-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 4px 8px 12px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+        }
+
+        .chat-contact-item {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.16s ease;
+            margin-bottom: 2px;
+        }
+
+        .chat-contact-item:hover {
+            background: rgba(148, 163, 184, 0.10);
+        }
+
+        .chat-contact-item.active {
+            background: rgba(59, 130, 246, 0.16);
+            border: 1px solid rgba(96, 165, 250, 0.28);
+        }
+
+        .chat-avatar-wrap {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .chat-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: #ffffff;
+            background: linear-gradient(135deg, #4f46e5, #2563eb);
+            overflow: hidden;
+        }
+
+        .chat-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .chat-online-dot {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #22c55e;
+            border: 2px solid #22242c;
+            box-shadow: 0 0 6px rgba(34, 197, 94, 0.65);
+        }
+
+        html:not([data-dark-mode="true"]) .chat-online-dot {
+            border-color: #f3f4f7;
+        }
+
+        .chat-contact-meta {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-contact-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .chat-contact-name {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-contact-time {
+            font-size: 11px;
+            color: var(--color-text-secondary);
+            flex-shrink: 0;
+        }
+
+        .chat-contact-sub-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-top: 2px;
+        }
+
+        .chat-contact-sub {
+            font-size: 11.5px;
+            color: var(--color-text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-unread-pill {
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            border-radius: 9999px;
+            background: #3b82f6;
+            color: #ffffff;
+            font-size: 10.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* Main Chat Area */
+        .chat-main-pane {
+            flex: 1;
+            min-width: 0;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            color: var(--color-text-secondary);
+            font-size: 13.5px;
+        }
+
+        .chat-active-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--ds-border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .chat-active-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .chat-live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(52, 211, 153, 0.28);
+            color: #34d399;
+        }
+
+        .chat-live-pill.offline {
+            background: rgba(245, 158, 11, 0.14);
+            border-color: rgba(251, 191, 36, 0.28);
+            color: #fbbf24;
+        }
+
+        .chat-messages-feed {
+            flex: 1;
+            overflow-y: auto;
+            padding: 18px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+        }
+
+        .chat-date-divider {
+            align-self: center;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            background: var(--ds-surface-pill);
+            border: 1px solid var(--ds-border-subtle);
+            margin: 6px 0;
+        }
+
+        .chat-msg-row {
+            display: flex;
+            flex-direction: column;
+            max-width: 72%;
+        }
+
+        .chat-msg-row.mine {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+
+        .chat-msg-row.theirs {
+            align-self: flex-start;
+            align-items: flex-start;
+        }
+
+        .chat-msg-sender {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            margin-bottom: 3px;
+            padding: 0 4px;
+        }
+
+        .chat-bubble {
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+
+        .chat-msg-row.mine .chat-bubble {
+            background: rgba(59, 130, 246, 0.22);
+            border: 1px solid rgba(96, 165, 250, 0.36);
+            color: var(--color-text-primary);
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-msg-row.theirs .chat-bubble {
+            background: var(--ds-surface-pill);
+            border: 1px solid var(--ds-border-subtle);
+            color: var(--color-text-primary);
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-msg-time {
+            font-size: 10.5px;
+            color: var(--color-text-secondary);
+            margin-top: 3px;
+            padding: 0 4px;
+        }
+
+        .chat-typing-bar {
+            padding: 4px 22px 8px;
+            font-size: 12px;
+            color: #60a5fa;
+            min-height: 24px;
+        }
+
+        .chat-composer {
+            padding: 12px 18px;
+            border-top: 1px solid var(--ds-border-subtle);
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .chat-composer-input {
+            flex: 1;
+            min-height: 42px;
+            max-height: 120px;
+            padding: 10px 14px;
+            border-radius: 12px !important;
+            background: var(--ds-surface-pill) !important;
+            border: 1px solid var(--ds-border-control) !important;
+            color: var(--color-text-primary) !important;
+            font-size: 13.5px;
+            resize: none;
+            outline: none;
+            line-height: 1.4;
+        }
+
+        .chat-composer-input:focus {
+            border-color: #3b82f6 !important;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+        }
+
+        .chat-send-btn {
+            height: 42px;
+            padding: 0 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+            transition: transform 0.15s ease, filter 0.18s ease;
+        }
+
+        .chat-send-btn:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .chat-send-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .chat-mobile-back {
+            display: none;
+            background: var(--ds-surface-pill);
+            border: 1px solid var(--ds-border-control);
+            color: var(--color-text-primary);
+            border-radius: 9px;
+            padding: 6px 10px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        /* Group Modal */
+        .chat-modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(6, 10, 24, 0.62);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .chat-modal-overlay.open {
+            display: flex;
+        }
+
+        .chat-modal-card {
+            width: 100%;
+            max-width: 430px;
+            border-radius: 20px;
+            padding: 22px;
+            background: var(--ds-surface-card);
+            border: 1px solid var(--ds-border-subtle);
+            box-shadow: var(--ds-glass-shadow);
+            backdrop-filter: blur(26px) saturate(160%);
+            -webkit-backdrop-filter: blur(26px) saturate(160%);
+        }
+
+        @media (max-width: 768px) {
+            .chat-page-wrap {
+                padding: 12px;
+                height: calc(100vh - 56px);
+            }
+            .chat-sidebar-pane {
+                width: 100%;
+                border-right: none;
+            }
+            .chat-shell.mobile-chat-open .chat-sidebar-pane {
+                display: none;
+            }
+            .chat-shell:not(.mobile-chat-open) .chat-main-pane {
+                display: none;
+            }
+            .chat-mobile-back {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <aside id="sidebar"></aside>
+
+        <main id="main-content" data-page="/chat">
+            <div class="chat-page-wrap">
+                <div class="chat-shell" id="chatShell">
+                    <!-- Left: Contacts & Conversations -->
+                    <div class="chat-sidebar-pane">
+                        <div class="chat-sidebar-top">
+                            <div class="chat-sidebar-header">
+                                <h2 class="chat-sidebar-title">Chat Internal</h2>
+                                <button type="button" class="chat-new-group-btn" id="openGroupModalBtn">
+                                    + Buat grup
+                                </button>
+                            </div>
+
+                            <div class="chat-search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="chatSearchInput" class="chat-search-input" placeholder="Cari nama, peran, zona...">
+                            </div>
+
+                            <div class="chat-filter-tabs">
+                                <button type="button" class="chat-filter-tab active" data-tab="all">Semua</button>
+                                <button type="button" class="chat-filter-tab" data-tab="unread">Belum dibaca</button>
+                                <button type="button" class="chat-filter-tab" data-tab="group">Grup</button>
+                            </div>
+                        </div>
+
+                        <div class="chat-contact-list" id="chatContactList">
+                            <div style="padding: 24px; text-align: center; font-size: 12.5px; color: var(--color-text-secondary);">
+                                Memuat kontak...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Chat Thread -->
+                    <div class="chat-main-pane" id="chatMainPane">
+                        <div class="chat-empty-state" id="chatEmptyState">
+                            Pilih kontak atau grup di sebelah kiri untuk mulai mengobrol.
+                        </div>
+
+                        <div id="chatActiveView" style="display: none; flex-direction: column; flex: 1; min-height: 0;">
+                            <div class="chat-active-header">
+                                <div class="chat-active-user">
+                                    <button type="button" class="chat-mobile-back" id="chatMobileBackBtn">
+                                        <i class="fas fa-arrow-left"></i>
+                                    </button>
+                                    <div class="chat-avatar-wrap">
+                                        <div class="chat-avatar" id="activeChatAvatar">U</div>
+                                        <span class="chat-online-dot" id="activeChatOnlineDot" style="display: none;"></span>
+                                    </div>
+                                    <div style="min-width: 0;">
+                                        <div id="activeChatName" style="font-size: 14.5px; font-weight: 700; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">-</div>
+                                        <div id="activeChatSub" style="font-size: 11.5px; color: var(--color-text-secondary);">-</div>
+                                    </div>
+                                </div>
+                                <span class="chat-live-pill" id="chatWsStatusPill">
+                                    <span style="width: 7px; height: 7px; border-radius: 50%; background: currentColor;"></span>
+                                    <span>Live</span>
+                                </span>
+                            </div>
+
+                            <div class="chat-messages-feed" id="chatMessagesFeed"></div>
+                            <div class="chat-typing-bar" id="chatTypingBar"></div>
+
+                            <form class="chat-composer" id="chatComposerForm">
+                                <textarea id="chatMessageInput" class="chat-composer-input" rows="1" placeholder="Tulis pesan..." autocomplete="off"></textarea>
+                                <button type="submit" class="chat-send-btn" id="chatSendBtn">
+                                    <i class="fas fa-paper-plane"></i>
+                                    <span>Kirim</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal: Buat Grup -->
+    <div class="chat-modal-overlay" id="createGroupModal">
+        <div class="chat-modal-card">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+                <h3 style="margin: 0; font-size: 17px; font-weight: 700; color: var(--color-text-primary);">Buat Grup Baru</h3>
+                <button type="button" id="closeGroupModalBtn" style="background: none; border: none; color: var(--color-text-secondary); font-size: 18px; cursor: pointer;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div style="margin-bottom: 12px;">
+                <label style="display: block; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); margin-bottom: 5px;">Nama Grup</label>
+                <input type="text" id="groupNameInput" class="chat-search-input" style="padding-left: 12px; border-radius: 10px !important;" placeholder="Contoh: Tim Zona 1">
+            </div>
+            <div style="margin-bottom: 14px;">
+                <label style="display: block; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); margin-bottom: 5px;">Pilih Anggota</label>
+                <div id="groupMemberChecklist" style="max-height: 210px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px; background: var(--ds-surface-pill); border: 1px solid var(--ds-border-subtle);"></div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                <button type="button" id="cancelGroupBtn" class="chat-mobile-back" style="display: inline-flex; padding: 8px 14px;">Batal</button>
+                <button type="button" id="confirmCreateGroupBtn" class="chat-send-btn" style="height: 36px; padding: 0 16px;">Buat Grup</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/utils.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/sidebar.js?v=12&cb=20261103"></script>
+    <script src="/js/spa-page-handler.js"></script>
+    <script>
+        (function () {
+            if (window.__chatInternalInitialized) return;
+            window.__chatInternalInitialized = true;
+
+            const state = {
+                currentUserId: null,
+                users: [],
+                conversations: [],
+                onlineUserIds: new Set(),
+                activeTab: 'all',
+                searchQuery: '',
+                activeConversationId: null,
+                messagesByConv: new Map(),
+                typingUsersByConv: new Map(),
+                ws: null,
+                wsReconnectTimer: null,
+                typingStopTimer: null
+            };
+
+            function getToken() {
+                return localStorage.getItem('jwt_token') || localStorage.getItem('token') || '';
+            }
+
+            async function apiFetch(url, options = {}) {
+                const token = getToken();
+                const headers = Object.assign({
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                }, options.headers || {});
+                const res = await fetch(url, Object.assign({}, options, { headers }));
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'Request gagal');
+                return data;
+            }
+
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function getInitials(name) {
+                const parts = String(name || 'U').trim().split(/\s+/);
+                if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+                return String(name || 'U').slice(0, 2).toUpperCase();
+            }
+
+            function formatRoleLabel(u) {
+                const roleMap = {
+                    super_admin: 'Super Admin',
+                    moderator: 'Moderator',
+                    admin_zona: 'Admin Zona'
+                };
+                const role = roleMap[u.role] || u.role || 'User';
+                return u.zona_id ? `${role} · Zona ${u.zona_id}` : role;
+            }
+
+            function formatShortTime(iso) {
+                if (!iso) return '';
+                const d = new Date(iso);
+                if (isNaN(d.getTime())) return '';
+                return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            function formatDateLabel(iso) {
+                const d = new Date(iso);
+                if (isNaN(d.getTime())) return '';
+                const today = new Date();
+                const yesterday = new Date(Date.now() - 86400000);
+                if (d.toDateString() === today.toDateString()) return 'Hari Ini';
+                if (d.toDateString() === yesterday.toDateString()) return 'Kemarin';
+                return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+            }
+
+            function getUserById(id) {
+                return state.users.find((u) => String(u.id) === String(id)) || null;
+            }
+
+            function findDirectConversationWith(userId) {
+                return state.conversations.find(
+                    (c) => c.type === 'direct' && Array.isArray(c.member_ids) && c.member_ids.includes(String(userId))
+                ) || null;
+            }
+
+            function buildSidebarEntries() {
+                const entries = [];
+                // Group conversations
+                state.conversations
+                    .filter((c) => c.type === 'group')
+                    .forEach((c) => {
+                        entries.push({
+                            kind: 'group',
+                            id: c.id,
+                            conv: c,
+                            name: c.name || 'Grup Chat',
+                            sub: c.last_message ? c.last_message.content : `${(c.member_ids || []).length} anggota`,
+                            isOnline: false,
+                            unread: c.unread_count || 0,
+                            lastAt: c.last_message_at || null
+                        });
+                    });
+
+                // Direct users (every other active user)
+                state.users
+                    .filter((u) => String(u.id) !== String(state.currentUserId))
+                    .forEach((u) => {
+                        const conv = findDirectConversationWith(u.id);
+                        entries.push({
+                            kind: 'user',
+                            id: u.id,
+                            user: u,
+                            conv,
+                            name: u.name,
+                            sub: conv && conv.last_message ? conv.last_message.content : formatRoleLabel(u),
+                            isOnline: state.onlineUserIds.has(String(u.id)),
+                            unread: conv ? (conv.unread_count || 0) : 0,
+                            lastAt: conv ? conv.last_message_at : null
+                        });
+                    });
+
+                // Sort: unread & recent conversations first, then online users, then alphabetical
+                entries.sort((a, b) => {
+                    if (a.lastAt && b.lastAt) return new Date(b.lastAt) - new Date(a.lastAt);
+                    if (a.lastAt) return -1;
+                    if (b.lastAt) return 1;
+                    if (a.isOnline !== b.isOnline) return a.isOnline ? -1 : 1;
+                    return a.name.localeCompare(b.name);
+                });
+
+                return entries.filter((item) => {
+                    if (state.activeTab === 'unread' && item.unread <= 0) return false;
+                    if (state.activeTab === 'group' && item.kind !== 'group') return false;
+                    if (state.searchQuery) {
+                        const q = state.searchQuery.toLowerCase();
+                        const haystack = `${item.name} ${item.sub} ${item.user ? (item.user.role + ' ' + (item.user.zona_id || '')) : ''}`.toLowerCase();
+                        if (!haystack.includes(q)) return false;
+                    }
+                    return true;
+                });
+            }
+
+            function renderContactList() {
+                const container = document.getElementById('chatContactList');
+                if (!container) return;
+                const entries = buildSidebarEntries();
+
+                if (entries.length === 0) {
+                    container.innerHTML = `<div style="padding: 24px 12px; text-align: center; font-size: 12.5px; color: var(--color-text-secondary);">Tidak ada kontak atau grup yang cocok.</div>`;
+                    return;
+                }
+
+                container.innerHTML = entries.map((item) => {
+                    const isActive = item.conv && String(item.conv.id) === String(state.activeConversationId);
+                    const avatarHtml = item.kind === 'group'
+                        ? `<i class="fas fa-users" style="font-size: 14px;"></i>`
+                        : (item.user && item.user.avatar
+                            ? `<img src="${escapeHtml(item.user.avatar)}" alt="">`
+                            : escapeHtml(getInitials(item.name)));
+                    const timeStr = item.lastAt ? formatShortTime(item.lastAt) : '';
+
+                    return `
+                        <div class="chat-contact-item ${isActive ? 'active' : ''}" data-kind="${item.kind}" data-id="${escapeHtml(item.id)}">
+                            <div class="chat-avatar-wrap">
+                                <div class="chat-avatar">${avatarHtml}</div>
+                                ${item.isOnline ? '<span class="chat-online-dot"></span>' : ''}
+                            </div>
+                            <div class="chat-contact-meta">
+                                <div class="chat-contact-top">
+                                    <span class="chat-contact-name">${escapeHtml(item.name)}</span>
+                                    ${timeStr ? `<span class="chat-contact-time">${timeStr}</span>` : ''}
+                                </div>
+                                <div class="chat-contact-sub-row">
+                                    <span class="chat-contact-sub">${escapeHtml(item.sub)}</span>
+                                    ${item.unread > 0 ? `<span class="chat-unread-pill">${item.unread}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                container.querySelectorAll('.chat-contact-item').forEach((el) => {
+                    el.addEventListener('click', () => {
+                        const kind = el.getAttribute('data-kind');
+                        const id = el.getAttribute('data-id');
+                        if (kind === 'group') {
+                            openConversation(id);
+                        } else {
+                            openDirectChatWith(id);
+                        }
+                    });
+                });
+            }
+
+            async function openDirectChatWith(userId) {
+                try {
+                    let conv = findDirectConversationWith(userId);
+                    if (!conv) {
+                        const res = await apiFetch('/api/chat/conversations/direct', {
+                            method: 'POST',
+                            body: JSON.stringify({ targetUserId: userId })
+                        });
+                        conv = res.conversation;
+                        state.conversations.unshift(conv);
+                    }
+                    await openConversation(conv.id);
+                } catch (err) {
+                    console.error('[Chat] Open direct error:', err.message);
+                }
+            }
+
+            async function openConversation(convId) {
+                state.activeConversationId = String(convId);
+                document.getElementById('chatShell').classList.add('mobile-chat-open');
+                document.getElementById('chatEmptyState').style.display = 'none';
+                document.getElementById('chatActiveView').style.display = 'flex';
+
+                updateActiveHeader();
+                renderContactList();
+
+                try {
+                    const res = await apiFetch(`/api/chat/conversations/${convId}/messages`);
+                    state.messagesByConv.set(String(convId), res.messages || []);
+                    renderMessages();
+                    await markAsRead(convId);
+                } catch (err) {
+                    console.error('[Chat] Load messages error:', err.message);
+                }
+
+                document.getElementById('chatMessageInput').focus();
+            }
+
+            function updateActiveHeader() {
+                const conv = state.conversations.find((c) => String(c.id) === String(state.activeConversationId));
+                if (!conv) return;
+
+                const avatarEl = document.getElementById('activeChatAvatar');
+                const dotEl = document.getElementById('activeChatOnlineDot');
+                const nameEl = document.getElementById('activeChatName');
+                const subEl = document.getElementById('activeChatSub');
+
+                if (conv.type === 'group') {
+                    avatarEl.innerHTML = '<i class="fas fa-users" style="font-size: 14px;"></i>';
+                    dotEl.style.display = 'none';
+                    nameEl.textContent = conv.name || 'Grup Chat';
+                    subEl.textContent = `${(conv.member_ids || []).length} anggota`;
+                } else {
+                    const otherId = (conv.member_ids || []).find((id) => String(id) !== String(state.currentUserId));
+                    const u = getUserById(otherId);
+                    if (u) {
+                        avatarEl.innerHTML = u.avatar ? `<img src="${escapeHtml(u.avatar)}" alt="">` : escapeHtml(getInitials(u.name));
+                        const online = state.onlineUserIds.has(String(u.id));
+                        dotEl.style.display = online ? 'block' : 'none';
+                        nameEl.textContent = u.name;
+                        subEl.textContent = online ? `Online · ${formatRoleLabel(u)}` : formatRoleLabel(u);
+                    }
+                }
+            }
+
+            function renderMessages() {
+                const feed = document.getElementById('chatMessagesFeed');
+                if (!feed) return;
+                const convId = String(state.activeConversationId || '');
+                const conv = state.conversations.find((c) => String(c.id) === convId);
+                const msgs = state.messagesByConv.get(convId) || [];
+
+                if (msgs.length === 0) {
+                    feed.innerHTML = `<div style="margin: auto; text-align: center; font-size: 13px; color: var(--color-text-secondary);">Belum ada pesan. Mulai percakapan sekarang!</div>`;
+                    return;
+                }
+
+                let lastDate = '';
+                let html = '';
+
+                msgs.forEach((m) => {
+                    const dLabel = formatDateLabel(m.created_at);
+                    if (dLabel && dLabel !== lastDate) {
+                        lastDate = dLabel;
+                        html += `<div class="chat-date-divider">${escapeHtml(dLabel)}</div>`;
+                    }
+                    const isMine = String(m.sender_id) === String(state.currentUserId);
+                    const sender = getUserById(m.sender_id);
+                    const senderName = sender ? sender.name : 'User';
+
+                    html += `
+                        <div class="chat-msg-row ${isMine ? 'mine' : 'theirs'}">
+                            ${!isMine && conv && conv.type === 'group' ? `<div class="chat-msg-sender">${escapeHtml(senderName)}</div>` : ''}
+                            <div class="chat-bubble">${escapeHtml(m.content)}</div>
+                            <div class="chat-msg-time">${formatShortTime(m.created_at)}</div>
+                        </div>
+                    `;
+                });
+
+                feed.innerHTML = html;
+                feed.scrollTop = feed.scrollHeight;
+            }
+
+            function renderTypingIndicator() {
+                const bar = document.getElementById('chatTypingBar');
+                if (!bar) return;
+                const convId = String(state.activeConversationId || '');
+                const map = state.typingUsersByConv.get(convId);
+                if (!map || map.size === 0) {
+                    bar.textContent = '';
+                    return;
+                }
+                const names = Array.from(map.values());
+                bar.textContent = names.length === 1 ? `${names[0]} sedang mengetik...` : `${names.join(', ')} sedang mengetik...`;
+            }
+
+            async function markAsRead(convId) {
+                const conv = state.conversations.find((c) => String(c.id) === String(convId));
+                if (conv) conv.unread_count = 0;
+                renderContactList();
+                try {
+                    await apiFetch(`/api/chat/conversations/${convId}/read`, { method: 'POST' });
+                } catch (_) {}
+            }
+
+            async function sendMessage() {
+                const input = document.getElementById('chatMessageInput');
+                const content = input.value.trim();
+                const convId = state.activeConversationId;
+                if (!content || !convId) return;
+
+                input.value = '';
+                input.style.height = 'auto';
+                sendTypingSignal(false);
+
+                try {
+                    await apiFetch(`/api/chat/conversations/${convId}/messages`, {
+                        method: 'POST',
+                        body: JSON.stringify({ content })
+                    });
+                } catch (err) {
+                    console.error('[Chat] Send failed:', err.message);
+                }
+            }
+
+            function sendTypingSignal(isTyping) {
+                if (!state.ws || state.ws.readyState !== WebSocket.OPEN || !state.activeConversationId) return;
+                state.ws.send(JSON.stringify({
+                    type: 'chat:typing',
+                    conversationId: state.activeConversationId,
+                    isTyping
+                }));
+            }
+
+            function connectWebSocket() {
+                const token = getToken();
+                if (!token) return;
+                const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                const wsUrl = `${proto}//${window.location.host}/ws/chat?token=${encodeURIComponent(token)}`;
+                const pill = document.getElementById('chatWsStatusPill');
+
+                try {
+                    const ws = new WebSocket(wsUrl);
+                    state.ws = ws;
+
+                    ws.onopen = () => {
+                        if (pill) {
+                            pill.classList.remove('offline');
+                            pill.querySelector('span:last-child').textContent = 'Live';
+                        }
+                    };
+
+                    ws.onmessage = (evt) => {
+                        try {
+                            const data = JSON.parse(evt.data);
+                            if (data.type === 'presence') {
+                                state.onlineUserIds = new Set((data.userIds || []).map(String));
+                                updateActiveHeader();
+                                renderContactList();
+                            } else if (data.type === 'chat:message') {
+                                const cid = String(data.conversationId);
+                                const msg = data.message;
+                                if (!state.messagesByConv.has(cid)) state.messagesByConv.set(cid, []);
+                                const arr = state.messagesByConv.get(cid);
+                                if (!arr.some((m) => String(m.id) === String(msg.id))) {
+                                    arr.push(msg);
+                                }
+
+                                let conv = state.conversations.find((c) => String(c.id) === cid);
+                                if (!conv) {
+                                    loadInitialData();
+                                    return;
+                                }
+                                conv.last_message = msg;
+                                conv.last_message_at = msg.created_at;
+
+                                if (String(state.activeConversationId) === cid) {
+                                    renderMessages();
+                                    if (String(msg.sender_id) !== String(state.currentUserId)) {
+                                        markAsRead(cid);
+                                    }
+                                } else if (String(msg.sender_id) !== String(state.currentUserId)) {
+                                    conv.unread_count = (conv.unread_count || 0) + 1;
+                                }
+                                renderContactList();
+                            } else if (data.type === 'chat:typing') {
+                                const cid = String(data.conversationId);
+                                if (!state.typingUsersByConv.has(cid)) state.typingUsersByConv.set(cid, new Map());
+                                const tMap = state.typingUsersByConv.get(cid);
+                                if (data.isTyping) {
+                                    tMap.set(String(data.userId), data.userName || 'User');
+                                } else {
+                                    tMap.delete(String(data.userId));
+                                }
+                                if (String(state.activeConversationId) === cid) renderTypingIndicator();
+                            } else if (data.type === 'chat:group_created') {
+                                const newConv = data.conversation;
+                                if (!state.conversations.some((c) => String(c.id) === String(newConv.id))) {
+                                    state.conversations.unshift(newConv);
+                                    renderContactList();
+                                }
+                            }
+                        } catch (_) {}
+                    };
+
+                    ws.onclose = () => {
+                        if (pill) {
+                            pill.classList.add('offline');
+                            pill.querySelector('span:last-child').textContent = 'Reconnecting...';
+                        }
+                        clearTimeout(state.wsReconnectTimer);
+                        state.wsReconnectTimer = setTimeout(connectWebSocket, 3000);
+                    };
+                } catch (_) {}
+            }
+
+            async function loadInitialData() {
+                try {
+                    const [uRes, cRes] = await Promise.all([
+                        apiFetch('/api/chat/users'),
+                        apiFetch('/api/chat/conversations')
+                    ]);
+                    state.currentUserId = String(uRes.currentUserId);
+                    state.users = uRes.users || [];
+                    state.conversations = cRes.conversations || [];
+                    state.users.forEach((u) => {
+                        if (u.is_online) state.onlineUserIds.add(String(u.id));
+                    });
+                    renderContactList();
+                } catch (err) {
+                    console.error('[Chat] Init load error:', err.message);
+                }
+            }
+
+            // Event bindings
+            document.getElementById('chatSearchInput').addEventListener('input', (e) => {
+                state.searchQuery = e.target.value;
+                renderContactList();
+            });
+
+            document.querySelectorAll('.chat-filter-tab').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.chat-filter-tab').forEach((b) => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    state.activeTab = btn.getAttribute('data-tab');
+                    renderContactList();
+                });
+            });
+
+            document.getElementById('chatComposerForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                sendMessage();
+            });
+
+            const msgInput = document.getElementById('chatMessageInput');
+            msgInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            msgInput.addEventListener('input', () => {
+                msgInput.style.height = 'auto';
+                msgInput.style.height = Math.min(msgInput.scrollHeight, 120) + 'px';
+                sendTypingSignal(true);
+                clearTimeout(state.typingStopTimer);
+                state.typingStopTimer = setTimeout(() => sendTypingSignal(false), 1800);
+            });
+
+            document.getElementById('chatMobileBackBtn').addEventListener('click', () => {
+                document.getElementById('chatShell').classList.remove('mobile-chat-open');
+            });
+
+            // Group creation modal
+            const groupModal = document.getElementById('createGroupModal');
+            const openGroupModal = () => {
+                const checklist = document.getElementById('groupMemberChecklist');
+                const others = state.users.filter((u) => String(u.id) !== String(state.currentUserId));
+                checklist.innerHTML = others.map((u) => `
+                    <label style="display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--color-text-primary);">
+                        <input type="checkbox" value="${escapeHtml(u.id)}" class="group-member-cb">
+                        <span style="flex: 1;">${escapeHtml(u.name)} <span style="font-size: 11px; color: var(--color-text-secondary);">(${escapeHtml(formatRoleLabel(u))})</span></span>
+                    </label>
+                `).join('');
+                document.getElementById('groupNameInput').value = '';
+                groupModal.classList.add('open');
+            };
+            const closeGroupModal = () => groupModal.classList.remove('open');
+
+            document.getElementById('openGroupModalBtn').addEventListener('click', openGroupModal);
+            document.getElementById('closeGroupModalBtn').addEventListener('click', closeGroupModal);
+            document.getElementById('cancelGroupBtn').addEventListener('click', closeGroupModal);
+            groupModal.addEventListener('click', (e) => {
+                if (e.target === groupModal) closeGroupModal();
+            });
+
+            document.getElementById('confirmCreateGroupBtn').addEventListener('click', async () => {
+                const name = document.getElementById('groupNameInput').value.trim();
+                const memberIds = Array.from(document.querySelectorAll('.group-member-cb:checked')).map((cb) => cb.value);
+                if (!name || memberIds.length === 0) return;
+
+                try {
+                    const res = await apiFetch('/api/chat/conversations/group', {
+                        method: 'POST',
+                        body: JSON.stringify({ name, memberIds })
+                    });
+                    closeGroupModal();
+                    if (res.conversation) {
+                        if (!state.conversations.some((c) => String(c.id) === String(res.conversation.id))) {
+                            state.conversations.unshift(res.conversation);
+                        }
+                        await openConversation(res.conversation.id);
+                    }
+                } catch (err) {
+                    console.error('[Chat] Create group failed:', err.message);
+                }
+            });
+
+            loadInitialData().then(connectWebSocket);
+        })();
+    </script>
+</body>
+
+</html>

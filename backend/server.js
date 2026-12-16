@@ -925,6 +925,11 @@ app.get('/notifikasi', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'whatsapp-messages.html'));
 });
 
+// Internal Chat (Realtime)
+app.get('/chat', (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'chat-internal.html'));
+});
+
 // Dashboard setup bot WhatsApp & notifikasi per zona
 app.get('/whatsapp-bot', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'whatsapp-bot-dashboard.html'));
@@ -9002,6 +9007,27 @@ app.post('/api/whatsapp/delete-invoice-message', authenticateToken, async (req, 
             global.maintenanceWebSocket = maintenanceWs;
         } catch (err) {
             console.error('[WebSocket] Failed to initialize maintenance WebSocket server:', err.message);
+        }
+
+        try {
+            const ChatWebSocketServer = require('./websocket-chat');
+            const chatWs = new ChatWebSocketServer(server, JWT_SECRET);
+            console.log('[WebSocket] Chat WebSocket server initialized at /ws/chat');
+            global.chatWebSocket = chatWs;
+        } catch (err) {
+            console.error('[WebSocket] Failed to initialize chat WebSocket server:', err.message);
+        }
+
+        try {
+            const registerChatEndpoints = require('./chat-endpoints');
+            registerChatEndpoints(app, {
+                supabase,
+                authenticateToken,
+                getChatWs: () => global.chatWebSocket || null
+            });
+            console.log('[Chat] Internal Chat REST endpoints registered');
+        } catch (err) {
+            console.error('[Chat] Failed to register chat endpoints:', err.message);
         }
 
         // Initialize auto-logout scheduler
