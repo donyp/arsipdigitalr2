@@ -370,6 +370,7 @@
 
         // Adjust main content margin
         adjustMainContent();
+        updateDropdownRailIndicators();
     }
 
     // ============================================================
@@ -448,6 +449,24 @@
                     : isMenuItemActive(href, pathOverride);
             }
             applyItemActiveStyle(item, isActive, null, isChild);
+        });
+
+        updateDropdownRailIndicators();
+    }
+
+    function updateDropdownRailIndicators() {
+        if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
+        document.querySelectorAll('.sidebar-dropdown-content').forEach((container) => {
+            const indicator = container.querySelector('.sidebar-rail-indicator');
+            if (!indicator) return;
+            const activeChild = container.querySelector('.sidebar-child-item.active');
+            if (activeChild) {
+                const topOffset = activeChild.offsetTop + Math.max(0, (activeChild.offsetHeight - 18) / 2);
+                indicator.style.transform = `translate3d(0, ${topOffset}px, 0)`;
+                indicator.style.opacity = '1';
+            } else {
+                indicator.style.opacity = '0';
+            }
         });
     }
 
@@ -626,6 +645,7 @@
                         --sidebar-rail-color: ${colors.railColor};
                         pointer-events: ${isExpanded ? 'auto' : 'none'};
                     ">
+                    <span class="sidebar-rail-indicator" aria-hidden="true"></span>
                     ${childrenHTML}
                 </div>
             </div>
@@ -859,18 +879,20 @@
                 color: #ffffff !important;
             }
 
-            /* Indikator aktif submenu: bar vertikal #a78bfa di atas rail */
-            .sidebar-child-item.active::after {
-                content: '';
+            /* Indikator aktif submenu: bar vertikal #a78bfa nempel di rail & meluncur halus atas-bawah */
+            .sidebar-rail-indicator {
                 position: absolute;
                 left: calc(1.4rem - 1px);
-                top: 50%;
-                transform: translateY(-50%);
+                top: 0;
                 width: 3px;
                 height: 18px;
                 border-radius: 9999px;
                 background-color: #a78bfa;
+                opacity: 0;
+                transform: translate3d(0, 0, 0);
+                transition: transform 260ms cubic-bezier(0.22, 0.61, 0.36, 1), opacity 180ms ease;
                 pointer-events: none;
+                z-index: 2;
             }
 
             #main-content {
