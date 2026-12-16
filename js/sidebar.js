@@ -276,29 +276,18 @@
                 overflow: hidden;
                 transition: background-color 0.3s ease, border-color 0.3s ease;
             ">
-                <!-- Brand with ANKA Logo Pill -->
+                <!-- Brand with ANKA Logo (transparent, no background box) -->
                 <div style="
-                    padding: 0.85rem 0.85rem 0.5rem;
+                    padding: 0.9rem 0.85rem 0.45rem;
                     border-bottom: none;
                     flex-shrink: 0;
-                    height: 68px;
+                    height: 60px;
                     display: flex;
                     align-items: center;
                     justify-content: center;
                 ">
-                    <div style="
-                        width: 152px;
-                        height: 40px;
-                        border-radius: 9999px;
-                        background: #ffffff;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        padding: 4px 12px;
-                    ">
-                        <div class="logo-anka-light" style="width:116px;height:32px;background-size:contain;background-repeat:no-repeat;background-position:center;display:block;"></div>
-                        <div class="logo-anka-dark" style="width:116px;height:32px;background-size:contain;background-repeat:no-repeat;background-position:center;display:none;"></div>
-                    </div>
+                    <div class="logo-anka-light" style="width:128px;height:36px;background-size:contain;background-repeat:no-repeat;background-position:center;display:block;"></div>
+                    <div class="logo-anka-dark" style="width:128px;height:36px;background-size:contain;background-repeat:no-repeat;background-position:center;display:none;"></div>
                 </div>
 
                 <!-- Navigation Menu -->
