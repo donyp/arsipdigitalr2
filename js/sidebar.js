@@ -827,11 +827,9 @@
             }
 
             /* ============================================================
-               Gaya garis submenu (dropdown tree) - rail + elbow
-               - Rail vertikal mengikuti posisi tengah ikon induk.
-               - Tiap item non-aktif bercabang (elbow) ke kanan.
-               - Highlight menu aktif TIDAK diubah (tint bg + border kiri
-                 + titik heartbeat tetap seperti semula).
+               Gaya garis submenu (dropdown tree) - straight vertical rail
+               - Rail vertikal lurus di posisi ikon induk.
+               - Item aktif ditandai garis vertikal ungu (#a78bfa) di rail + teks putih.
                ============================================================ */
             .sidebar-dropdown-content {
                 position: relative;
@@ -842,30 +840,37 @@
                 content: '';
                 position: absolute;
                 left: 1.4rem;
-                top: 0;
-                bottom: 0;
+                top: 6px;
+                bottom: 6px;
                 width: 1px;
-                background-color: var(--sidebar-rail-color, rgba(61, 59, 107, 0.18));
+                background-color: var(--sidebar-rail-color, rgba(255, 255, 255, 0.14));
                 pointer-events: none;
             }
 
-            /* Kurva penghubung rail -> item submenu (non-aktif saja) */
-            .sidebar-child-item:not(.active)::after {
+            /* Submenu items: transparan tanpa pill, hover halus */
+            .sidebar-child-item.active {
+                background-color: transparent !important;
+                border-left-color: transparent !important;
+                color: #ffffff !important;
+            }
+
+            .sidebar-child-item:hover:not(.active) {
+                background-color: rgba(255, 255, 255, 0.03) !important;
+                color: #ffffff !important;
+            }
+
+            /* Indikator aktif submenu: bar vertikal #a78bfa di atas rail */
+            .sidebar-child-item.active::after {
                 content: '';
                 position: absolute;
-                left: calc(1.4rem - 3px);
-                top: 0;
-                width: 12px;
-                height: 50%;
-                border-left: 1px solid var(--sidebar-rail-color, rgba(61, 59, 107, 0.18));
-                border-bottom: 1px solid var(--sidebar-rail-color, rgba(61, 59, 107, 0.18));
-                border-bottom-left-radius: 8px;
+                left: calc(1.4rem - 1px);
+                top: 50%;
+                transform: translateY(-50%);
+                width: 3px;
+                height: 18px;
+                border-radius: 9999px;
+                background-color: #a78bfa;
                 pointer-events: none;
-            }
-
-            /* Item aktif: highlight existing dipertahankan, tanpa kurva */
-            .sidebar-child-item.active::after {
-                display: none;
             }
 
             #main-content {
