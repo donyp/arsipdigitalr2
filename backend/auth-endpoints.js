@@ -9,7 +9,7 @@ const bcrypt = require('bcrypt');
 const fs = require('fs');
 const path = require('path');
 const tokenAuth = require('./token-auth-service');
-const { isAdminOrModerator } = require('./role-utils');
+const { isAdminOrModerator, isDeveloperOnly } = require('./role-utils');
 
 const MAINTENANCE_FILE = path.join(__dirname, '../data/maintenance-status.json');
 
@@ -152,8 +152,8 @@ module.exports = function registerAuthEndpoints(app, supabase) {
                     });
                 }
 
-                // Check if user role matches allowed role
-                if (users.role !== maintenance.allowedRole) {
+                // Check if user role is Developer (or legacy moderator)
+                if (!isDeveloperOnly(users.role)) {
                     console.warn(`[Auth] Maintenance: Access DENIED for ${users.role}: ${username}`);
                     
                     // Log denied access

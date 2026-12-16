@@ -13,6 +13,11 @@ function normalizeRole(role) {
     return String(role || '').trim().toLowerCase();
 }
 
+function isDeveloperOnly(role) {
+    const r = normalizeRole(role);
+    return r === 'developer' || r === 'moderator';
+}
+
 function isModeratorEquivalent(role) {
     return MODERATOR_EQUIVALENT_ROLES.includes(normalizeRole(role));
 }
@@ -40,6 +45,7 @@ module.exports = {
     ADMIN_AND_MODERATOR_ROLES,
     ALL_VALID_ROLES,
     normalizeRole,
+    isDeveloperOnly,
     isModeratorEquivalent,
     isAdminOrModerator,
     expandAllowedRoles

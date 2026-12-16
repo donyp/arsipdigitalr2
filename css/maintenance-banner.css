@@ -1,32 +1,34 @@
 /* ========================================
-   Maintenance Banner - Modern & Clean Design
+   Maintenance Banner - Modern Frosted Glass
    ======================================== */
 
-/* Main Banner Container */
+/* Floating Glass Pill Container */
 .maintenance-banner {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
     z-index: 9999;
-    width: 100%;
-    padding: 12px 24px;
-    animation: slideDown 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    width: min(760px, calc(100% - 28px));
+    padding: 10px 16px;
+    border-radius: 16px;
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    animation: slideDownGlass 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 14px 38px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.75);
 }
 
 html[data-dark-mode="true"] .maintenance-banner {
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.10);
 }
 
-/* Slide Down Animation */
-@keyframes slideDown {
+@keyframes slideDownGlass {
     from {
-        transform: translateY(-100%);
+        transform: translate(-50%, -24px);
         opacity: 0;
     }
     to {
-        transform: translateY(0);
+        transform: translate(-50%, 0);
         opacity: 1;
     }
 }
@@ -34,50 +36,50 @@ html[data-dark-mode="true"] .maintenance-banner {
 @keyframes fadeOut {
     to {
         opacity: 0;
-        transform: translateY(-20px);
+        transform: translate(-50%, -18px);
     }
 }
 
 .maintenance-banner.maintenance-banner-fade-out {
-    animation: fadeOut 0.3s ease-out forwards;
+    animation: fadeOut 0.28s ease-out forwards;
 }
 
-/* ============ BANNER VARIANTS ============ */
+/* ============ BANNER VARIANTS (GLASS) ============ */
 
-/* Warning (Default) */
 .maintenance-banner-warning {
-    background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%);
-    color: #ffffff;
-    border-bottom: 2px solid #1d4ed8;
+    background: rgba(248, 250, 252, 0.86);
+    color: #0f172a;
+    border: 1px solid rgba(59, 130, 246, 0.26);
 }
 
 html[data-dark-mode="true"] .maintenance-banner-warning {
-    background: linear-gradient(90deg, #1e40af 0%, #3b82f6 100%);
-    border-bottom-color: #0c4a6e;
+    background: rgba(24, 28, 42, 0.84);
+    color: #f8fafc;
+    border: 1px solid rgba(96, 165, 250, 0.28);
 }
 
-/* Error */
 .maintenance-banner-error {
-    background: linear-gradient(90deg, #dc2626 0%, #ef4444 100%);
-    border-bottom: 2px solid #b91c1c;
-    color: #ffffff;
+    background: rgba(254, 242, 242, 0.88);
+    border: 1px solid rgba(239, 68, 68, 0.30);
+    color: #991b1b;
 }
 
 html[data-dark-mode="true"] .maintenance-banner-error {
-    background: linear-gradient(90deg, #991b1b 0%, #ef4444 100%);
-    border-bottom-color: #7f1d1d;
+    background: rgba(38, 20, 24, 0.86);
+    border: 1px solid rgba(248, 113, 113, 0.30);
+    color: #fecaca;
 }
 
-/* Info */
 .maintenance-banner-info {
-    background: linear-gradient(90deg, #06b6d4 0%, #0891b2 100%);
-    border-bottom: 2px solid #0369a1;
-    color: #ffffff;
+    background: rgba(240, 249, 255, 0.88);
+    border: 1px solid rgba(14, 165, 233, 0.28);
+    color: #0c4a6e;
 }
 
 html[data-dark-mode="true"] .maintenance-banner-info {
-    background: linear-gradient(90deg, #0c4a6e 0%, #0891b2 100%);
-    border-bottom-color: #164e63;
+    background: rgba(20, 30, 46, 0.86);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    color: #e0f2fe;
 }
 
 /* ============ CONTAINER LAYOUT ============ */
@@ -86,30 +88,31 @@ html[data-dark-mode="true"] .maintenance-banner-info {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
-    max-width: 1600px;
+    gap: 14px;
+    width: 100%;
     margin: 0 auto;
 }
 
-/* ============ ICON ============ */
+/* ============ STATUS DOT ============ */
 
 .maintenance-banner-heartbeat {
     flex-shrink: 0;
-    width: 50px;
-    height: 50px;
+    width: 34px;
+    height: 34px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(239, 68, 68, 0.12);
+    border-radius: 10px;
+    border: 1px solid rgba(248, 113, 113, 0.28);
 }
 
 .heartbeat-dot {
-    width: 16px;
-    height: 16px;
+    width: 10px;
+    height: 10px;
     background: #ef4444;
     border-radius: 50%;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.75);
     animation: heartbeat 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
@@ -162,10 +165,10 @@ html[data-dark-mode="true"] .maintenance-banner-info {
 }
 
 .maintenance-banner-title {
-    font-size: 15px;
+    font-size: 13.5px;
     font-weight: 600;
     margin: 0;
-    letter-spacing: -0.3px;
+    letter-spacing: -0.01em;
 }
 
 .maintenance-banner-message {
@@ -178,19 +181,24 @@ html[data-dark-mode="true"] .maintenance-banner-info {
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 8px 16px;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    gap: 8px;
+    padding: 6px 12px;
+    background: rgba(59, 130, 246, 0.12);
+    border-radius: 10px;
+    border: 1px solid rgba(96, 165, 250, 0.28);
 }
 
 .maintenance-countdown {
-    font-size: 18px;
+    font-size: 13.5px;
     font-weight: 700;
-    font-family: 'Monaco', 'Courier New', monospace;
-    letter-spacing: 2px;
+    font-family: 'JetBrains Mono', 'Monaco', 'Courier New', monospace;
+    letter-spacing: 0.06em;
     line-height: 1;
+    color: #3b82f6;
+}
+
+html[data-dark-mode="true"] .maintenance-countdown {
+    color: #93c5fd;
 }
 
 .maintenance-banner-timer-label {

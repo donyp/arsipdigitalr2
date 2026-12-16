@@ -29,6 +29,7 @@ const {
     MODERATOR_EQUIVALENT_ROLES,
     ADMIN_AND_MODERATOR_ROLES,
     ALL_VALID_ROLES,
+    isDeveloperOnly,
     isModeratorEquivalent,
     isAdminOrModerator,
     expandAllowedRoles
@@ -1700,12 +1701,12 @@ function authenticateToken(req, res, next) {
 
             req.user = decoded;
 
-            // --- MAINTENANCE MODE ENFORCEMENT ---
+            // --- MAINTENANCE MODE ENFORCEMENT (Developer only) ---
             const sys = await getMaintenanceStatus();
-            if (sys && sys.isMaintenance && user.role === 'admin_zona') {
+            if (sys && sys.isMaintenance && !isDeveloperOnly(user.role)) {
                 return res.status(503).json({
                     error: 'Sistem Sedang Perbaikan',
-                    message: 'Akses Admin Zona ditangguhkan sementara untuk pemeliharaan teknis. Silakan coba lagi nanti.'
+                    message: 'Akses ditangguhkan sementara untuk pemeliharaan teknis. Hanya Developer yang dapat mengakses.'
                 });
             }
 
