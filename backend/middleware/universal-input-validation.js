@@ -90,9 +90,15 @@ module.exports = function universalInputValidation(req, res, next) {
             Object.keys(req.body).forEach(key => {
                 const value = req.body[key];
                 
-                // Sanitize strings
+                // Sanitize strings (preserve base64 avatar data URLs & long chat messages)
                 if (typeof value === 'string') {
-                    req.body[key] = sanitizeString(value, 2000);
+                    if (key === 'avatar' && /^data:image\/(jpeg|jpg|png);base64,[A-Za-z0-9+/=]+$/i.test(value)) {
+                        req.body[key] = value.slice(0, 2900000);
+                    } else if (key === 'content' && req.path && req.path.includes('/chat/')) {
+                        req.body[key] = sanitizeString(value, 4000);
+                    } else {
+                        req.body[key] = sanitizeString(value, 2000);
+                    }
                 }
                 
                 // Sanitize array of strings

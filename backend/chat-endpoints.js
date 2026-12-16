@@ -189,12 +189,13 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
             return res.status(401).json({ error: 'User tidak terautentikasi.' });
         }
         const rawAvatar = String((req.body && req.body.avatar) || '').trim();
-        const match = /^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/i.exec(rawAvatar);
+        const match = /^data:image\/(jpeg|jpg|png);base64,([A-Za-z0-9+/=]+)$/i.exec(rawAvatar);
         if (!match) {
-            return res.status(400).json({ error: 'Format foto tidak valid.' });
+            return res.status(400).json({ error: 'Format foto hanya mendukung PNG atau JPG.' });
         }
-        if (rawAvatar.length > 600000) {
-            return res.status(400).json({ error: 'Ukuran foto terlalu besar (maksimal ~450KB setelah crop).' });
+        const buffer = Buffer.from(match[2], 'base64');
+        if (buffer.length > 2 * 1024 * 1024) {
+            return res.status(400).json({ error: 'Ukuran foto maksimal 2 MB.' });
         }
 
         try {
@@ -210,7 +211,6 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
                 }
             });
 
-            const buffer = Buffer.from(match[2], 'base64');
             fs.writeFileSync(path.join(AVATARS_DIR, `${safeId}.${ext}`), buffer);
 
             const avatarUrl = `/api/profile/avatar/${safeId}?v=${Date.now()}`;
