@@ -180,7 +180,9 @@
     const STYLES = {
         // Menu item sizing (compact proportions matching reference)
         menuItemHeight: '2.2rem',           // ~35px
+        submenuItemHeight: '1.75rem',       // 28px (rapat untuk submenu)
         menuItemPadding: '0.45rem 0.7rem',  // Compact padding
+        submenuItemPadding: '0.25rem 0.7rem',
         menuItemGap: '0.65rem',             // Space between icon and text
         menuItemFontSize: '0.8125rem',      // 13px
         submenuItemFontSize: '0.75rem',     // 12px (smaller than parent)
@@ -477,7 +479,7 @@
             if (!indicator) return;
             const activeChild = container.querySelector('.sidebar-child-item.active');
             if (activeChild) {
-                const topOffset = activeChild.offsetTop + Math.max(0, (activeChild.offsetHeight - 18) / 2);
+                const topOffset = activeChild.offsetTop + Math.max(0, (activeChild.offsetHeight - 15) / 2);
                 const dropdownId = container.id || '';
                 const shouldSlideFromPrev = prevPos
                     && prevPos.dropdownId === dropdownId
@@ -590,8 +592,8 @@
                     style="
                         display: flex;
                         align-items: center;
-                        height: ${STYLES.menuItemHeight};
-                        padding: ${STYLES.menuItemPadding};
+                        height: ${STYLES.submenuItemHeight};
+                        padding: ${STYLES.submenuItemPadding};
                         padding-left: calc(${STYLES.menuItemPadding.split(' ')[1]} + ${STYLES.iconSize} + ${STYLES.menuItemGap});
                         gap: ${STYLES.menuItemGap};
                         background-color: ${isActive ? colors.hoverBg : 'transparent'};
@@ -689,7 +691,8 @@
                     style="
                         display: flex;
                         flex-direction: column;
-                        gap: 0.2rem;
+                        gap: 0.1rem;
+                        padding: 0.15rem 0;
                         --sidebar-rail-color: ${colors.railColor};
                         pointer-events: ${isExpanded ? 'auto' : 'none'};
                     ">
@@ -937,7 +940,7 @@
                 left: calc(1.2rem - 1px);
                 top: 0;
                 width: 3px;
-                height: 18px;
+                height: 15px;
                 border-radius: 9999px;
                 background-color: #a78bfa;
                 opacity: 0;
