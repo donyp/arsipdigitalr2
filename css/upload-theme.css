@@ -1,0 +1,320 @@
+/* ============================================================
+   Unified Glassmorphism Theme for All Upload Pages
+   Supports both Light Mode (white-blue glass) & Dark Mode (blue-black glass)
+   ============================================================ */
+
+body {
+    background: var(--ds-canvas-gradient, var(--color-bg-primary)) !important;
+    background-attachment: fixed !important;
+    color: var(--color-text-primary) !important;
+    font-family: var(--ds-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+}
+
+#app,
+#main-content,
+#main-content > .p-4,
+#main-content > .p-6,
+#main-content > .p-8 {
+    background: transparent !important;
+}
+
+/* Transparent borderless page header matching Dashboard & Support */
+.gradient-header,
+.page-header,
+html[data-dark-mode="true"] .gradient-header,
+html[data-dark-mode="true"] .page-header {
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+    position: relative !important;
+    padding: 20px 28px 6px !important;
+}
+
+.gradient-header > div {
+    padding: 0 !important;
+}
+
+.gradient-header h1,
+.page-header h1,
+html[data-dark-mode="true"] .gradient-header h1,
+html[data-dark-mode="true"] .page-header h1 {
+    color: var(--color-text-primary) !important;
+    font-size: 1.5rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em;
+    margin: 0 !important;
+}
+
+.gradient-header p,
+.page-header p,
+html[data-dark-mode="true"] .gradient-header p,
+html[data-dark-mode="true"] .page-header p {
+    color: var(--color-text-secondary) !important;
+    font-size: 0.875rem !important;
+    margin-top: 2px !important;
+}
+
+.page-header .icon-wrapper,
+.gradient-header .bg-white\/20 {
+    width: 42px !important;
+    height: 42px !important;
+    padding: 0 !important;
+    border-radius: 12px !important;
+    background: rgba(99, 102, 241, 0.14) !important;
+    border: 1px solid rgba(129, 140, 248, 0.28) !important;
+    color: #6366f1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0;
+    font-size: 17px !important;
+    box-shadow: none !important;
+}
+
+html[data-dark-mode="true"] .page-header .icon-wrapper,
+html[data-dark-mode="true"] .gradient-header .bg-white\/20 {
+    background: rgba(139, 92, 246, 0.16) !important;
+    border-color: rgba(167, 139, 250, 0.28) !important;
+    color: #a78bfa !important;
+}
+
+/* Glassmorphism Cards */
+.modern-card,
+.stat-card,
+#main-content .bg-white,
+html[data-dark-mode="true"] .modern-card,
+html[data-dark-mode="true"] .stat-card,
+html[data-dark-mode="true"] #main-content .bg-white {
+    background: var(--ds-surface-card) !important;
+    backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%)) !important;
+    -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%)) !important;
+    border: 1px solid var(--ds-border-subtle) !important;
+    box-shadow: var(--ds-glass-shadow) !important;
+    border-radius: 16px !important;
+    color: var(--color-text-primary) !important;
+}
+
+.modern-card h2,
+.modern-card h4,
+#main-content .bg-white h2,
+#main-content .bg-white h4,
+html[data-dark-mode="true"] .modern-card h2,
+html[data-dark-mode="true"] .modern-card h4 {
+    color: var(--color-text-primary) !important;
+}
+
+/* Dropzone Glass Area */
+#dropZone,
+.dropzone {
+    background: rgba(255, 255, 255, 0.42) !important;
+    border: 1.5px dashed rgba(59, 130, 246, 0.45) !important;
+    border-radius: 14px !important;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease !important;
+}
+
+html[data-dark-mode="true"] #dropZone,
+html[data-dark-mode="true"] .dropzone {
+    background: rgba(11, 14, 22, 0.46) !important;
+    border-color: rgba(167, 139, 250, 0.35) !important;
+}
+
+#dropZone:hover,
+.dropzone:hover,
+#dropZone.dragover,
+.dropzone.dragover {
+    background: rgba(59, 130, 246, 0.08) !important;
+    border-color: #3b82f6 !important;
+}
+
+html[data-dark-mode="true"] #dropZone:hover,
+html[data-dark-mode="true"] .dropzone:hover,
+html[data-dark-mode="true"] #dropZone.dragover,
+html[data-dark-mode="true"] .dropzone.dragover {
+    background: rgba(139, 92, 246, 0.10) !important;
+    border-color: #a78bfa !important;
+}
+
+#dropZone p,
+.dropzone p {
+    color: var(--color-text-primary) !important;
+}
+
+#dropZone span,
+.dropzone p:last-child {
+    color: var(--color-text-secondary) !important;
+}
+
+/* File Info Banner */
+#fileInfo {
+    background: rgba(16, 185, 129, 0.10) !important;
+    border: 1px solid rgba(52, 211, 153, 0.25) !important;
+    border-left: 3px solid #10b981 !important;
+    border-radius: 10px !important;
+}
+
+#fileInfo p,
+#fileInfo strong,
+#fileInfo span {
+    color: var(--color-text-primary) !important;
+}
+
+/* Step Indicators (Upload Excel) */
+.step-number {
+    border: 1px solid var(--ds-border-subtle) !important;
+    background: var(--ds-surface-card) !important;
+    color: var(--color-text-secondary) !important;
+    backdrop-filter: blur(12px);
+}
+
+.step.active .step-number {
+    background: rgba(59, 130, 246, 0.22) !important;
+    border-color: rgba(96, 165, 250, 0.45) !important;
+    color: #2563eb !important;
+    box-shadow: 0 4px 14px rgba(59, 130, 246, 0.2) !important;
+}
+
+html[data-dark-mode="true"] .step.active .step-number {
+    background: rgba(139, 92, 246, 0.28) !important;
+    border-color: rgba(167, 139, 250, 0.5) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(139, 92, 246, 0.28) !important;
+}
+
+/* Action Buttons */
+.btn,
+#btnCheck,
+#btnUpload {
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease !important;
+}
+
+.btn-primary,
+#btnCheck {
+    background: rgba(59, 130, 246, 0.18) !important;
+    border: 1px solid rgba(59, 130, 246, 0.36) !important;
+    color: #1d4ed8 !important;
+    box-shadow: none !important;
+}
+
+html[data-dark-mode="true"] .btn-primary,
+html[data-dark-mode="true"] #btnCheck {
+    background: rgba(139, 92, 246, 0.22) !important;
+    border-color: rgba(167, 139, 250, 0.36) !important;
+    color: #c4b5fd !important;
+}
+
+.btn-primary:hover:not(:disabled),
+#btnCheck:hover:not(:disabled) {
+    background: rgba(59, 130, 246, 0.28) !important;
+    color: #1e40af !important;
+}
+
+html[data-dark-mode="true"] .btn-primary:hover:not(:disabled),
+html[data-dark-mode="true"] #btnCheck:hover:not(:disabled) {
+    background: rgba(139, 92, 246, 0.34) !important;
+    color: #ffffff !important;
+}
+
+.btn-secondary {
+    background: rgba(15, 23, 42, 0.05) !important;
+    border: 1px solid rgba(15, 23, 42, 0.12) !important;
+    color: var(--color-text-primary) !important;
+}
+
+html[data-dark-mode="true"] .btn-secondary {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    color: #cbd5e1 !important;
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: rgba(15, 23, 42, 0.10) !important;
+}
+
+html[data-dark-mode="true"] .btn-secondary:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #ffffff !important;
+}
+
+/* ============================================================
+   SweetAlert2 Process, Success, Error & Confirmation Popups
+   ============================================================ */
+html.swal2-shown,
+body.swal2-shown {
+    padding-right: 0 !important;
+}
+
+.swal2-container {
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.swal2-popup {
+    background: rgba(255, 255, 255, 0.84) !important;
+    backdrop-filter: blur(22px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(150%) !important;
+    border: 1px solid rgba(15, 23, 42, 0.09) !important;
+    border-radius: 18px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 24px 48px rgba(15, 23, 42, 0.14) !important;
+    color: #0f172a !important;
+    padding: 22px 24px !important;
+}
+
+html[data-dark-mode="true"] .swal2-popup {
+    background: rgba(20, 23, 34, 0.82) !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 48px rgba(0, 0, 0, 0.45) !important;
+    color: #f1f5f9 !important;
+}
+
+.swal2-title {
+    color: var(--color-text-primary, #0f172a) !important;
+    font-weight: 600 !important;
+    font-size: 1.125rem !important;
+}
+
+.swal2-html-container {
+    color: var(--color-text-secondary, #334155) !important;
+    font-size: 0.9rem !important;
+}
+
+.swal2-loader {
+    border-color: #3b82f6 transparent #3b82f6 transparent !important;
+}
+
+html[data-dark-mode="true"] .swal2-loader {
+    border-color: #a78bfa transparent #a78bfa transparent !important;
+}
+
+.swal2-confirm {
+    background: rgba(59, 130, 246, 0.18) !important;
+    border: 1px solid rgba(59, 130, 246, 0.36) !important;
+    color: #1d4ed8 !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+}
+
+html[data-dark-mode="true"] .swal2-confirm {
+    background: rgba(139, 92, 246, 0.24) !important;
+    border: 1px solid rgba(167, 139, 250, 0.40) !important;
+    color: #ffffff !important;
+}
+
+.swal2-cancel {
+    background: rgba(15, 23, 42, 0.06) !important;
+    border: 1px solid rgba(15, 23, 42, 0.12) !important;
+    color: #334155 !important;
+    border-radius: 10px !important;
+    font-weight: 500 !important;
+    box-shadow: none !important;
+}
+
+html[data-dark-mode="true"] .swal2-cancel {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #cbd5e1 !important;
+}
