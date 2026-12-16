@@ -544,18 +544,6 @@
                     "
                 >
                     <span style="
-                        flex-shrink: 0;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        width: 1rem;
-                        height: 1rem;
-                        opacity: 0.6;
-                        color: currentColor;
-                    ">
-                        ${child.icon}
-                    </span>
-                    <span style="
                         flex: 1;
                         white-space: nowrap;
                         overflow: hidden;
@@ -764,7 +752,7 @@
             .sidebar-dropdown-btn.expanded {
                 background-color: var(--sidebar-hover-bg) !important;
                 color: var(--sidebar-active-color) !important;
-                border-left-color: var(--sidebar-active-color) !important;
+                border-left-color: transparent !important;
             }
 
             .sidebar-dropdown-btn .dropdown-arrow {
