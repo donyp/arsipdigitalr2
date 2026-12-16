@@ -78,6 +78,18 @@
             overflow-x: hidden;
         }
 
+        @keyframes loginBgDrift {
+            0% {
+                background-position: 0% 0%, 100% 0%, 60% 100%, 0% 50%;
+            }
+            50% {
+                background-position: 22% 14%, 78% 18%, 42% 82%, 50% 50%;
+            }
+            100% {
+                background-position: 10% 26%, 88% 8%, 74% 88%, 100% 50%;
+            }
+        }
+
         .login-container {
             position: relative;
             display: flex;
@@ -85,19 +97,23 @@
             width: 100%;
             overflow: hidden;
             background:
-                radial-gradient(circle at 12% 18%, rgba(59, 130, 246, 0.24) 0%, transparent 45%),
-                radial-gradient(circle at 86% 16%, rgba(99, 102, 241, 0.20) 0%, transparent 42%),
-                radial-gradient(circle at 72% 88%, rgba(14, 165, 233, 0.16) 0%, transparent 45%),
-                linear-gradient(135deg, #eff6ff 0%, #f8fafc 48%, #e0f2fe 100%);
+                radial-gradient(circle at 12% 18%, rgba(59, 130, 246, 0.34) 0%, transparent 48%),
+                radial-gradient(circle at 86% 16%, rgba(99, 102, 241, 0.26) 0%, transparent 45%),
+                radial-gradient(circle at 72% 88%, rgba(14, 165, 233, 0.24) 0%, transparent 48%),
+                linear-gradient(135deg, #dbeafe 0%, #eff6ff 48%, #bae6fd 100%);
+            background-size: 145% 145%, 145% 145%, 145% 145%, 140% 140%;
+            animation: loginBgDrift 20s ease-in-out infinite alternate;
             transition: background 0.35s ease;
         }
 
         html[data-dark-mode="true"] .login-container {
             background:
-                radial-gradient(circle at 14% 20%, rgba(59, 130, 246, 0.26) 0%, transparent 44%),
-                radial-gradient(circle at 85% 18%, rgba(139, 92, 246, 0.22) 0%, transparent 42%),
-                radial-gradient(circle at 60% 90%, rgba(37, 99, 235, 0.18) 0%, transparent 46%),
-                linear-gradient(140deg, #050814 0%, #091024 45%, #0c142c 100%);
+                radial-gradient(circle at 14% 20%, rgba(59, 130, 246, 0.38) 0%, transparent 48%),
+                radial-gradient(circle at 85% 18%, rgba(99, 102, 241, 0.30) 0%, transparent 45%),
+                radial-gradient(circle at 60% 90%, rgba(37, 99, 235, 0.28) 0%, transparent 50%),
+                linear-gradient(140deg, #070d22 0%, #0d1a3a 48%, #112654 100%);
+            background-size: 145% 145%, 145% 145%, 145% 145%, 140% 140%;
+            animation: loginBgDrift 20s ease-in-out infinite alternate;
         }
 
         .login-container::before {
@@ -552,24 +568,73 @@
             }
         }
 
-        /* SweetAlert2 Glass Dark Mode */
+        /* SweetAlert2 Frosted Glass Theme (Light & Dark Mode) */
+        .swal2-container {
+            backdrop-filter: blur(8px) !important;
+            -webkit-backdrop-filter: blur(8px) !important;
+        }
+
+        .swal2-popup {
+            background: rgba(248, 250, 252, 0.88) !important;
+            border: 1px solid rgba(15, 23, 42, 0.10) !important;
+            box-shadow: 0 24px 64px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+            backdrop-filter: blur(26px) saturate(165%) !important;
+            -webkit-backdrop-filter: blur(26px) saturate(165%) !important;
+            color: #0f172a !important;
+            border-radius: 24px !important;
+            padding: 28px 24px 24px !important;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+        }
+
+        .swal2-title {
+            color: #0f172a !important;
+            font-size: 19px !important;
+            font-weight: 700 !important;
+            letter-spacing: -0.015em !important;
+            margin-top: 6px !important;
+        }
+
+        .swal2-html-container {
+            color: #475569 !important;
+            font-size: 13.5px !important;
+            line-height: 1.55 !important;
+        }
+
+        .swal2-actions button.swal2-confirm {
+            background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+            color: #ffffff !important;
+            border-radius: 12px !important;
+            padding: 10px 24px !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            border: 1px solid rgba(255, 255, 255, 0.18) !important;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.30) !important;
+            transition: transform 0.15s ease, filter 0.18s ease !important;
+        }
+
+        .swal2-actions button.swal2-confirm:hover {
+            filter: brightness(1.08) !important;
+            transform: translateY(-1px) !important;
+        }
+
+        .swal2-timer-progress-bar {
+            background: linear-gradient(90deg, #22c55e, #3b82f6) !important;
+            height: 3px !important;
+        }
+
         html[data-dark-mode="true"] .swal2-popup {
-            background: rgba(15, 23, 42, 0.92) !important;
-            border: 1px solid rgba(255, 255, 255, 0.12) !important;
-            backdrop-filter: blur(20px) !important;
-            color: #f1f5f9 !important;
-            border-radius: 20px !important;
+            background: rgba(24, 28, 40, 0.88) !important;
+            border: 1px solid rgba(255, 255, 255, 0.13) !important;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+            color: #f8fafc !important;
         }
 
         html[data-dark-mode="true"] .swal2-title { color: #f8fafc !important; }
         html[data-dark-mode="true"] .swal2-html-container { color: #cbd5e1 !important; }
-        html[data-dark-mode="true"] .swal2-actions button {
-            background: #3b82f6 !important;
-            color: #ffffff !important;
-            border-radius: 10px !important;
-        }
-        html[data-dark-mode="true"] .swal2-actions button:hover {
-            background: #2563eb !important;
+
+        .swal2-popup.login-swal-error .swal2-actions button.swal2-confirm {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+            box-shadow: 0 6px 18px rgba(239, 68, 68, 0.30) !important;
         }
     </style>
 </head>
@@ -949,7 +1014,7 @@
                         title: errorTitle,
                         text: errorMessage,
                         confirmButtonText: buttonText,
-                        confirmButtonColor: '#ef4444',
+                        customClass: { popup: 'login-swal-error' },
                         allowOutsideClick: false
                     });
                 } else {
@@ -1145,7 +1210,7 @@
                     title: 'Token Salah!',
                     text: msg,
                     confirmButtonText: 'Coba Lagi',
-                    confirmButtonColor: '#ef4444',
+                    customClass: { popup: 'login-swal-error' },
                     allowOutsideClick: false
                 });
             } finally {

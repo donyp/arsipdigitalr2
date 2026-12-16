@@ -457,11 +457,13 @@ class AnnouncementNotification {
         const popup = document.getElementById('announcementPopup');
         if (popup.classList.contains('hidden')) {
             popup.classList.remove('hidden');
+            document.documentElement.style.overflow = 'hidden';
             document.body.style.overflow = 'hidden';
             this.loadAnnouncements();
         } else {
             popup.classList.add('hidden');
-            document.body.style.overflow = 'auto';
+            document.documentElement.style.overflow = '';
+            document.body.style.overflow = '';
         }
     }
 
