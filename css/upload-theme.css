@@ -19,6 +19,10 @@ html[data-dark-mode="true"] body {
     background: transparent !important;
 }
 
+#main-content > .p-8 {
+    padding: 16px 24px !important;
+}
+
 /* Transparent borderless page header matching Dashboard & Support */
 .gradient-header,
 .page-header,

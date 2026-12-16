@@ -820,7 +820,12 @@ class SPARouter {
                 .map(l => (l.getAttribute('href') || '').split('?')[0]);
             targetStylesheets.forEach(href => {
                 const cleanHref = href.split('?')[0];
-                if (!existingLinkHrefs.includes(cleanHref)) {
+                const existingSpaLink = Array.from(document.querySelectorAll('head link[data-spa-page-stylesheet]'))
+                    .find(l => (l.getAttribute('href') || '').split('?')[0] === cleanHref);
+                if (existingSpaLink) {
+                    // Move to end of <head> so it stays after newly injected <style data-spa-page-style>
+                    document.head.appendChild(existingSpaLink);
+                } else if (!existingLinkHrefs.includes(cleanHref)) {
                     const linkEl = document.createElement('link');
                     linkEl.rel = 'stylesheet';
                     linkEl.href = href;
