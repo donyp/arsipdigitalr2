@@ -266,6 +266,22 @@ function getCurrentUserRole() {
     return '';
 }
 
+const DEVELOPER_ROLE_SVG = (size = 12) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter" style="display:inline-block;vertical-align:-0.15em;flex-shrink:0;" aria-hidden="true"><polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/><line x1="14" y1="4" x2="10" y2="20"/></svg>`;
+
+function isDeveloperRole(rawRole) {
+    const k = String(rawRole || '').trim().toLowerCase();
+    return k === 'developer' || k === 'moderator';
+}
+
+function formatRoleHtml(rawRole, size = 12) {
+    const label = formatRoleLabel(rawRole);
+    if (!label) return '';
+    if (isDeveloperRole(rawRole)) {
+        return `<span style="display:inline-flex;align-items:center;gap:4px;"><span>${label}</span>${DEVELOPER_ROLE_SVG(size)}</span>`;
+    }
+    return label;
+}
+
 function updateDateRoleSubtitle(now = new Date()) {
     const el = document.getElementById('header-date-role');
     if (!el) return;
@@ -275,8 +291,11 @@ function updateDateRoleSubtitle(now = new Date()) {
         month: 'long',
         year: 'numeric'
     });
-    const roleLabel = getCurrentUserRole();
-    el.textContent = roleLabel ? `${dateStr} · ${roleLabel}` : dateStr;
+    const rawRole = (window.currentUser && window.currentUser.role) || (() => {
+        try { return JSON.parse(localStorage.getItem('user') || '{}').role || ''; } catch (_) { return ''; }
+    })();
+    const roleHtml = formatRoleHtml(rawRole, 12);
+    el.innerHTML = roleHtml ? `${dateStr} · ${roleHtml}` : dateStr;
 }
 
 function updateGreeting(hours) {
@@ -664,10 +683,11 @@ function initHeaderProfileWidget() {
         const avatarEl = document.getElementById('header-profile-avatar');
 
         if (nameEl) nameEl.textContent = shortName;
-        if (roleEl) roleEl.textContent = roleLabel;
+        if (roleEl) roleEl.innerHTML = formatRoleHtml(role, 11);
         if (ddNameEl) ddNameEl.textContent = displayName;
         if (ddSubEl) {
-            ddSubEl.textContent = user.zona_id ? `${roleLabel} · Zona ${user.zona_id}` : roleLabel;
+            const rHtml = formatRoleHtml(role, 11);
+            ddSubEl.innerHTML = user.zona_id ? `${rHtml} · Zona ${user.zona_id}` : rHtml;
         }
         if (avatarEl) {
             if (user.avatar && user.avatar !== 'null' && user.avatar !== 'undefined') {
@@ -870,7 +890,7 @@ function openUnifiedProfileModal(user, onAvatarUpdated) {
                 <h3 style="margin:0 0 6px;font-size:20px;font-weight:700;letter-spacing:-0.02em;color:var(--color-text-primary);">${displayName}</h3>
                 <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:9999px;font-size:11.5px;font-weight:400;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.28);color:#34d399;margin-bottom:20px;">
                     <span style="width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px rgba(34,197,94,0.8);"></span>
-                    <span>${roleLabel}</span>
+                    <span>${formatRoleHtml(user.role, 12)}</span>
                 </div>
 
                 <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:left;">
@@ -884,7 +904,7 @@ function openUnifiedProfileModal(user, onAvatarUpdated) {
                     </div>
                     <div class="upm-info-tile">
                         <div class="upm-info-label"><i class="fas fa-shield-alt" style="color:#34d399;"></i><span>Role</span></div>
-                        <div class="upm-info-value" title="${roleLabel}">${roleLabel}</div>
+                        <div class="upm-info-value" title="${roleLabel}">${formatRoleHtml(user.role, 12)}</div>
                     </div>
                     <div class="upm-info-tile">
                         <div class="upm-info-label"><i class="fas fa-calendar-alt" style="color:#fbbf24;"></i><span>Bergabung</span></div>

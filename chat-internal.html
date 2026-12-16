@@ -1046,6 +1046,15 @@
                             : escapeHtml(getInitials(item.name)));
                     const timeStr = item.lastAt ? formatShortTime(item.lastAt) : '';
 
+                    const devIconSvg = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter" style="display:inline-block;vertical-align:-0.12em;flex-shrink:0;" aria-hidden="true"><polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/><line x1="14" y1="4" x2="10" y2="20"/></svg>';
+                    const isDevRole = item.user && (item.user.role === 'developer' || item.user.role === 'moderator');
+                    const badgeHtml = item.badgeLabel
+                        ? `<span class="chat-zona-badge">${escapeHtml(item.badgeLabel)}${isDevRole && !item.user.zona_id ? ` ${devIconSvg}` : ''}</span>`
+                        : '';
+                    const subHtml = (!item.conv || !item.conv.last_message) && isDevRole && !item.user.zona_id
+                        ? `${escapeHtml(item.sub)} ${devIconSvg}`
+                        : escapeHtml(item.sub);
+
                     return `
                         <div class="chat-contact-item ${isActive ? 'active' : ''}" data-kind="${item.kind}" data-id="${escapeHtml(item.id)}">
                             <div class="chat-avatar-wrap">
@@ -1056,12 +1065,12 @@
                                 <div class="chat-contact-top">
                                     <div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;">
                                         <span class="chat-contact-name">${escapeHtml(item.name)}</span>
-                                        ${item.badgeLabel ? `<span class="chat-zona-badge">${escapeHtml(item.badgeLabel)}</span>` : ''}
+                                        ${badgeHtml}
                                     </div>
                                     ${timeStr ? `<span class="chat-contact-time">${timeStr}</span>` : ''}
                                 </div>
                                 <div class="chat-contact-sub-row">
-                                    <span class="chat-contact-sub">${escapeHtml(item.sub)}</span>
+                                    <span class="chat-contact-sub">${subHtml}</span>
                                     ${item.unread > 0 ? `<span class="chat-unread-pill">${item.unread}</span>` : ''}
                                 </div>
                             </div>
