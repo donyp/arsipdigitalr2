@@ -7,7 +7,7 @@
 function createUnifiedHeader(options = {}) {
     const {
         showSearch = true,
-        showRefresh = true,
+        showRefresh = false,
         showDarkMode = true,
         showMaintenance = true,
         showLogout = true,
@@ -62,8 +62,12 @@ function createUnifiedHeader(options = {}) {
                 </button>
                 ` : ''}
 
+                <button class="header-btn" id="header-marketing-logout-btn" title="Logout" onclick="typeof logout === 'function' && logout()" style="display: none;">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+
                 ${showMaintenance ? `
-                <button class="header-btn maintenance-btn" id="header-maintenance-btn" title="Maintenance Mode" onclick="goToMaintenance()">
+                <button class="header-btn maintenance-btn" id="header-maintenance-btn" title="Maintenance Mode" onclick="goToMaintenance()" style="display: none;">
                     <i class="fas fa-tools"></i>
                 </button>
                 ` : ''}
@@ -538,8 +542,8 @@ function goToMaintenance() {
     console.log('[Maintenance] Current user role:', userRole);
     console.log('[Maintenance] currentUser global:', typeof currentUser !== 'undefined' ? currentUser : 'undefined');
     
-    // Allow admin, super_admin, and moderator-equivalent roles
-    const allowedRoles = ['admin', 'super_admin', 'moderator', 'developer', 'admin_anka', 'it_support', 'marketing'];
+    // Maintenance mode: strictly Developer only
+    const allowedRoles = ['moderator', 'developer'];
     if (!userRole || !allowedRoles.includes(userRole)) {
         // Show styled alert with debug info
         showMaintenanceAccessDenied(userRole, debugInfo);
@@ -663,6 +667,27 @@ function initHeaderProfileWidget() {
     function applyUserToHeader(user) {
         if (!user) return;
         const role = String(user.role || '').toLowerCase();
+        if (role === 'marketing' || role === 'admin_zona') {
+            document.body.classList.add('no-sidebar-layout');
+        } else {
+            document.body.classList.remove('no-sidebar-layout');
+        }
+
+        const maintBtn = document.getElementById('header-maintenance-btn');
+        if (maintBtn) {
+            maintBtn.style.display = (role === 'developer' || role === 'moderator') ? 'inline-flex' : 'none';
+        }
+
+        const mktLogoutBtn = document.getElementById('header-marketing-logout-btn');
+        if (mktLogoutBtn) {
+            mktLogoutBtn.style.display = role === 'marketing' ? 'inline-flex' : 'none';
+        }
+
+        const annBtn = document.getElementById('announcementManageBtn');
+        if (annBtn && (role === 'marketing' || role === 'admin_anka')) {
+            annBtn.style.display = 'none';
+        }
+
         // Khusus akun super_admin dan role setara moderator
         const privilegedRoles = ['super_admin', 'moderator', 'developer', 'admin_anka', 'it_support', 'marketing'];
         if (!privilegedRoles.includes(role)) {

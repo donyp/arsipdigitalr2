@@ -589,6 +589,7 @@ function updateUserUI() {
 
     if (currentUser.role === 'admin_zona' || currentUser.role === 'marketing') {
         // Admin Zona & Marketing: Full-width, no sidebar
+        document.body.classList.add('no-sidebar-layout');
         if (sidebar) {
             sidebar.classList.add('hidden');
             sidebar.style.display = 'none';
