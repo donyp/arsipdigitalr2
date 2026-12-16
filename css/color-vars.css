@@ -123,9 +123,9 @@ html[data-dark-mode="true"] {
         radial-gradient(ellipse 58% 46% at 88% 8%, rgba(139, 68, 198, 0.48) 0%, rgba(88, 44, 132, 0.22) 45%, transparent 76%),
         radial-gradient(ellipse 68% 52% at 54% 96%, rgba(42, 108, 196, 0.50) 0%, rgba(25, 62, 118, 0.22) 48%, transparent 78%),
         linear-gradient(180deg, #161733 0%, #0d101b 46%, #0b0f1c 100%);
-    --ds-surface-card: rgba(34, 36, 44, 0.72);
-    --ds-surface-card-alt: rgba(38, 40, 49, 0.70);
-    --ds-surface-pill: rgba(44, 46, 56, 0.65);
+    --ds-surface-card: rgba(34, 36, 44, 0.54);
+    --ds-surface-card-alt: rgba(38, 40, 49, 0.52);
+    --ds-surface-pill: rgba(44, 46, 56, 0.50);
     --ds-surface-active: rgba(58, 60, 72, 0.78);
     --ds-border-subtle: rgba(255, 255, 255, 0.10);
     --ds-border-control: rgba(255, 255, 255, 0.12);
