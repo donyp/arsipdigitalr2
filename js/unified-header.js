@@ -769,7 +769,7 @@ function openUnifiedProfileModal(user, onAvatarUpdated) {
                 </div>
 
                 <h3 style="margin:0 0 4px;font-size:18px;font-weight:700;color:var(--color-text-primary);">${displayName}</h3>
-                <div style="display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:9999px;font-size:11.5px;font-weight:600;background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.30);color:#34d399;margin-bottom:18px;">
+                <div style="display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:9999px;font-size:11.5px;font-weight:400;background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.30);color:#34d399;margin-bottom:18px;">
                     <span style="width:6px;height:6px;border-radius:50%;background:#22c55e;"></span>
                     <span>${roleLabel}</span>
                 </div>
