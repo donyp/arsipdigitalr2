@@ -49,9 +49,13 @@ function isMissingTableError(err) {
 
 function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) {
     let useLocalFallback = false;
+    let supabaseChatReady = false;
+    let usersCache = { data: null, expiresAt: 0 };
+    const convMembersCache = new Map();
 
     async function checkSupabaseChatTables() {
         if (useLocalFallback || !supabase) return false;
+        if (supabaseChatReady) return true;
         try {
             const { error } = await supabase.from('chat_conversations').select('id').limit(1);
             if (error && isMissingTableError(error)) {
@@ -59,11 +63,39 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
                 useLocalFallback = true;
                 return false;
             }
-            return !error;
+            if (!error) {
+                supabaseChatReady = true;
+                return true;
+            }
+            return false;
         } catch (_) {
             useLocalFallback = true;
             return false;
         }
+    }
+
+    async function getConversationMemberIds(convId) {
+        const key = String(convId);
+        if (convMembersCache.has(key)) {
+            return convMembersCache.get(key);
+        }
+        let memberIds = [];
+        if (await checkSupabaseChatTables()) {
+            const { data } = await supabase
+                .from('chat_members')
+                .select('user_id')
+                .eq('conversation_id', key);
+            memberIds = (data || []).map((m) => String(m.user_id));
+        } else {
+            const store = readLocalStore();
+            memberIds = store.members
+                .filter((m) => String(m.conversation_id) === key)
+                .map((m) => String(m.user_id));
+        }
+        if (memberIds.length > 0) {
+            convMembersCache.set(key, memberIds);
+        }
+        return memberIds;
     }
 
     // Wire WS typing notifications to members of the conversation
@@ -75,19 +107,7 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
             const convId = String(msg.conversationId || '');
             if (!convId) return;
             try {
-                let memberIds = [];
-                if (await checkSupabaseChatTables()) {
-                    const { data } = await supabase
-                        .from('chat_members')
-                        .select('user_id')
-                        .eq('conversation_id', convId);
-                    memberIds = (data || []).map((m) => String(m.user_id));
-                } else {
-                    const store = readLocalStore();
-                    memberIds = store.members
-                        .filter((m) => String(m.conversation_id) === convId)
-                        .map((m) => String(m.user_id));
-                }
+                const memberIds = await getConversationMemberIds(convId);
                 const recipients = memberIds.filter((uid) => uid !== String(senderId));
                 wsServer.sendToUsers(recipients, {
                     type: 'chat:typing',
@@ -100,22 +120,27 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
         });
     };
 
-    // GET /api/chat/users — List all active users + online status
+    // GET /api/chat/users — List all active users + online status (cached 30s for instant load)
     app.get('/api/chat/users', authenticateToken, async (req, res) => {
         attachTyping();
         try {
-            const { data: users, error } = await supabase
-                .from('users')
-                .select('id, name, username, email, role, zona_id, toko_id, avatar, is_active')
-                .neq('is_active', false)
-                .order('name', { ascending: true });
+            let users = usersCache.data;
+            if (!users || Date.now() > usersCache.expiresAt) {
+                const { data, error } = await supabase
+                    .from('users')
+                    .select('id, name, username, email, role, zona_id, toko_id, avatar, is_active')
+                    .neq('is_active', false)
+                    .order('name', { ascending: true });
 
-            if (error) throw error;
+                if (error) throw error;
+                users = data || [];
+                usersCache = { data: users, expiresAt: Date.now() + 30000 };
+            }
 
             const wsServer = typeof getChatWs === 'function' ? getChatWs() : null;
             const onlineSet = new Set(wsServer ? wsServer.getOnlineUserIds() : []);
 
-            const list = (users || []).map((u) => ({
+            const list = users.map((u) => ({
                 id: String(u.id),
                 name: u.name || u.username || u.email || 'User',
                 username: u.username || '',
@@ -153,23 +178,24 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
                     (myMemberships || []).map((m) => [String(m.conversation_id), m.last_read_at])
                 );
 
-                const { data: convs, error: cErr } = await supabase
-                    .from('chat_conversations')
-                    .select('*')
-                    .in('id', convIds)
-                    .order('last_message_at', { ascending: false });
+                const [{ data: convs, error: cErr }, { data: allMembers }, { data: recentMsgs }] = await Promise.all([
+                    supabase
+                        .from('chat_conversations')
+                        .select('*')
+                        .in('id', convIds)
+                        .order('last_message_at', { ascending: false }),
+                    supabase
+                        .from('chat_members')
+                        .select('conversation_id, user_id, last_read_at')
+                        .in('conversation_id', convIds),
+                    supabase
+                        .from('chat_messages')
+                        .select('*')
+                        .in('conversation_id', convIds)
+                        .order('created_at', { ascending: false })
+                        .limit(300)
+                ]);
                 if (cErr) throw cErr;
-
-                const { data: allMembers } = await supabase
-                    .from('chat_members')
-                    .select('conversation_id, user_id, last_read_at')
-                    .in('conversation_id', convIds);
-
-                const { data: recentMsgs } = await supabase
-                    .from('chat_messages')
-                    .select('*')
-                    .in('conversation_id', convIds)
-                    .order('created_at', { ascending: false });
 
                 const result = (convs || []).map((c) => {
                     const cid = String(c.id);
@@ -517,12 +543,7 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
             let memberIds = [];
 
             if (await checkSupabaseChatTables()) {
-                const { data: members } = await supabase
-                    .from('chat_members')
-                    .select('user_id')
-                    .eq('conversation_id', convId);
-
-                memberIds = (members || []).map((m) => String(m.user_id));
+                memberIds = await getConversationMemberIds(convId);
                 if (!memberIds.includes(myId)) {
                     return res.status(403).json({ error: 'Anda bukan anggota percakapan ini.' });
                 }
@@ -539,18 +560,13 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
                     .single();
                 if (insErr) throw insErr;
 
-                await supabase
-                    .from('chat_conversations')
-                    .update({ last_message_at: nowIso })
-                    .eq('id', convId);
-
-                await supabase
-                    .from('chat_members')
-                    .update({ last_read_at: nowIso })
-                    .eq('conversation_id', convId)
-                    .eq('user_id', myId);
-
                 newMessage = inserted;
+
+                // Update timestamps asynchronously so WS + HTTP response return immediately
+                Promise.all([
+                    supabase.from('chat_conversations').update({ last_message_at: nowIso }).eq('id', convId),
+                    supabase.from('chat_members').update({ last_read_at: nowIso }).eq('conversation_id', convId).eq('user_id', myId)
+                ]).catch(() => {});
             } else {
                 const store = readLocalStore();
                 memberIds = store.members

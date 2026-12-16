@@ -981,101 +981,156 @@
                 input.style.height = 'auto';
                 sendTypingSignal(false);
 
+                // Optimistic UI: show message immediately without waiting for network round-trip
+                const tempId = 'temp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+                const nowIso = new Date().toISOString();
+                const optimisticMsg = {
+                    id: tempId,
+                    conversation_id: convId,
+                    sender_id: state.currentUserId,
+                    content,
+                    created_at: nowIso
+                };
+
+                if (!state.messagesByConv.has(String(convId))) state.messagesByConv.set(String(convId), []);
+                state.messagesByConv.get(String(convId)).push(optimisticMsg);
+                const conv = state.conversations.find((c) => String(c.id) === String(convId));
+                if (conv) {
+                    conv.last_message = optimisticMsg;
+                    conv.last_message_at = nowIso;
+                }
+                renderMessages();
+                renderContactList();
+
                 try {
-                    await apiFetch(`/api/chat/conversations/${convId}/messages`, {
+                    const res = await apiFetch(`/api/chat/conversations/${convId}/messages`, {
                         method: 'POST',
                         body: JSON.stringify({ content })
                     });
+                    if (res && res.message) {
+                        const arr = state.messagesByConv.get(String(convId)) || [];
+                        const realIdx = arr.findIndex((m) => String(m.id) === String(res.message.id));
+                        const tempIdx = arr.findIndex((m) => m.id === tempId);
+                        if (realIdx !== -1 && tempIdx !== -1) {
+                            arr.splice(tempIdx, 1);
+                        } else if (tempIdx !== -1) {
+                            arr[tempIdx] = res.message;
+                        }
+                        if (conv) {
+                            conv.last_message = res.message;
+                            conv.last_message_at = res.message.created_at;
+                        }
+                        renderMessages();
+                    }
                 } catch (err) {
                     console.error('[Chat] Send failed:', err.message);
                 }
             }
 
             function sendTypingSignal(isTyping) {
-                if (!state.ws || state.ws.readyState !== WebSocket.OPEN || !state.activeConversationId) return;
-                state.ws.send(JSON.stringify({
+                const ws = window.__globalChatWs || state.ws;
+                if (!ws || ws.readyState !== WebSocket.OPEN || !state.activeConversationId) return;
+                ws.send(JSON.stringify({
                     type: 'chat:typing',
                     conversationId: state.activeConversationId,
                     isTyping
                 }));
             }
 
+            function handleWsPayload(data) {
+                if (!data) return;
+                if (data.type === 'presence') {
+                    state.onlineUserIds = new Set((data.userIds || []).map(String));
+                    updateActiveHeader();
+                    renderContactList();
+                } else if (data.type === 'chat:message') {
+                    const cid = String(data.conversationId);
+                    const msg = data.message;
+                    if (!state.messagesByConv.has(cid)) state.messagesByConv.set(cid, []);
+                    const arr = state.messagesByConv.get(cid);
+                    // Replace matching optimistic temp message if present, else append if not duplicate
+                    const tempIdx = arr.findIndex(
+                        (m) => String(m.id).startsWith('temp-') && String(m.sender_id) === String(msg.sender_id) && m.content === msg.content
+                    );
+                    if (tempIdx !== -1) {
+                        arr[tempIdx] = msg;
+                    } else if (!arr.some((m) => String(m.id) === String(msg.id))) {
+                        arr.push(msg);
+                    }
+
+                    const conv = state.conversations.find((c) => String(c.id) === cid);
+                    if (!conv) {
+                        loadInitialData();
+                        return;
+                    }
+                    conv.last_message = msg;
+                    conv.last_message_at = msg.created_at;
+
+                    if (String(state.activeConversationId) === cid) {
+                        renderMessages();
+                        if (String(msg.sender_id) !== String(state.currentUserId)) {
+                            markAsRead(cid);
+                        }
+                    } else if (String(msg.sender_id) !== String(state.currentUserId)) {
+                        conv.unread_count = (conv.unread_count || 0) + 1;
+                    }
+                    renderContactList();
+                } else if (data.type === 'chat:typing') {
+                    const cid = String(data.conversationId);
+                    if (!state.typingUsersByConv.has(cid)) state.typingUsersByConv.set(cid, new Map());
+                    const tMap = state.typingUsersByConv.get(cid);
+                    if (data.isTyping) {
+                        tMap.set(String(data.userId), data.userName || 'User');
+                    } else {
+                        tMap.delete(String(data.userId));
+                    }
+                    if (String(state.activeConversationId) === cid) renderTypingIndicator();
+                } else if (data.type === 'chat:group_created') {
+                    const newConv = data.conversation;
+                    if (!state.conversations.some((c) => String(c.id) === String(newConv.id))) {
+                        state.conversations.unshift(newConv);
+                        renderContactList();
+                    }
+                }
+            }
+
             function connectWebSocket() {
+                const pill = document.getElementById('chatWsStatusPill');
+                const setPill = (online) => {
+                    if (!pill) return;
+                    pill.classList.toggle('offline', !online);
+                    pill.querySelector('span:last-child').textContent = online ? 'Live' : 'Reconnecting...';
+                };
+
+                // Listen to global presence/chat WS managed by auth.js
+                window.addEventListener('chat-ws-message', (e) => handleWsPayload(e.detail));
+                window.addEventListener('chat-ws-status', (e) => setPill(!!(e.detail && e.detail.online)));
+
+                if (Array.isArray(window.__chatOnlineUserIds)) {
+                    window.__chatOnlineUserIds.forEach((id) => state.onlineUserIds.add(String(id)));
+                    renderContactList();
+                }
+
+                if (window.__globalChatWs) {
+                    state.ws = window.__globalChatWs;
+                    setPill(window.__globalChatWs.readyState === WebSocket.OPEN);
+                    return;
+                }
+
                 const token = getToken();
                 if (!token) return;
                 const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
                 const wsUrl = `${proto}//${window.location.host}/ws/chat?token=${encodeURIComponent(token)}`;
-                const pill = document.getElementById('chatWsStatusPill');
-
                 try {
                     const ws = new WebSocket(wsUrl);
                     state.ws = ws;
-
-                    ws.onopen = () => {
-                        if (pill) {
-                            pill.classList.remove('offline');
-                            pill.querySelector('span:last-child').textContent = 'Live';
-                        }
-                    };
-
+                    window.__globalChatWs = ws;
+                    ws.onopen = () => setPill(true);
                     ws.onmessage = (evt) => {
-                        try {
-                            const data = JSON.parse(evt.data);
-                            if (data.type === 'presence') {
-                                state.onlineUserIds = new Set((data.userIds || []).map(String));
-                                updateActiveHeader();
-                                renderContactList();
-                            } else if (data.type === 'chat:message') {
-                                const cid = String(data.conversationId);
-                                const msg = data.message;
-                                if (!state.messagesByConv.has(cid)) state.messagesByConv.set(cid, []);
-                                const arr = state.messagesByConv.get(cid);
-                                if (!arr.some((m) => String(m.id) === String(msg.id))) {
-                                    arr.push(msg);
-                                }
-
-                                let conv = state.conversations.find((c) => String(c.id) === cid);
-                                if (!conv) {
-                                    loadInitialData();
-                                    return;
-                                }
-                                conv.last_message = msg;
-                                conv.last_message_at = msg.created_at;
-
-                                if (String(state.activeConversationId) === cid) {
-                                    renderMessages();
-                                    if (String(msg.sender_id) !== String(state.currentUserId)) {
-                                        markAsRead(cid);
-                                    }
-                                } else if (String(msg.sender_id) !== String(state.currentUserId)) {
-                                    conv.unread_count = (conv.unread_count || 0) + 1;
-                                }
-                                renderContactList();
-                            } else if (data.type === 'chat:typing') {
-                                const cid = String(data.conversationId);
-                                if (!state.typingUsersByConv.has(cid)) state.typingUsersByConv.set(cid, new Map());
-                                const tMap = state.typingUsersByConv.get(cid);
-                                if (data.isTyping) {
-                                    tMap.set(String(data.userId), data.userName || 'User');
-                                } else {
-                                    tMap.delete(String(data.userId));
-                                }
-                                if (String(state.activeConversationId) === cid) renderTypingIndicator();
-                            } else if (data.type === 'chat:group_created') {
-                                const newConv = data.conversation;
-                                if (!state.conversations.some((c) => String(c.id) === String(newConv.id))) {
-                                    state.conversations.unshift(newConv);
-                                    renderContactList();
-                                }
-                            }
-                        } catch (_) {}
+                        try { handleWsPayload(JSON.parse(evt.data)); } catch (_) {}
                     };
-
                     ws.onclose = () => {
-                        if (pill) {
-                            pill.classList.add('offline');
-                            pill.querySelector('span:last-child').textContent = 'Reconnecting...';
-                        }
+                        setPill(false);
                         clearTimeout(state.wsReconnectTimer);
                         state.wsReconnectTimer = setTimeout(connectWebSocket, 3000);
                     };

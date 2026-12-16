@@ -622,3 +622,56 @@ function getZoneLabel(zonaId) {
     }
     return `Zona ${zonaId}`;
 }
+
+// ---- Global Realtime Presence WebSocket (/ws/chat) ----
+// Keeps every logged-in user marked "Online" (green dot) across all pages in real-time
+(function initGlobalChatPresence() {
+    if (typeof window === 'undefined' || window.__globalChatPresenceInit) return;
+    const p = window.location.pathname || '';
+    if (p === '/' || p === '/login' || p === '/forgot-password' || p === '/reset-password') return;
+
+    const getJwt = () => localStorage.getItem('jwt_token') || localStorage.getItem('token') || '';
+    if (!getJwt()) return;
+
+    window.__globalChatPresenceInit = true;
+    window.__chatOnlineUserIds = window.__chatOnlineUserIds || [];
+
+    function connect() {
+        const token = getJwt();
+        if (!token) return;
+        const existing = window.__globalChatWs;
+        if (existing && (existing.readyState === WebSocket.OPEN || existing.readyState === WebSocket.CONNECTING)) {
+            return;
+        }
+        try {
+            const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const ws = new WebSocket(`${proto}//${window.location.host}/ws/chat?token=${encodeURIComponent(token)}`);
+            window.__globalChatWs = ws;
+
+            ws.onopen = () => {
+                window.dispatchEvent(new CustomEvent('chat-ws-status', { detail: { online: true } }));
+            };
+
+            ws.onmessage = (evt) => {
+                try {
+                    const data = JSON.parse(evt.data);
+                    if (data && data.type === 'presence' && Array.isArray(data.userIds)) {
+                        window.__chatOnlineUserIds = data.userIds.map(String);
+                    }
+                    window.dispatchEvent(new CustomEvent('chat-ws-message', { detail: data }));
+                } catch (_) {}
+            };
+
+            ws.onclose = () => {
+                window.dispatchEvent(new CustomEvent('chat-ws-status', { detail: { online: false } }));
+                setTimeout(connect, 3000);
+            };
+        } catch (_) {}
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', connect);
+    } else {
+        connect();
+    }
+})();
