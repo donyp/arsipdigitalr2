@@ -178,16 +178,16 @@
     // UNIFIED SIZING - ALL ITEMS IDENTICAL
     // ============================================================
     const STYLES = {
-        // Menu item sizing
-        menuItemHeight: '2.5rem',           // Fixed height for all items
-        menuItemPadding: '0.6rem 0.8rem',   // Uniform padding
-        menuItemGap: '0.8rem',               // Space between icon and text
-        menuItemFontSize: '0.875rem',        // 14px
-        submenuItemFontSize: '0.8125rem',    // 13px (lebih kecil dari parent)
-        menuItemLineHeight: '1',             // No extra spacing
+        // Menu item sizing (compact proportions matching reference)
+        menuItemHeight: '2.2rem',           // ~35px
+        menuItemPadding: '0.45rem 0.7rem',  // Compact padding
+        menuItemGap: '0.65rem',             // Space between icon and text
+        menuItemFontSize: '0.8125rem',      // 13px
+        submenuItemFontSize: '0.75rem',     // 12px (smaller than parent)
+        menuItemLineHeight: '1',            // No extra spacing
         
         // Icon sizing
-        iconSize: '1.2rem',                  // 19.2px
+        iconSize: '1rem',                   // 16px
         
         // Colors (Dark Navy Translucent Floating Sidebar Reference)
         bgColor: 'rgba(17, 21, 30, 0.52)',
@@ -262,12 +262,14 @@
                 position: fixed;
                 top: 12px;
                 left: 12px;
-                width: 15.25rem;
+                width: 13.25rem;
                 height: calc(100vh - 24px);
                 background: ${colors.bgGradient || colors.bgColor};
-                border: 1px solid rgba(255, 255, 255, 0.08);
-                border-radius: 20px;
-                box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+                backdrop-filter: blur(18px) saturate(145%);
+                -webkit-backdrop-filter: blur(18px) saturate(145%);
+                border: 1px solid rgba(255, 255, 255, 0.09);
+                border-radius: 18px;
+                box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 32px rgba(0, 0, 0, 0.35);
                 display: flex;
                 flex-direction: column;
                 z-index: 1000;
@@ -276,26 +278,26 @@
             ">
                 <!-- Brand with ANKA Logo Pill -->
                 <div style="
-                    padding: 1.1rem 0.9rem 0.9rem;
+                    padding: 0.85rem 0.85rem 0.5rem;
                     border-bottom: none;
                     flex-shrink: 0;
-                    height: 84px;
+                    height: 68px;
                     display: flex;
                     align-items: center;
                     justify-content: center;
                 ">
                     <div style="
-                        width: 184px;
-                        height: 50px;
+                        width: 152px;
+                        height: 40px;
                         border-radius: 9999px;
                         background: #ffffff;
                         display: flex;
                         align-items: center;
                         justify-content: center;
-                        padding: 4px 14px;
+                        padding: 4px 12px;
                     ">
-                        <div class="logo-anka-light" style="width:140px;height:42px;background-size:contain;background-repeat:no-repeat;background-position:center;display:block;"></div>
-                        <div class="logo-anka-dark" style="width:140px;height:42px;background-size:contain;background-repeat:no-repeat;background-position:center;display:none;"></div>
+                        <div class="logo-anka-light" style="width:116px;height:32px;background-size:contain;background-repeat:no-repeat;background-position:center;display:block;"></div>
+                        <div class="logo-anka-dark" style="width:116px;height:32px;background-size:contain;background-repeat:no-repeat;background-position:center;display:none;"></div>
                     </div>
                 </div>
 
@@ -304,17 +306,17 @@
                     flex: 1;
                     overflow-y: auto;
                     overflow-x: hidden;
-                    padding: 0.8rem 0.6rem;
+                    padding: 0.55rem 0.55rem;
                     display: flex;
                     flex-direction: column;
-                    gap: 0.4rem;
+                    gap: 0.25rem;
                 ">
                     ${menuHTML}
                 </nav>
 
                 <!-- Footer Logout -->
                 <div style="
-                    padding: 0.75rem 0.75rem;
+                    padding: 0.65rem 0.65rem;
                     border-top: none;
                     flex-shrink: 0;
                     display: flex;
@@ -322,15 +324,15 @@
                 ">
                     <button onclick="logout()" title="Logout" style="
                         flex: 1;
-                        min-height: 44px;
-                        padding: 0.6rem 0.9rem;
+                        min-height: 38px;
+                        padding: 0.5rem 0.8rem;
                         background-color: transparent;
                         color: #e2e8f0;
                         border: 1px solid rgba(255, 255, 255, 0.12);
                         border-radius: 9999px;
                         cursor: pointer;
                         font-weight: 500;
-                        font-size: 0.875rem;
+                        font-size: 0.8125rem;
                         display: flex;
                         align-items: center;
                         justify-content: center;
@@ -920,7 +922,7 @@
             .sidebar-dropdown-content::before {
                 content: '';
                 position: absolute;
-                left: 1.4rem;
+                left: 1.2rem;
                 top: 6px;
                 bottom: 6px;
                 width: 1px;
@@ -943,7 +945,7 @@
             /* Indikator aktif submenu: bar vertikal #a78bfa nempel di rail & meluncur halus atas-bawah */
             .sidebar-rail-indicator {
                 position: absolute;
-                left: calc(1.4rem - 1px);
+                left: calc(1.2rem - 1px);
                 top: 0;
                 width: 3px;
                 height: 18px;
@@ -957,8 +959,8 @@
             }
 
             #main-content {
-                margin-left: 16rem;
-                width: calc(100% - 16rem);
+                margin-left: 14rem;
+                width: calc(100% - 14rem);
                 box-sizing: border-box;
                 transition: all 0.3s ease;
             }
@@ -1044,8 +1046,8 @@
     function adjustMainContent() {
         const mainContent = document.getElementById('main-content');
         if (mainContent) {
-            mainContent.style.marginLeft = '16rem';
-            mainContent.style.width = 'calc(100% - 16rem)';
+            mainContent.style.marginLeft = '14rem';
+            mainContent.style.width = 'calc(100% - 14rem)';
             mainContent.style.boxSizing = 'border-box';
             mainContent.style.transition = 'all 300ms ease';
             

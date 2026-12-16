@@ -27,8 +27,8 @@ html.dark-mode {
 /* Main Header Container - scrolls naturally with page above #app */
 #unified-header {
     position: relative;
-    margin-left: 16rem;
-    width: calc(100% - 16rem);
+    margin-left: 14rem;
+    width: calc(100% - 14rem);
     z-index: 20;
     background: transparent;
     border-bottom: none;
