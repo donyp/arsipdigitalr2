@@ -51,6 +51,24 @@
                 position: relative !important;
             }
 
+            /* Light, crisp Inter weight matching reference sidebar */
+            .sidebar-nav {
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+            }
+
+            .sidebar-item > span:last-child,
+            .sidebar-dropdown-btn > span:nth-child(2),
+            .sidebar-child-item > span:last-child {
+                font-weight: 400 !important;
+                letter-spacing: -0.01em;
+            }
+
+            .sidebar-item.active > span:last-child,
+            .sidebar-child-item.active > span:last-child {
+                font-weight: 500 !important;
+            }
+
             /* ANKA sidebar logo dark mode toggle */
             html[data-dark-mode="true"] .logo-anka-light { display: none !important; }
             html[data-dark-mode="true"] .logo-anka-dark  { display: block !important; }
