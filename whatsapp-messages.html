@@ -26,18 +26,20 @@
         }
         
         html[data-dark-mode="true"] {
-            --color-bg-primary: #0f172a;
-            --color-bg-secondary: #1e293b;
-            --color-bg-tertiary: #334155;
-            --color-text-primary: #f1f5f9;
-            --color-text-secondary: #cbd5e1;
-            --color-border: #475569;
+            --color-bg-primary: transparent;
+            --color-bg-secondary: var(--ds-surface-card, rgba(20, 23, 34, 0.46));
+            --color-bg-tertiary: var(--ds-surface-pill, rgba(30, 33, 46, 0.54));
+            --color-text-primary: #f8fafc;
+            --color-text-secondary: #94a3b8;
+            --color-border: rgba(255, 255, 255, 0.09);
         }
         
         body {
-            background: var(--color-bg-primary);
+            background: var(--ds-canvas-gradient, var(--color-bg-primary));
+            background-attachment: fixed;
             color: var(--color-text-primary);
             transition: background 0.3s, color 0.3s;
+            font-family: var(--ds-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
         }
         
         /* Dark mode styling */
@@ -87,9 +89,11 @@
         }
 
         html[data-dark-mode="true"] .glass-card {
-            background: rgba(30, 41, 59, 0.95);
-            border: 1px solid rgba(148, 163, 184, 0.1);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+            background: var(--ds-surface-card, rgba(20, 23, 34, 0.46)) !important;
+            backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%)) !important;
+            -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%)) !important;
+            border: 1px solid rgba(255, 255, 255, 0.09) !important;
+            box-shadow: var(--ds-glass-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.22)) !important;
         }
 
         .glass-card:hover {
@@ -98,7 +102,8 @@
         }
 
         html[data-dark-mode="true"] .glass-card:hover {
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            border-color: rgba(255, 255, 255, 0.14) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 28px rgba(0, 0, 0, 0.32) !important;
         }
 
         /* STAT CARDS */
@@ -107,49 +112,50 @@
             overflow: hidden;
         }
 
-        /* TAB STYLING - MODERN */
+        /* TAB STYLING - MODERN GLASS */
         .tab-container {
-            background: var(--color-bg-secondary);
-            border-radius: 16px;
-            padding: 6px;
+            background: var(--ds-surface-card, rgba(20, 23, 34, 0.46));
+            backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+            -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 14px;
+            padding: 5px;
             display: inline-flex;
             gap: 4px;
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+            box-shadow: var(--ds-glass-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.22));
         }
 
         .tab-btn {
-            padding: 12px 24px;
+            padding: 10px 20px;
             font-size: 14px;
-            font-weight: 600;
-            border: none;
+            font-weight: 500;
+            border: 1px solid transparent;
             background: transparent;
             cursor: pointer;
             display: flex;
             align-items: center;
             gap: 8px;
-            transition: all 0.3s ease;
+            transition: all 0.22s ease;
             position: relative;
             color: var(--color-text-secondary);
-            border-radius: 12px;
+            border-radius: 10px;
         }
 
         .tab-btn:hover {
             color: var(--color-text-primary);
-            background: rgba(0, 0, 0, 0.03);
-        }
-
-        html[data-dark-mode="true"] .tab-btn:hover {
             background: rgba(255, 255, 255, 0.05);
         }
 
-        .tab-active {
-            color: #fff !important;
-            background: var(--gradient-primary) !important;
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        html[data-dark-mode="true"] .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.06);
         }
 
-        html[data-dark-mode="true"] .tab-active {
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.6);
+        .tab-active {
+            color: #ffffff !important;
+            font-weight: 600;
+            background: rgba(139, 92, 246, 0.24) !important;
+            border: 1px solid rgba(167, 139, 250, 0.36) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 14px rgba(139, 92, 246, 0.18) !important;
         }
 
         .tab-content {
@@ -175,9 +181,71 @@
         }
 
         html[data-dark-mode="true"] .message-box {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.05) 100%);
-            border-left-color: #10b981;
-            color: var(--color-text-primary) !important;
+            background: rgba(11, 14, 22, 0.52) !important;
+            border: 1px solid rgba(255, 255, 255, 0.07) !important;
+            border-left: 3px solid rgba(52, 211, 153, 0.55) !important;
+            color: #e2e8f0 !important;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25) !important;
+        }
+
+        .message-box::-webkit-scrollbar {
+            width: 6px;
+        }
+        .message-box::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .message-box::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.16);
+            border-radius: 9999px;
+        }
+        .message-box::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        /* Glass Action Buttons */
+        .wa-btn-glass {
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+        }
+        .wa-btn-glass:active {
+            transform: scale(0.97);
+        }
+        .wa-btn-primary {
+            background: rgba(139, 92, 246, 0.18);
+            border: 1px solid rgba(167, 139, 250, 0.34);
+            color: #c4b5fd;
+        }
+        .wa-btn-primary:hover {
+            background: rgba(139, 92, 246, 0.28);
+            border-color: rgba(167, 139, 250, 0.5);
+            color: #ffffff;
+        }
+        .wa-btn-success {
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(52, 211, 153, 0.30);
+            color: #6ee7b7;
+        }
+        .wa-btn-success:hover {
+            background: rgba(16, 185, 129, 0.26);
+            border-color: rgba(52, 211, 153, 0.48);
+            color: #ffffff;
+        }
+        .wa-btn-danger {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(248, 113, 113, 0.30);
+            color: #fca5a5;
+        }
+        .wa-btn-danger:hover {
+            background: rgba(239, 68, 68, 0.25);
+            border-color: rgba(248, 113, 113, 0.48);
+            color: #ffffff;
         }
 
         html[data-dark-mode="true"] .message-box * {
@@ -271,24 +339,23 @@
 
         <!-- Main Content -->
         <div id="main-content" style="flex: 1; min-width: 0; transition: all 300ms ease; display: flex; flex-direction: column;">
-            <!-- Header with gradient -->
-            <div class="bg-white sticky top-0 z-30 shadow-lg border-b border-gray-100" style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);">
-                <div class="px-6 py-6">
-                    <div class="flex items-center justify-between">
+            <!-- Clean Transparent Header matching Dashboard -->
+            <div class="px-6 pt-5 pb-2">
+                <div class="flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(139, 92, 246, 0.16); border: 1px solid rgba(167, 139, 250, 0.28); color: #a78bfa; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px;">
+                            <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                        </div>
                         <div>
-                            <h2 class="text-xs font-black text-gray-400 uppercase tracking-widest mb-2">WhatsApp Notifications</h2>
-                            <h1 class="text-3xl font-black text-gray-900 flex items-center gap-3">
-                                <span class="text-4xl">💬</span>
-                                <span>Pesan WhatsApp</span>
-                            </h1>
-                            <p class="text-gray-600 font-medium mt-2">Salin dan kirim notifikasi per zona dengan mudah</p>
+                            <h1 class="text-2xl font-bold text-gray-900" style="letter-spacing: -0.02em;">Pesan WhatsApp</h1>
+                            <p class="text-gray-600 text-sm mt-0.5">Salin dan kirim notifikasi per zona dengan mudah</p>
                         </div>
-                        <div class="flex items-center gap-3">
-                            <button onclick="loadMessages()" class="btn-modern px-6 py-3 bg-gradient-primary text-white font-bold rounded-xl shadow-lg hover:shadow-xl flex items-center gap-2">
-                                <i class="fas fa-sync-alt"></i>
-                                <span>Refresh</span>
-                            </button>
-                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="loadMessages()" class="wa-btn-glass wa-btn-primary px-4 py-2.5">
+                            <i class="fas fa-sync-alt"></i>
+                            <span>Refresh</span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -445,7 +512,7 @@
                 } else {
                     html += `
                     <div class="flex justify-end mb-4">
-                        <button class="btn-mark-all bg-gradient-primary text-white font-bold py-2.5 px-5 rounded-xl shadow-lg hover:shadow-xl text-sm flex items-center justify-center gap-2">
+                        <button class="btn-mark-all wa-btn-glass wa-btn-primary py-2.5 px-5">
                             <i class="fas fa-check-double"></i>
                             <span>Tandai Semua Terkirim</span>
                         </button>
@@ -562,30 +629,30 @@
                     ? new Date(msg.sent_at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
                     : '';
                 channelBadge = `
-                    <span class="status-badge bg-green-500 text-white" style="margin-top:4px;">
+                    <span class="status-badge" style="margin-top:4px; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.30); color: #6ee7b7;">
                         <i class="fas fa-check-double"></i> ${viaLabel}
                         ${sentTime ? `<span style="opacity:0.85;font-weight:500;"> • ${sentTime}</span>` : ''}
                     </span>`;
             }
             
             return `
-                <div class="glass-card rounded-2xl p-6 transition-all duration-300">
+                <div class="glass-card rounded-2xl p-5 transition-all duration-300">
                     <!-- Header: Zona name + Status -->
-                    <div class="flex items-start justify-between mb-5">
+                    <div class="flex items-start justify-between mb-4">
                         <div class="flex items-center gap-3">
-                            <div class="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center shadow-lg flex-shrink-0">
-                                <i class="fas fa-map-marker-alt text-xl text-white"></i>
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background: rgba(139, 92, 246, 0.16); border: 1px solid rgba(167, 139, 250, 0.28); color: #a78bfa;">
+                                <i class="fas fa-map-marker-alt text-base"></i>
                             </div>
                             <div>
-                                <h3 class="text-lg font-black text-gray-900">${zonaName}</h3>
-                                <p class="text-xs text-gray-500 font-medium mt-1">
+                                <h3 class="text-base font-bold text-gray-900">${zonaName}</h3>
+                                <p class="text-xs text-gray-500 font-medium mt-0.5">
                                     <i class="fas fa-clock mr-1"></i>
                                     ${msg.created_at ? new Date(msg.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'N/A'}
                                 </p>
                             </div>
                         </div>
                         <div class="text-right">
-                            <span class="status-badge ${isPending ? 'bg-blue-500 text-white' : 'bg-green-500 text-white'}">
+                            <span class="status-badge" style="${isPending ? 'background: rgba(59, 130, 246, 0.16); border: 1px solid rgba(96, 165, 250, 0.30); color: #93c5fd;' : 'background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.30); color: #6ee7b7;'}">
                                 ${isPending ? '<i class="fas fa-hourglass-half"></i> Aktif' : '<i class="fas fa-check-double"></i> Terkirim'}
                             </span>
                             ${channelBadge}
@@ -593,23 +660,23 @@
                     </div>
 
                     <!-- Message Box -->
-                    <div class="message-box rounded-xl p-4 mb-5 font-mono text-sm whitespace-pre-wrap text-gray-800 shadow-inner" style="max-height: 200px; overflow-y: auto;">
+                    <div class="message-box rounded-xl p-4 mb-4 font-mono text-sm whitespace-pre-wrap text-gray-800" style="max-height: 200px; overflow-y: auto;">
 ${msg.message || 'N/A'}
                     </div>
 
                     <!-- Action Buttons -->
-                    <div class="flex gap-3 flex-wrap">
-                        <button class="btn-copy btn-modern flex-1 bg-gradient-success text-white font-bold py-3 px-5 rounded-xl shadow-lg hover:shadow-xl text-sm flex items-center justify-center gap-2" style="min-width:170px;" data-msg-id="${msg.id}" data-message="${escapeHtml(msg.message)}">
-                            <i class="fas fa-copy text-lg"></i>
+                    <div class="flex gap-2.5 flex-wrap">
+                        <button class="btn-copy wa-btn-glass wa-btn-success flex-1 py-2.5 px-4" style="min-width:150px;" data-msg-id="${msg.id}" data-message="${escapeHtml(msg.message)}">
+                            <i class="fas fa-copy"></i>
                             <span>Salin Pesan</span>
                         </button>
                         ${isPending ? `
-                        <button class="btn-mark btn-modern flex-1 bg-gradient-primary text-white font-bold py-3 px-5 rounded-xl shadow-lg hover:shadow-xl text-sm flex items-center justify-center gap-2" style="min-width:170px;" data-msg-id="${msg.id}">
-                            <i class="fas fa-check-double text-lg"></i>
+                        <button class="btn-mark wa-btn-glass wa-btn-primary flex-1 py-2.5 px-4" style="min-width:150px;" data-msg-id="${msg.id}">
+                            <i class="fas fa-check-double"></i>
                             <span>Tandai Terkirim</span>
                         </button>` : ''}
-                        <button class="btn-delete btn-modern bg-gradient-danger text-white font-bold py-3 px-5 rounded-xl shadow-lg hover:shadow-xl text-sm flex items-center justify-center gap-2" data-msg-id="${msg.id}">
-                            <i class="fas fa-trash text-lg"></i>
+                        <button class="btn-delete wa-btn-glass wa-btn-danger py-2.5 px-4" data-msg-id="${msg.id}">
+                            <i class="fas fa-trash-alt"></i>
                             <span>Hapus</span>
                         </button>
                     </div>
