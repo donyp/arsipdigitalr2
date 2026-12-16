@@ -7,11 +7,13 @@ const WebSocket = require('ws');
 const jwt = require('jsonwebtoken');
 
 class ChatWebSocketServer {
-    constructor(httpServer, jwtSecret) {
-        this.wss = new WebSocket.Server({
-            server: httpServer,
-            path: '/ws/chat'
-        });
+    constructor(httpServer, jwtSecret, options = {}) {
+        this.wss = options.noServer
+            ? new WebSocket.Server({ noServer: true })
+            : new WebSocket.Server({
+                server: httpServer,
+                path: '/ws/chat'
+            });
         this.jwtSecret = jwtSecret;
         // Map<userId, Set<WebSocket>>
         this.userSockets = new Map();

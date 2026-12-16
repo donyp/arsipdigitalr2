@@ -9002,7 +9002,7 @@ app.post('/api/whatsapp/delete-invoice-message', authenticateToken, async (req, 
         // ============================================================
         try {
             const MaintenanceWebSocketServer = require('./websocket-maintenance');
-            const maintenanceWs = new MaintenanceWebSocketServer(server, JWT_SECRET);
+            const maintenanceWs = new MaintenanceWebSocketServer(server, JWT_SECRET, { noServer: true });
             console.log('[WebSocket] Maintenance WebSocket server initialized');
             global.maintenanceWebSocket = maintenanceWs;
         } catch (err) {
@@ -9011,12 +9011,32 @@ app.post('/api/whatsapp/delete-invoice-message', authenticateToken, async (req, 
 
         try {
             const ChatWebSocketServer = require('./websocket-chat');
-            const chatWs = new ChatWebSocketServer(server, JWT_SECRET);
+            const chatWs = new ChatWebSocketServer(server, JWT_SECRET, { noServer: true });
             console.log('[WebSocket] Chat WebSocket server initialized at /ws/chat');
             global.chatWebSocket = chatWs;
         } catch (err) {
             console.error('[WebSocket] Failed to initialize chat WebSocket server:', err.message);
         }
+
+        // Unified HTTP->WebSocket upgrade router so /ws/maintenance and /ws/chat never conflict
+        server.on('upgrade', (request, socket, head) => {
+            let pathname = '';
+            try {
+                pathname = new URL(request.url, 'http://localhost').pathname;
+            } catch (_) {}
+
+            if (pathname === '/ws/maintenance' && global.maintenanceWebSocket && global.maintenanceWebSocket.wss) {
+                global.maintenanceWebSocket.wss.handleUpgrade(request, socket, head, (ws) => {
+                    global.maintenanceWebSocket.wss.emit('connection', ws, request);
+                });
+            } else if (pathname === '/ws/chat' && global.chatWebSocket && global.chatWebSocket.wss) {
+                global.chatWebSocket.wss.handleUpgrade(request, socket, head, (ws) => {
+                    global.chatWebSocket.wss.emit('connection', ws, request);
+                });
+            } else {
+                socket.destroy();
+            }
+        });
 
         try {
             const registerChatEndpoints = require('./chat-endpoints');

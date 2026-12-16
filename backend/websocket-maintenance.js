@@ -9,11 +9,13 @@ const fs = require('fs');
 const path = require('path');
 
 class MaintenanceWebSocketServer {
-    constructor(httpServer, jwtSecret) {
-        this.wss = new WebSocket.Server({ 
-            server: httpServer,
-            path: '/ws/maintenance'
-        });
+    constructor(httpServer, jwtSecret, options = {}) {
+        this.wss = options.noServer
+            ? new WebSocket.Server({ noServer: true })
+            : new WebSocket.Server({
+                server: httpServer,
+                path: '/ws/maintenance'
+            });
         this.jwtSecret = jwtSecret;
         this.connectedClients = new Map(); // Map of clientId -> { ws, email, role, connectedAt }
         this.maintenanceStatusPath = path.join(__dirname, '..', 'data', 'maintenance-status.json');
