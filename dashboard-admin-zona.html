@@ -2681,8 +2681,11 @@
                         </span>
                     </div>
                     <input type="file" id="profileAvatarFileInput" accept="image/png,image/jpeg,.png,.jpg,.jpeg" style="display: none;">
-                    <button type="button" onclick="document.getElementById('profileAvatarFileInput').click()" style="margin-bottom: 6px; background: var(--az-glass-bg-soft); border: 1px solid var(--az-glass-border-subtle); color: var(--az-text-muted); font-size: 10.5px; font-weight: 600; padding: 3px 10px; border-radius: 9999px; cursor: pointer;">
+                    <button type="button" onclick="document.getElementById('profileAvatarFileInput').click()" style="margin-bottom: 5px; background: var(--az-glass-bg-soft); border: 1px solid var(--az-glass-border-subtle); color: var(--az-text-muted); font-size: 10.5px; font-weight: 600; padding: 3px 10px; border-radius: 9999px; cursor: pointer;">
                         Ubah Foto
+                    </button>
+                    <button type="button" id="deleteAvatarBtn" onclick="deleteProfileAvatar()" style="display: none; margin-bottom: 8px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(248, 113, 113, 0.30); color: #f87171; font-size: 10.5px; font-weight: 600; padding: 3px 10px; border-radius: 9999px; cursor: pointer;">
+                        Hapus Foto
                     </button>
                     <h2 class="profile-name" id="profileName">Admin</h2>
                     <span class="profile-role" id="profileRole">Admin</span>
@@ -5932,6 +5935,7 @@
 
         function renderProfileAvatar(avatarUrl, initial) {
             const avatarEl = document.getElementById('profileAvatar');
+            const deleteBtn = document.getElementById('deleteAvatarBtn');
             if (!avatarEl) return;
             const fallbackInitial = initial || 'A';
             if (avatarUrl && typeof avatarUrl === 'string' && avatarUrl !== 'null' && avatarUrl !== 'undefined') {
@@ -5941,13 +5945,52 @@
                 img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;';
                 img.onerror = () => {
                     avatarEl.textContent = fallbackInitial;
+                    if (deleteBtn) deleteBtn.style.display = 'none';
                 };
                 avatarEl.innerHTML = '';
                 avatarEl.appendChild(img);
+                if (deleteBtn) deleteBtn.style.display = 'inline-block';
             } else {
                 avatarEl.textContent = fallbackInitial;
+                if (deleteBtn) deleteBtn.style.display = 'none';
             }
         }
+
+        window.deleteProfileAvatar = async function () {
+            const btn = document.getElementById('deleteAvatarBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Menghapus...';
+            }
+            try {
+                const token = localStorage.getItem('jwt_token');
+                const res = await fetch('/api/profile/avatar', {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const result = await res.json();
+                if (!res.ok) throw new Error(result.error || 'Gagal menghapus foto profil');
+
+                if (currentUserData) currentUserData.avatar = null;
+                try {
+                    const u = JSON.parse(localStorage.getItem('user') || '{}');
+                    u.avatar = null;
+                    localStorage.setItem('user', JSON.stringify(u));
+                } catch (_) {}
+
+                const initial = (currentUserData?.name || currentUserData?.email || 'A').charAt(0).toUpperCase();
+                renderProfileAvatar(null, initial);
+                if (typeof toastr !== 'undefined') toastr.success('Foto profil dihapus, kembali ke inisial');
+            } catch (err) {
+                if (typeof toastr !== 'undefined') toastr.error(err.message);
+                else alert(err.message);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = 'Hapus Foto';
+                }
+            }
+        };
 
         // ============================================
         // AVATAR CROPPER & UPLOAD

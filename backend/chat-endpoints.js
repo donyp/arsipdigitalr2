@@ -53,6 +53,18 @@ function getAuthUserId(req) {
 
 const AVATARS_DIR = path.join(__dirname, 'data', 'avatars');
 
+function removeUserAvatarFiles(safeId) {
+    if (!safeId || !fs.existsSync(AVATARS_DIR)) return;
+    try {
+        const prefix = `${safeId}.`;
+        fs.readdirSync(AVATARS_DIR).forEach((file) => {
+            if (file === safeId || file.startsWith(prefix)) {
+                try { fs.unlinkSync(path.join(AVATARS_DIR, file)); } catch (_) {}
+            }
+        });
+    } catch (_) {}
+}
+
 function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) {
     let useLocalFallback = false;
     let supabaseChatReady = false;
@@ -203,13 +215,8 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
             const safeId = myId.replace(/[^a-zA-Z0-9_-]/g, '');
             if (!fs.existsSync(AVATARS_DIR)) fs.mkdirSync(AVATARS_DIR, { recursive: true });
 
-            // Remove old avatar extensions for this user
-            ['jpg', 'png', 'webp'].forEach((e) => {
-                const oldFile = path.join(AVATARS_DIR, `${safeId}.${e}`);
-                if (fs.existsSync(oldFile)) {
-                    try { fs.unlinkSync(oldFile); } catch (_) {}
-                }
-            });
+            // Remove any previous avatar file for this user so old files don't pile up
+            removeUserAvatarFiles(safeId);
 
             fs.writeFileSync(path.join(AVATARS_DIR, `${safeId}.${ext}`), buffer);
 
@@ -257,6 +264,39 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
             }
         }
         res.status(404).end();
+    });
+
+    // DELETE /api/profile/avatar — Delete profile avatar and revert to default initials
+    app.delete('/api/profile/avatar', authenticateToken, async (req, res) => {
+        const myId = getAuthUserId(req);
+        if (!myId) {
+            return res.status(401).json({ error: 'User tidak terautentikasi.' });
+        }
+        try {
+            const safeId = myId.replace(/[^a-zA-Z0-9_-]/g, '');
+            removeUserAvatarFiles(safeId);
+
+            const { error } = await supabase
+                .from('users')
+                .update({ avatar: null })
+                .eq('id', myId);
+            if (error) throw error;
+
+            usersCache = { data: null, expiresAt: 0 };
+
+            const wsServer = typeof getChatWs === 'function' ? getChatWs() : null;
+            if (wsServer && wsServer.wss) {
+                const payload = JSON.stringify({ type: 'user:avatar_updated', userId: myId, avatar: null });
+                wsServer.wss.clients.forEach((client) => {
+                    if (client.readyState === 1) client.send(payload);
+                });
+            }
+
+            res.json({ success: true, avatar: null });
+        } catch (err) {
+            console.error('[Profile] DELETE /api/profile/avatar error:', err.message);
+            res.status(500).json({ error: 'Gagal menghapus foto profil.' });
+        }
     });
 
     // GET /api/chat/conversations — List conversations for current user
