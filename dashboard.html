@@ -852,11 +852,11 @@
         }
 
         html[data-dark-mode="true"] .invoice-table tbody tr {
-            background-color: var(--color-bg-secondary) !important;
+            background-color: transparent !important;
         }
 
         html[data-dark-mode="true"] .invoice-table tbody tr:hover {
-            background-color: var(--color-bg-tertiary) !important;
+            background-color: rgba(255, 255, 255, 0.04) !important;
         }
 
         /* Force light text in all table cells in dark mode */
@@ -1567,17 +1567,24 @@
         }
 
         html[data-dark-mode="true"] .invoice-table tbody tr {
-            border-bottom: 1px solid rgba(71, 85, 105, 0.6) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+        }
+
+        html[data-dark-mode="true"] .invoice-table tbody tr:last-child {
+            border-bottom: none !important;
         }
 
         .invoice-table tbody tr:hover {
-            background: linear-gradient(90deg, rgba(102, 126, 234, 0.06), transparent);
-            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+            background: rgba(255, 255, 255, 0.04);
         }
 
         html[data-dark-mode="true"] .invoice-table tbody tr:hover {
-            background: linear-gradient(90deg, rgba(102, 126, 234, 0.15), transparent) !important;
-            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2) !important;
+            background: rgba(255, 255, 255, 0.04) !important;
+            box-shadow: none !important;
+        }
+
+        html[data-dark-mode="true"] .invoice-table tbody tr:has(td[colspan]):hover {
+            background: transparent !important;
         }
 
         .invoice-table td {
