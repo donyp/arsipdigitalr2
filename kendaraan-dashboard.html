@@ -1305,20 +1305,17 @@
             const expiringDocs = allDocuments.filter(d => !d.is_expired && d.days_until_expiration <= 30).length;
 
             container.innerHTML = `
-                <div class="stat-card">
+                <div class="card stat-card-compact">
                     <div class="stat-label">Total Kendaraan</div>
                     <div class="stat-value">${totalVehicles}</div>
-                    <div class="stat-subvalue">Armada aktif</div>
                 </div>
-                <div class="stat-card warning">
+                <div class="card stat-card-compact">
                     <div class="stat-label">Dokumen Expired</div>
                     <div class="stat-value">${expiredDocs}</div>
-                    <div class="stat-subvalue">Perlu ditangani segera</div>
                 </div>
-                <div class="stat-card warning">
+                <div class="card stat-card-compact">
                     <div class="stat-label">Akan Expired (30 Hari)</div>
                     <div class="stat-value">${expiringDocs}</div>
-                    <div class="stat-subvalue">Siap untuk perpanjangan</div>
                 </div>
             `;
         }

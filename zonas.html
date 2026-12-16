@@ -103,18 +103,15 @@
 
         <!-- Main Content -->
         <div id="main-content" style="flex: 1; min-width: 0; transition: all 300ms ease; display: flex; flex-direction: column;">
-            <div class="bg-white sticky top-0 z-30 shadow-sm border-b border-gray-100">
-                <div class="px-6 py-4"><h2 class="text-sm font-bold text-gray-400 uppercase tracking-widest">Manajemen Zona</h2></div>
-            </div>
             <div class="p-6">
-                <div class="space-y-6">
-                    <div class="flex items-center justify-between">
+                <div class="space-y-5">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:4px;">
                         <div>
-                            <h1 class="text-3xl font-bold text-gray-900">Manajemen Zona</h1>
-                            <p class="text-gray-500 font-medium mt-1">Kelola zona dan alokasi pengguna</p>
+                            <h1 style="font-size:1.5rem;font-weight:700;margin:0 0 4px 0;color:var(--color-text-primary);letter-spacing:-0.02em;">Manajemen Zona</h1>
+                            <p style="font-size:13.5px;color:var(--color-text-secondary);margin:0;">Kelola zona dan alokasi pengguna</p>
                         </div>
-                        <button onclick="openZonaModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition flex items-center gap-2 shadow-lg">
-                            <i class="fas fa-plus"></i> Tambah Zona
+                        <button onclick="openZonaModal()" style="background:rgba(139,92,246,0.22);color:#c4b5fd;border:1px solid rgba(167,139,250,0.36);padding:10px 18px;border-radius:10px;font-weight:600;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all 0.2s ease;white-space:nowrap;" onmouseover="this.style.background='rgba(139,92,246,0.34)';this.style.color='#ffffff';" onmouseout="this.style.background='rgba(139,92,246,0.22)';this.style.color='#c4b5fd';">
+                            <i class="fas fa-plus" style="font-size:12px;"></i> Tambah Zona
                         </button>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
