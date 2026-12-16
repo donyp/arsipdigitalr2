@@ -317,7 +317,7 @@
                     display: flex;
                     gap: 0.4rem;
                 ">
-                    <button onclick="logout()" title="Logout" style="
+                    <button type="button" onclick="logout()" title="Logout" style="
                         flex: 1;
                         min-height: 38px;
                         padding: 0.5rem 0.8rem;
@@ -1265,5 +1265,58 @@
             renderSidebar();
         }
     });
+
+    // Fallback logout handler for pages that include sidebar.js without auth.js
+    if (typeof window.logout !== 'function') {
+        window.logout = async function () {
+            let confirmed = false;
+            if (typeof window.showLogoutConfirmModal === 'function') {
+                const res = await window.showLogoutConfirmModal();
+                confirmed = !!(res && res.isConfirmed);
+            } else {
+                // Lightweight inline glassmorphism modal fallback
+                confirmed = await new Promise((resolve) => {
+                    const isDark = document.documentElement.getAttribute('data-dark-mode') === 'true' || document.body.classList.contains('dark-mode');
+                    const overlay = document.createElement('div');
+                    overlay.id = 'arka-logout-confirm-overlay';
+                    overlay.style.cssText = `position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:${isDark ? 'rgba(6,10,24,0.62)' : 'rgba(15,23,42,0.36)'};backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);`;
+                    overlay.innerHTML = `
+                        <div style="width:100%;max-width:370px;border-radius:20px;padding:26px 24px 22px;text-align:center;font-family:Inter,sans-serif;background:${isDark ? 'rgba(16,22,42,0.86)' : 'rgba(255,255,255,0.88)'};border:1px solid ${isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.10)'};box-shadow:${isDark ? '0 24px 60px rgba(0,0,0,0.55)' : '0 20px 50px rgba(15,23,42,0.16)'};backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);">
+                            <div style="width:48px;height:48px;margin:0 auto 14px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(239,68,68,0.14);border:1px solid rgba(248,113,113,0.30);color:${isDark ? '#f87171' : '#dc2626'};">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            </div>
+                            <h3 style="margin:0 0 6px;font-size:18px;font-weight:700;color:${isDark ? '#f8fafc' : '#0f172a'};">Logout Akun?</h3>
+                            <p style="margin:0 0 22px;font-size:13.5px;color:${isDark ? '#94a3b8' : '#475569'};">Apakah Anda yakin ingin keluar dari sistem?</p>
+                            <div style="display:flex;gap:10px;">
+                                <button type="button" id="arka-fb-cancel" style="flex:1;min-height:40px;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;background:${isDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.05)'};border:1px solid ${isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.12)'};color:${isDark ? '#e2e8f0' : '#334155'};">Batal</button>
+                                <button type="button" id="arka-fb-ok" style="flex:1;min-height:40px;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;background:linear-gradient(135deg,rgba(239,68,68,0.92),rgba(220,38,38,0.92));border:1px solid rgba(248,113,113,0.45);color:#fff;">Ya, Logout</button>
+                            </div>
+                        </div>`;
+                    document.body.appendChild(overlay);
+                    const done = (v) => { overlay.remove(); resolve(v); };
+                    overlay.addEventListener('click', (ev) => { if (ev.target === overlay) done(false); });
+                    document.getElementById('arka-fb-cancel').addEventListener('click', () => done(false));
+                    document.getElementById('arka-fb-ok').addEventListener('click', () => done(true));
+                });
+            }
+            if (!confirmed) return;
+            try {
+                const token = localStorage.getItem('jwt_token');
+                if (token) {
+                    const payload = JSON.parse(atob(token.split('.')[1]));
+                    if (payload && payload.jti) {
+                        fetch('/api/logout', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                            body: JSON.stringify({ session_id: payload.jti })
+                        }).catch(() => {});
+                    }
+                }
+            } catch (_) {}
+            ['sessionToken', 'token', 'user', 'current_session_id', 'jwt_token', 'user_password'].forEach((k) => localStorage.removeItem(k));
+            try { sessionStorage.removeItem('user_password'); } catch (_) {}
+            window.location.href = '/login';
+        };
+    }
 
 })();

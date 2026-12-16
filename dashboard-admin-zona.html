@@ -3617,37 +3617,20 @@
         // LOGOUT
         // ============================================
         async function logout() {
-            // Determine current theme
-            const isDarkMode = document.body.classList.contains('dark-mode');
-            
-            Swal.fire({
-                title: 'Keluar Aplikasi?',
-                html: '<p style="margin: 0; font-size: 14px;">Apakah anda yakin ingin keluar?</p>',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#ef4444',
-                cancelButtonColor: isDarkMode ? '#64748b' : '#cbd5e1',
-                confirmButtonText: 'YA, LOGOUT',
-                cancelButtonText: 'Batal',
-                background: isDarkMode ? '#1e293b' : '#ffffff',
-                color: isDarkMode ? '#f1f5f9' : '#3d3b6b',
-                width: '360px',
-                customClass: {
-                    popup: 'logout-popup-small',
-                    title: 'logout-title-small',
-                    htmlContainer: 'logout-html-small',
-                    icon: 'swal-icon-logout'
-                },
-                willOpen: () => {
-                    const popup = Swal.getPopup();
-                    if (popup) {
-                        const icon = popup.querySelector('.swal2-icon');
-                        if (icon) {
-                            icon.style.fontSize = '12px';
-                        }
-                    }
-                }
-            }).then(async (result) => {
+            const confirmPromise = (typeof window.showLogoutConfirmModal === 'function')
+                ? window.showLogoutConfirmModal()
+                : Swal.fire({
+                    title: 'Keluar Aplikasi?',
+                    html: '<p style="margin: 0; font-size: 14px;">Apakah anda yakin ingin keluar?</p>',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#ef4444',
+                    cancelButtonColor: '#64748b',
+                    confirmButtonText: 'YA, LOGOUT',
+                    cancelButtonText: 'Batal'
+                });
+
+            confirmPromise.then(async (result) => {
                 if (result.isConfirmed) {
                     try {
                         // Get JTI from token before clearing

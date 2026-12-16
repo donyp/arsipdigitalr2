@@ -155,24 +155,163 @@ async function loginWithCredentials(email, password) {
     return { success: true, token, user };
 }
 
+// ---- Glassmorphism Logout Confirm Modal (self-contained, no Swal dependency) ----
+function showLogoutConfirmModal() {
+    return new Promise((resolve) => {
+        const existing = document.getElementById('arka-logout-confirm-overlay');
+        if (existing) existing.remove();
+
+        const isDark =
+            document.documentElement.getAttribute('data-dark-mode') === 'true' ||
+            document.body.classList.contains('dark-mode') ||
+            localStorage.getItem('darkMode') === 'true';
+
+        if (!document.getElementById('arka-logout-confirm-style')) {
+            const style = document.createElement('style');
+            style.id = 'arka-logout-confirm-style';
+            style.textContent = `
+                @keyframes arkaLogoutFadeIn {
+                    from { opacity: 0; }
+                    to { opacity: 1; }
+                }
+                @keyframes arkaLogoutScaleIn {
+                    from { opacity: 0; transform: translateY(8px) scale(0.95); }
+                    to { opacity: 1; transform: translateY(0) scale(1); }
+                }
+                #arka-logout-confirm-overlay {
+                    position: fixed;
+                    inset: 0;
+                    z-index: 99999;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 16px;
+                    animation: arkaLogoutFadeIn 0.16s ease-out forwards;
+                }
+                #arka-logout-confirm-overlay .arka-logout-card {
+                    width: 100%;
+                    max-width: 370px;
+                    border-radius: 20px;
+                    padding: 26px 24px 22px;
+                    text-align: center;
+                    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                    animation: arkaLogoutScaleIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+                }
+                #arka-logout-confirm-overlay .arka-logout-btn {
+                    flex: 1;
+                    min-height: 40px;
+                    padding: 10px 16px;
+                    border-radius: 12px;
+                    font-size: 13px;
+                    font-weight: 600;
+                    cursor: pointer;
+                    transition: transform 0.15s ease, background-color 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+                    outline: none;
+                }
+                #arka-logout-confirm-overlay .arka-logout-btn:active {
+                    transform: scale(0.98);
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        const overlay = document.createElement('div');
+        overlay.id = 'arka-logout-confirm-overlay';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.style.background = isDark ? 'rgba(6, 10, 24, 0.62)' : 'rgba(15, 23, 42, 0.36)';
+        overlay.style.backdropFilter = 'blur(8px)';
+        overlay.style.webkitBackdropFilter = 'blur(8px)';
+
+        const cardBg = isDark ? 'rgba(16, 22, 42, 0.86)' : 'rgba(255, 255, 255, 0.88)';
+        const cardBorder = isDark ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid rgba(15, 23, 42, 0.10)';
+        const cardShadow = isDark
+            ? '0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08)'
+            : '0 20px 50px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85)';
+        const titleColor = isDark ? '#f8fafc' : '#0f172a';
+        const descColor = isDark ? '#94a3b8' : '#475569';
+        const iconBg = isDark ? 'rgba(239, 68, 68, 0.16)' : 'rgba(239, 68, 68, 0.12)';
+        const iconBorder = isDark ? 'rgba(248, 113, 113, 0.30)' : 'rgba(220, 38, 38, 0.22)';
+        const iconColor = isDark ? '#f87171' : '#dc2626';
+        const cancelBg = isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(15, 23, 42, 0.05)';
+        const cancelBorder = isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(15, 23, 42, 0.12)';
+        const cancelColor = isDark ? '#e2e8f0' : '#334155';
+
+        overlay.innerHTML = `
+            <div class="arka-logout-card" style="
+                background: ${cardBg};
+                border: ${cardBorder};
+                box-shadow: ${cardShadow};
+                backdrop-filter: blur(24px) saturate(160%);
+                -webkit-backdrop-filter: blur(24px) saturate(160%);
+            ">
+                <div style="
+                    width: 48px;
+                    height: 48px;
+                    margin: 0 auto 14px;
+                    border-radius: 14px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    background: ${iconBg};
+                    border: 1px solid ${iconBorder};
+                    color: ${iconColor};
+                ">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                </div>
+                <h3 style="margin: 0 0 6px; font-size: 18px; font-weight: 700; color: ${titleColor}; letter-spacing: -0.01em;">
+                    Logout Akun?
+                </h3>
+                <p style="margin: 0 0 22px; font-size: 13.5px; line-height: 1.5; color: ${descColor};">
+                    Apakah Anda yakin ingin keluar dari sistem?
+                </p>
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" id="arka-logout-cancel-btn" class="arka-logout-btn" style="
+                        background: ${cancelBg};
+                        border: 1px solid ${cancelBorder};
+                        color: ${cancelColor};
+                    ">Batal</button>
+                    <button type="button" id="arka-logout-confirm-btn" class="arka-logout-btn" style="
+                        background: linear-gradient(135deg, rgba(239, 68, 68, 0.92), rgba(220, 38, 38, 0.92));
+                        border: 1px solid rgba(248, 113, 113, 0.45);
+                        color: #ffffff;
+                        box-shadow: 0 8px 20px rgba(220, 38, 38, 0.28);
+                    ">Ya, Logout</button>
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(overlay);
+
+        const cleanup = (confirmed) => {
+            document.removeEventListener('keydown', onKeyDown);
+            if (overlay.parentNode) overlay.remove();
+            resolve({ isConfirmed: confirmed });
+        };
+
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') cleanup(false);
+        };
+
+        document.addEventListener('keydown', onKeyDown);
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) cleanup(false);
+        });
+        document.getElementById('arka-logout-cancel-btn').addEventListener('click', () => cleanup(false));
+        document.getElementById('arka-logout-confirm-btn').addEventListener('click', () => cleanup(true));
+        document.getElementById('arka-logout-confirm-btn').focus();
+    });
+}
+window.showLogoutConfirmModal = showLogoutConfirmModal;
+
 // ---- Logout ----
 async function logout() {
     // Show confirmation dialog
-    const result = await Swal.fire({
-        title: '<span class="text-lg font-black">Logout Akun?</span>',
-        text: 'Apakah Anda yakin ingin keluar dari sistem?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#dc2626',
-        cancelButtonColor: '#6b7280',
-        confirmButtonText: 'Ya, Logout',
-        cancelButtonText: 'Batal',
-        customClass: {
-            popup: 'rounded-[1.5rem] border border-gray-100',
-            confirmButton: 'rounded-lg text-[11px] font-black uppercase px-6 py-3',
-            cancelButton: 'rounded-lg text-[11px] font-black uppercase px-6 py-3'
-        }
-    });
+    const result = await showLogoutConfirmModal();
 
     // If user confirmed logout
     if (result.isConfirmed) {
