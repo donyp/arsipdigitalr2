@@ -23,6 +23,40 @@
             flex-direction: column;
         }
 
+        body.standalone-chat #sidebar {
+            display: none !important;
+        }
+
+        body.standalone-chat #main-content {
+            margin-left: 0 !important;
+            width: 100% !important;
+        }
+
+        .chat-back-zona-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--ds-surface-pill);
+            border: 1px solid var(--ds-border-control);
+            color: var(--color-text-primary);
+            text-decoration: none;
+            font-size: 13px;
+            transition: background 0.18s ease, border-color 0.18s ease;
+            flex-shrink: 0;
+        }
+
+        .chat-back-zona-btn:hover {
+            background: rgba(59, 130, 246, 0.16);
+            border-color: rgba(96, 165, 250, 0.45);
+        }
+
+        body.standalone-chat .chat-back-zona-btn {
+            display: inline-flex;
+        }
+
         .chat-shell {
             flex: 1;
             min-height: 0;
@@ -238,6 +272,25 @@
             font-size: 13.5px;
             font-weight: 600;
             color: var(--color-text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-zona-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 1px 7px;
+            border-radius: 9999px;
+            font-size: 10px;
+            font-weight: 600;
+            background: var(--ds-surface-pill);
+            border: 1px solid var(--ds-border-subtle);
+            color: var(--color-text-secondary);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            flex-shrink: 0;
+            max-width: 110px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -541,6 +594,17 @@
 </head>
 
 <body>
+    <script>
+        (function () {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const u = JSON.parse(localStorage.getItem('user') || localStorage.getItem('user_info') || '{}');
+                if (params.get('from') === 'zona' || u.role === 'admin_zona') {
+                    document.body.classList.add('standalone-chat');
+                }
+            } catch (_) {}
+        })();
+    </script>
     <div id="app">
         <aside id="sidebar"></aside>
 
@@ -551,7 +615,12 @@
                     <div class="chat-sidebar-pane">
                         <div class="chat-sidebar-top">
                             <div class="chat-sidebar-header">
-                                <h2 class="chat-sidebar-title">Chat Internal</h2>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <a href="/zona/dashboard" class="chat-back-zona-btn" id="chatBackToZonaBtn" title="Kembali ke Dashboard">
+                                        <i class="fas fa-arrow-left"></i>
+                                    </a>
+                                    <h2 class="chat-sidebar-title">Chat Internal</h2>
+                                </div>
                                 <button type="button" class="chat-new-group-btn" id="openGroupModalBtn">
                                     + Buat grup
                                 </button>
@@ -707,7 +776,20 @@
                     admin_zona: 'Admin Zona'
                 };
                 const role = roleMap[u.role] || u.role || 'User';
-                return u.zona_id ? `${role} · Zona ${u.zona_id}` : role;
+                const zonaText = u.zona_name || (u.zona_id ? `Zona ${u.zona_id}` : '');
+                return zonaText ? `${role} · ${zonaText}` : role;
+            }
+
+            function formatLastSeen(iso) {
+                if (!iso) return 'Offline';
+                const d = new Date(iso);
+                if (isNaN(d.getTime())) return 'Offline';
+                const time = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                const today = new Date();
+                const yesterday = new Date(Date.now() - 86400000);
+                if (d.toDateString() === today.toDateString()) return `Terakhir aktif hari ini, ${time}`;
+                if (d.toDateString() === yesterday.toDateString()) return `Terakhir aktif kemarin, ${time}`;
+                return `Terakhir aktif ${d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}, ${time}`;
             }
 
             function formatShortTime(iso) {
@@ -760,13 +842,18 @@
                     .filter((u) => String(u.id) !== String(state.currentUserId))
                     .forEach((u) => {
                         const conv = findDirectConversationWith(u.id);
+                        const hasLastMsg = !!(conv && conv.last_message);
+                        const zonaPill = u.zona_name || (u.zona_id ? `Zona ${u.zona_id}` : '');
+                        const roleMap = { super_admin: 'Super Admin', moderator: 'Moderator', admin_zona: 'Admin Zona' };
+                        const badgeLabel = hasLastMsg ? (zonaPill || roleMap[u.role] || u.role || '') : '';
                         entries.push({
                             kind: 'user',
                             id: u.id,
                             user: u,
                             conv,
                             name: u.name,
-                            sub: conv && conv.last_message ? conv.last_message.content : formatRoleLabel(u),
+                            badgeLabel,
+                            sub: hasLastMsg ? conv.last_message.content : formatRoleLabel(u),
                             isOnline: state.onlineUserIds.has(String(u.id)),
                             unread: conv ? (conv.unread_count || 0) : 0,
                             lastAt: conv ? conv.last_message_at : null
@@ -821,7 +908,10 @@
                             </div>
                             <div class="chat-contact-meta">
                                 <div class="chat-contact-top">
-                                    <span class="chat-contact-name">${escapeHtml(item.name)}</span>
+                                    <div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;">
+                                        <span class="chat-contact-name">${escapeHtml(item.name)}</span>
+                                        ${item.badgeLabel ? `<span class="chat-zona-badge">${escapeHtml(item.badgeLabel)}</span>` : ''}
+                                    </div>
                                     ${timeStr ? `<span class="chat-contact-time">${timeStr}</span>` : ''}
                                 </div>
                                 <div class="chat-contact-sub-row">
@@ -906,7 +996,11 @@
                         const online = state.onlineUserIds.has(String(u.id));
                         dotEl.style.display = online ? 'block' : 'none';
                         nameEl.textContent = u.name;
-                        subEl.textContent = online ? `Online · ${formatRoleLabel(u)}` : formatRoleLabel(u);
+                        if (online) {
+                            subEl.innerHTML = '<span style="color: #34d399; font-weight: 600;">Sedang Aktif</span>';
+                        } else {
+                            subEl.textContent = formatLastSeen(u.last_seen_at);
+                        }
                     }
                 }
             }
@@ -1041,8 +1135,21 @@
                 if (!data) return;
                 if (data.type === 'presence') {
                     state.onlineUserIds = new Set((data.userIds || []).map(String));
+                    if (data.lastSeen && typeof data.lastSeen === 'object') {
+                        state.users.forEach((u) => {
+                            const ts = data.lastSeen[String(u.id)];
+                            if (ts) u.last_seen_at = ts;
+                        });
+                    }
                     updateActiveHeader();
                     renderContactList();
+                } else if (data.type === 'user:avatar_updated') {
+                    const u = getUserById(data.userId);
+                    if (u) {
+                        u.avatar = data.avatar;
+                        updateActiveHeader();
+                        renderContactList();
+                    }
                 } else if (data.type === 'chat:message') {
                     const cid = String(data.conversationId);
                     const msg = data.message;

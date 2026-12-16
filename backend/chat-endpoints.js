@@ -51,6 +51,7 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
     let useLocalFallback = false;
     let supabaseChatReady = false;
     let usersCache = { data: null, expiresAt: 0 };
+    let zonasCache = { map: new Map(), expiresAt: 0 };
     const convMembersCache = new Map();
 
     async function checkSupabaseChatTables() {
@@ -120,7 +121,7 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
         });
     };
 
-    // GET /api/chat/users — List all active users + online status (cached 30s for instant load)
+    // GET /api/chat/users — List all active users + online status & last_seen_at (cached 30s)
     app.get('/api/chat/users', authenticateToken, async (req, res) => {
         attachTyping();
         try {
@@ -137,25 +138,78 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
                 usersCache = { data: users, expiresAt: Date.now() + 30000 };
             }
 
+            if (Date.now() > zonasCache.expiresAt) {
+                try {
+                    const { data: zonas } = await supabase.from('zonas').select('id, nama');
+                    const map = new Map();
+                    (zonas || []).forEach((z) => map.set(String(z.id), z.nama));
+                    zonasCache = { map, expiresAt: Date.now() + 60000 };
+                } catch (_) {}
+            }
+
             const wsServer = typeof getChatWs === 'function' ? getChatWs() : null;
             const onlineSet = new Set(wsServer ? wsServer.getOnlineUserIds() : []);
 
-            const list = users.map((u) => ({
-                id: String(u.id),
-                name: u.name || u.username || u.email || 'User',
-                username: u.username || '',
-                email: u.email || '',
-                role: u.role || 'user',
-                zona_id: u.zona_id || null,
-                toko_id: u.toko_id || null,
-                avatar: u.avatar || null,
-                is_online: onlineSet.has(String(u.id))
-            }));
+            const list = users.map((u) => {
+                const zonaName = u.zona_id
+                    ? (zonasCache.map.get(String(u.zona_id)) || `Zona ${u.zona_id}`)
+                    : null;
+                return {
+                    id: String(u.id),
+                    name: u.name || u.username || u.email || 'User',
+                    username: u.username || '',
+                    email: u.email || '',
+                    role: u.role || 'user',
+                    zona_id: u.zona_id || null,
+                    zona_name: zonaName,
+                    toko_id: u.toko_id || null,
+                    avatar: u.avatar || null,
+                    is_online: onlineSet.has(String(u.id)),
+                    last_seen_at: wsServer ? wsServer.getLastSeen(u.id) : null
+                };
+            });
 
             res.json({ users: list, currentUserId: String(req.user.id) });
         } catch (err) {
             console.error('[Chat] GET /api/chat/users error:', err.message);
             res.status(500).json({ error: 'Gagal memuat daftar pengguna chat.' });
+        }
+    });
+
+    // POST /api/profile/avatar — Upload cropped profile avatar (data URL <= 500KB)
+    app.post('/api/profile/avatar', authenticateToken, async (req, res) => {
+        const myId = String(req.user.id);
+        const avatar = String((req.body && req.body.avatar) || '').trim();
+
+        if (!avatar.startsWith('data:image/') || !avatar.includes(';base64,')) {
+            return res.status(400).json({ error: 'Format foto tidak valid.' });
+        }
+        if (avatar.length > 600000) {
+            return res.status(400).json({ error: 'Ukuran foto terlalu besar (maksimal ~450KB setelah crop).' });
+        }
+
+        try {
+            const { error } = await supabase
+                .from('users')
+                .update({ avatar })
+                .eq('id', myId);
+            if (error) throw error;
+
+            // Invalidate chat users cache so everyone sees the new avatar immediately
+            usersCache = { data: null, expiresAt: 0 };
+
+            const wsServer = typeof getChatWs === 'function' ? getChatWs() : null;
+            if (wsServer && wsServer.wss) {
+                const payload = JSON.stringify({ type: 'user:avatar_updated', userId: myId, avatar });
+                wsServer.wss.clients.forEach((client) => {
+                    if (client.readyState === 1) client.send(payload);
+                });
+            }
+
+            res.json({ success: true, avatar });
+        } catch (err) {
+            console.error('[Profile] POST /api/profile/avatar error:', err.message);
+            res.status(500).json({ error: 'Gagal menyimpan foto profil.' });
         }
     });
 

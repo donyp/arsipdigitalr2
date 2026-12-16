@@ -5,6 +5,10 @@
 
 const WebSocket = require('ws');
 const jwt = require('jsonwebtoken');
+const fs = require('fs');
+const path = require('path');
+
+const PRESENCE_FILE = path.join(__dirname, 'data', 'chat-presence.json');
 
 class ChatWebSocketServer {
     constructor(httpServer, jwtSecret, options = {}) {
@@ -17,9 +21,43 @@ class ChatWebSocketServer {
         this.jwtSecret = jwtSecret;
         // Map<userId, Set<WebSocket>>
         this.userSockets = new Map();
+        // Map<userId, isoTimestamp>
+        this.lastSeenMap = new Map();
         this.onTypingCallback = null;
 
+        this.loadLastSeen();
         this.setupListeners();
+    }
+
+    loadLastSeen() {
+        try {
+            if (fs.existsSync(PRESENCE_FILE)) {
+                const raw = JSON.parse(fs.readFileSync(PRESENCE_FILE, 'utf8'));
+                if (raw && typeof raw === 'object') {
+                    Object.entries(raw).forEach(([k, v]) => {
+                        if (v) this.lastSeenMap.set(String(k), String(v));
+                    });
+                }
+            }
+        } catch (_) {}
+    }
+
+    saveLastSeen() {
+        try {
+            const dir = path.dirname(PRESENCE_FILE);
+            if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+            fs.writeFileSync(PRESENCE_FILE, JSON.stringify(this.getLastSeenObject(), null, 2));
+        } catch (_) {}
+    }
+
+    getLastSeen(userId) {
+        return this.lastSeenMap.get(String(userId)) || null;
+    }
+
+    getLastSeenObject() {
+        const obj = {};
+        this.lastSeenMap.forEach((v, k) => { obj[k] = v; });
+        return obj;
     }
 
     setTypingHandler(fn) {
@@ -66,6 +104,7 @@ class ChatWebSocketServer {
                 this.userSockets.set(userId, new Set());
             }
             this.userSockets.get(userId).add(ws);
+            this.lastSeenMap.set(userId, new Date().toISOString());
 
             // Send initial presence snapshot to newly connected client and broadcast presence
             this.sendPresenceToAll();
@@ -91,6 +130,8 @@ class ChatWebSocketServer {
                     set.delete(ws);
                     if (set.size === 0) {
                         this.userSockets.delete(userId);
+                        this.lastSeenMap.set(userId, new Date().toISOString());
+                        this.saveLastSeen();
                     }
                 }
                 this.sendPresenceToAll();
@@ -122,7 +163,8 @@ class ChatWebSocketServer {
     sendPresenceToAll() {
         const payload = JSON.stringify({
             type: 'presence',
-            userIds: this.getOnlineUserIds()
+            userIds: this.getOnlineUserIds(),
+            lastSeen: this.getLastSeenObject()
         });
         this.wss.clients.forEach((client) => {
             if (client.readyState === WebSocket.OPEN) {

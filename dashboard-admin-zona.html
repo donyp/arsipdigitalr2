@@ -2674,7 +2674,16 @@
             <div class="profile-card-content">
                 <!-- Left: Avatar & Name -->
                 <div class="profile-header">
-                    <div class="profile-avatar" id="profileAvatar">A</div>
+                    <div style="position: relative; display: inline-block; cursor: pointer;" onclick="document.getElementById('profileAvatarFileInput').click()" title="Klik untuk ganti & potong foto profil">
+                        <div class="profile-avatar" id="profileAvatar" style="overflow: hidden;">A</div>
+                        <span style="position: absolute; right: 0; bottom: 8px; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; border: 2px solid rgba(255,255,255,0.85); box-shadow: 0 2px 8px rgba(0,0,0,0.3);">
+                            <i class="fas fa-camera"></i>
+                        </span>
+                    </div>
+                    <input type="file" id="profileAvatarFileInput" accept="image/png,image/jpeg,image/webp" style="display: none;">
+                    <button type="button" onclick="document.getElementById('profileAvatarFileInput').click()" style="margin-bottom: 6px; background: var(--az-glass-bg-soft); border: 1px solid var(--az-glass-border-subtle); color: var(--az-text-muted); font-size: 10.5px; font-weight: 600; padding: 3px 10px; border-radius: 9999px; cursor: pointer;">
+                        Ubah Foto
+                    </button>
                     <h2 class="profile-name" id="profileName">Admin</h2>
                     <span class="profile-role" id="profileRole">Admin</span>
                 </div>
@@ -2781,6 +2790,33 @@
         </div>
     </div>
 
+    <!-- Avatar Crop Modal (Potong Foto Profil) -->
+    <div id="avatarCropModal" style="position: fixed; inset: 0; z-index: 10050; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(4, 8, 20, 0.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
+        <div style="width: 100%; max-width: 380px; border-radius: 22px; padding: 22px; background: var(--az-glass-bg); border: 1px solid var(--az-glass-border); box-shadow: var(--az-glass-shadow); backdrop-filter: blur(26px) saturate(165%); -webkit-backdrop-filter: blur(26px) saturate(165%); color: var(--az-text-main);">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+                <h3 style="margin: 0; font-size: 16px; font-weight: 700;">Potong Foto Profil</h3>
+                <button type="button" onclick="closeAvatarCropModal()" style="background: var(--az-glass-bg-soft); border: 1px solid var(--az-glass-border-subtle); color: var(--az-text-muted); width: 30px; height: 30px; border-radius: 9px; cursor: pointer;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <p style="margin: 0 0 14px; font-size: 12px; color: var(--az-text-muted);">Geser foto dan atur zoom untuk memposisikan wajah di dalam lingkaran.</p>
+            <div style="display: flex; justify-content: center; margin-bottom: 14px;">
+                <div style="position: relative; width: 240px; height: 240px; border-radius: 50%; overflow: hidden; border: 2px solid rgba(96, 165, 250, 0.55); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); cursor: grab; touch-action: none; background: rgba(0,0,0,0.25);" id="avatarCropViewport">
+                    <canvas id="avatarCropCanvas" width="240" height="240" style="display: block;"></canvas>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 18px;">
+                <i class="fas fa-search-minus" style="font-size: 12px; color: var(--az-text-muted);"></i>
+                <input type="range" id="avatarZoomSlider" min="1" max="3" step="0.02" value="1" style="flex: 1; accent-color: #3b82f6; cursor: pointer;">
+                <i class="fas fa-search-plus" style="font-size: 12px; color: var(--az-text-muted);"></i>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button type="button" onclick="closeAvatarCropModal()" style="flex: 1; height: 40px; border-radius: 11px; background: var(--az-glass-bg-soft); border: 1px solid var(--az-glass-border-subtle); color: var(--az-text-main); font-size: 13px; font-weight: 600; cursor: pointer;">Batal</button>
+                <button type="button" id="saveCroppedAvatarBtn" onclick="saveCroppedAvatar()" style="flex: 1; height: 40px; border-radius: 11px; background: linear-gradient(135deg, #2563eb, #4f46e5); border: 1px solid rgba(255,255,255,0.2); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.30);">Simpan Foto</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Custom Notification Container -->
     <div id="customNotification" class="custom-notification"></div>
 
@@ -2806,7 +2842,7 @@
                         <button class="btn-action btn-profile-action" id="tourBtn" onclick="window.startOnboardingTour && window.startOnboardingTour()" title="Lihat Tour" style="width:44px;height:44px;padding:10px;">
                             <i class="fas fa-route"></i>
                         </button>
-                        <a href="/chat" class="btn-action" title="Chat Internal">
+                        <a href="/chat?from=zona" class="btn-action" title="Chat Internal">
                             <i class="fas fa-comments"></i>
                         </a>
                         <a href="/zona/support" class="btn-action btn-support" title="Support Tickets">
@@ -5756,7 +5792,7 @@
                 if (profileDataLoaded && currentUserData) {
                     const user = currentUserData;
                     const initial = (user.name || user.email || 'A').charAt(0).toUpperCase();
-                    document.getElementById('profileAvatar').textContent = initial;
+                    renderProfileAvatar(user.avatar, initial);
                     document.getElementById('profileName').textContent = user.name || 'User';
                     document.getElementById('profileRole').textContent = user.role ? user.role.replace(/_/g, ' ').toUpperCase() : 'User';
                     document.getElementById('profileEmail').textContent = user.email || '-';
@@ -5827,7 +5863,7 @@
 
                 // Update profile card
                 const initial = (user.name || user.email || 'A').charAt(0).toUpperCase();
-                document.getElementById('profileAvatar').textContent = initial;
+                renderProfileAvatar(user.avatar, initial);
                 document.getElementById('profileName').textContent = user.name || 'User';
                 document.getElementById('profileRole').textContent = user.role ? user.role.replace(/_/g, ' ').toUpperCase() : 'User';
                 document.getElementById('profileEmail').textContent = user.email || '-';
@@ -5888,6 +5924,182 @@
                 }, duration);
             }
         };
+
+        function renderProfileAvatar(avatarUrl, initial) {
+            const avatarEl = document.getElementById('profileAvatar');
+            if (!avatarEl) return;
+            if (avatarUrl) {
+                avatarEl.innerHTML = `<img src="${avatarUrl}" alt="Foto Profil" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">`;
+            } else {
+                avatarEl.textContent = initial || 'A';
+            }
+        }
+
+        // ============================================
+        // AVATAR CROPPER & UPLOAD
+        // ============================================
+        let _cropImg = null;
+        let _cropZoom = 1;
+        let _cropOffsetX = 0;
+        let _cropOffsetY = 0;
+        let _cropDragging = false;
+        let _cropDragStartX = 0;
+        let _cropDragStartY = 0;
+
+        function drawAvatarCropCanvas() {
+            const canvas = document.getElementById('avatarCropCanvas');
+            if (!canvas || !_cropImg) return;
+            const ctx = canvas.getContext('2d');
+            const size = canvas.width;
+            ctx.clearRect(0, 0, size, size);
+
+            const baseScale = Math.max(size / _cropImg.width, size / _cropImg.height);
+            const scale = baseScale * _cropZoom;
+            const drawW = _cropImg.width * scale;
+            const drawH = _cropImg.height * scale;
+
+            const maxOffsetX = Math.max(0, (drawW - size) / 2);
+            const maxOffsetY = Math.max(0, (drawH - size) / 2);
+            _cropOffsetX = Math.max(-maxOffsetX, Math.min(maxOffsetX, _cropOffsetX));
+            _cropOffsetY = Math.max(-maxOffsetY, Math.min(maxOffsetY, _cropOffsetY));
+
+            const x = (size - drawW) / 2 + _cropOffsetX;
+            const y = (size - drawH) / 2 + _cropOffsetY;
+            ctx.drawImage(_cropImg, x, y, drawW, drawH);
+        }
+
+        function closeAvatarCropModal() {
+            const m = document.getElementById('avatarCropModal');
+            if (m) m.style.display = 'none';
+            const inp = document.getElementById('profileAvatarFileInput');
+            if (inp) inp.value = '';
+        }
+
+        window.saveCroppedAvatar = async function () {
+            if (!_cropImg) return;
+            const btn = document.getElementById('saveCroppedAvatarBtn');
+            const origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan...';
+
+            try {
+                const outSize = 256;
+                const viewSize = 240;
+                const offscreen = document.createElement('canvas');
+                offscreen.width = outSize;
+                offscreen.height = outSize;
+                const ctx = offscreen.getContext('2d');
+
+                const baseScale = Math.max(viewSize / _cropImg.width, viewSize / _cropImg.height);
+                const scale = baseScale * _cropZoom * (outSize / viewSize);
+                const drawW = _cropImg.width * scale;
+                const drawH = _cropImg.height * scale;
+                const ratio = outSize / viewSize;
+                const x = (outSize - drawW) / 2 + _cropOffsetX * ratio;
+                const y = (outSize - drawH) / 2 + _cropOffsetY * ratio;
+
+                ctx.drawImage(_cropImg, x, y, drawW, drawH);
+                const dataUrl = offscreen.toDataURL('image/jpeg', 0.86);
+
+                const token = localStorage.getItem('jwt_token');
+                const res = await fetch('/api/profile/avatar', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ avatar: dataUrl })
+                });
+                const result = await res.json();
+                if (!res.ok) throw new Error(result.error || 'Gagal menyimpan foto profil');
+
+                if (currentUserData) currentUserData.avatar = result.avatar;
+                try {
+                    const u = JSON.parse(localStorage.getItem('user') || '{}');
+                    u.avatar = result.avatar;
+                    localStorage.setItem('user', JSON.stringify(u));
+                } catch (_) {}
+
+                const initial = (currentUserData?.name || currentUserData?.email || 'A').charAt(0).toUpperCase();
+                renderProfileAvatar(result.avatar, initial);
+                closeAvatarCropModal();
+                if (typeof toastr !== 'undefined') toastr.success('Foto profil berhasil diperbarui');
+            } catch (err) {
+                if (typeof toastr !== 'undefined') toastr.error(err.message);
+                else alert(err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = origText;
+            }
+        };
+
+        (function initAvatarCropperEvents() {
+            const fileInput = document.getElementById('profileAvatarFileInput');
+            const viewport = document.getElementById('avatarCropViewport');
+            const zoomSlider = document.getElementById('avatarZoomSlider');
+
+            if (fileInput) {
+                fileInput.addEventListener('change', (e) => {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            _cropImg = img;
+                            _cropZoom = 1;
+                            _cropOffsetX = 0;
+                            _cropOffsetY = 0;
+                            if (zoomSlider) zoomSlider.value = '1';
+                            drawAvatarCropCanvas();
+                            document.getElementById('avatarCropModal').style.display = 'flex';
+                        };
+                        img.src = ev.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            if (zoomSlider) {
+                zoomSlider.addEventListener('input', (e) => {
+                    _cropZoom = parseFloat(e.target.value) || 1;
+                    drawAvatarCropCanvas();
+                });
+            }
+
+            if (viewport) {
+                const startDrag = (cx, cy) => {
+                    _cropDragging = true;
+                    _cropDragStartX = cx;
+                    _cropDragStartY = cy;
+                    viewport.style.cursor = 'grabbing';
+                };
+                const moveDrag = (cx, cy) => {
+                    if (!_cropDragging) return;
+                    _cropOffsetX += cx - _cropDragStartX;
+                    _cropOffsetY += cy - _cropDragStartY;
+                    _cropDragStartX = cx;
+                    _cropDragStartY = cy;
+                    drawAvatarCropCanvas();
+                };
+                const endDrag = () => {
+                    _cropDragging = false;
+                    viewport.style.cursor = 'grab';
+                };
+
+                viewport.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+                window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+                window.addEventListener('mouseup', endDrag);
+
+                viewport.addEventListener('touchstart', (e) => {
+                    if (e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+                }, { passive: true });
+                window.addEventListener('touchmove', (e) => {
+                    if (_cropDragging && e.touches[0]) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+                }, { passive: true });
+                window.addEventListener('touchend', endDrag);
+            }
+        })();
 
         window.closeProfileModal = function() {
             document.getElementById('profileModal').classList.remove('active');
