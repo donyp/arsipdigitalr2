@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -631,7 +631,7 @@
                 channelBadge = `
                     <span class="status-badge" style="margin-top:4px; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.30); color: #6ee7b7;">
                         <i class="fas fa-check-double"></i> ${viaLabel}
-                        ${sentTime ? `<span style="opacity:0.85;font-weight:500;"> â€¢ ${sentTime}</span>` : ''}
+                        ${sentTime ? `<span style="opacity:0.85;font-weight:500;"> • ${sentTime}</span>` : ''}
                     </span>`;
             }
             
@@ -735,7 +735,7 @@ ${msg.message || 'N/A'}
             const zonaName = document.getElementById('zona-selector').options[document.getElementById('zona-selector').selectedIndex].text;
             if (!confirm(
                 `Kirim pesan ke grup WhatsApp ${zonaName}?\n\n` +
-                `âš ï¸ Pesan ini akan langsung terkirim dan terlihat oleh anggota grup.\n\n` +
+                `⚠️ Pesan ini akan langsung terkirim dan terlihat oleh anggota grup.\n\n` +
                 `"${message.substring(0, 120)}${message.length > 120 ? '...' : ''}"`
             )) {
                 return;
@@ -760,7 +760,7 @@ ${msg.message || 'N/A'}
                     <div class="flex gap-3">
                         <i class="fas fa-check-circle text-green-600 flex-shrink-0 mt-1"></i>
                         <div>
-                            <p class="font-semibold text-green-900">âœ“ Pesan Terkirim ke ${zonaName}</p>
+                            <p class="font-semibold text-green-900">✓ Pesan Terkirim ke ${zonaName}</p>
                             <p class="text-sm text-green-800 mt-1">Message ID: ${response.messageId}</p>
                             <p class="text-xs text-green-700 mt-2">Pesan sedang diproses dengan anti-ban protection.</p>
                         </div>
@@ -783,7 +783,7 @@ ${msg.message || 'N/A'}
                     <div class="flex gap-3">
                         <i class="fas fa-exclamation-circle text-red-600 flex-shrink-0 mt-1"></i>
                         <div>
-                            <p class="font-semibold text-red-900">âœ— Gagal mengirim</p>
+                            <p class="font-semibold text-red-900">✗ Gagal mengirim</p>
                             <p class="text-sm text-red-800 mt-1">${err.message}</p>
                         </div>
                     </div>
@@ -811,7 +811,7 @@ ${msg.message || 'N/A'}
             const zonaNameQ = document.getElementById('zona-selector').options[document.getElementById('zona-selector').selectedIndex].text;
             if (!confirm(
                 `Queue pesan ke grup WhatsApp ${zonaNameQ}?\n\n` +
-                `âš ï¸ Pesan ini akan dikirim ke grup (antrean anti-ban) dan terlihat oleh anggota grup.`
+                `⚠️ Pesan ini akan dikirim ke grup (antrean anti-ban) dan terlihat oleh anggota grup.`
             )) {
                 return;
             }
@@ -835,7 +835,7 @@ ${msg.message || 'N/A'}
                     <div class="flex gap-3">
                         <i class="fas fa-clock text-blue-600 flex-shrink-0 mt-1"></i>
                         <div>
-                            <p class="font-semibold text-blue-900">â±ï¸ Pesan di-Queue untuk ${zonaName}</p>
+                            <p class="font-semibold text-blue-900">⏱️ Pesan di-Queue untuk ${zonaName}</p>
                             <p class="text-sm text-blue-800 mt-1">Message ID: ${response.messageId}</p>
                             <p class="text-xs text-blue-700 mt-2">Pesan akan dikirim nanti sesuai antrian dan anti-ban schedule.</p>
                         </div>
@@ -855,7 +855,7 @@ ${msg.message || 'N/A'}
                     <div class="flex gap-3">
                         <i class="fas fa-exclamation-circle text-red-600 flex-shrink-0 mt-1"></i>
                         <div>
-                            <p class="font-semibold text-red-900">âœ— Gagal queue pesan</p>
+                            <p class="font-semibold text-red-900">✗ Gagal queue pesan</p>
                             <p class="text-sm text-red-800 mt-1">${err.message}</p>
                         </div>
                     </div>

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 
 <head>
@@ -889,7 +889,7 @@
                 };
                 const role = roleMap[u.role] || u.role || 'User';
                 const zonaText = u.zona_name || (u.zona_id ? `Zona ${u.zona_id}` : '');
-                return zonaText ? `${role} Â· ${zonaText}` : role;
+                return zonaText ? `${role} · ${zonaText}` : role;
             }
 
             function formatLastSeen(iso) {
@@ -941,7 +941,7 @@
             function formatMessagePreview(content) {
                 const parsed = parseChatImageContent(content);
                 if (parsed.imageUrl) {
-                    return parsed.text ? `ðŸ“· Foto: ${parsed.text}` : 'ðŸ“· Foto';
+                    return parsed.text ? `📷 Foto: ${parsed.text}` : '📷 Foto';
                 }
                 return parsed.text;
             }

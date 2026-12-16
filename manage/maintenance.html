@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -429,7 +429,7 @@
                 <p style="margin: 5px 0 0 0; color: var(--color-text-secondary); font-size: 14px;">Manage system maintenance and access control</p>
             </div>
             <a href="/dashboard" class="back-button">
-                <span>â†</span>
+                <span>←</span>
                 <span>Back to Dashboard</span>
             </a>
         </div>
@@ -443,7 +443,7 @@
             <!-- Maintenance Control Card -->
             <div class="card">
                 <h2>
-                    <span>âš™ï¸</span>
+                    <span>⚙️</span>
                     <span>Maintenance Control</span>
                 </h2>
 
@@ -497,7 +497,7 @@
             <!-- Force Logout Card -->
             <div class="card">
                 <h2>
-                    <span>ðŸ”</span>
+                    <span>🔐</span>
                     <span>Disconnect All Users</span>
                 </h2>
 
@@ -522,7 +522,7 @@
                 </div>
 
                 <p style="margin: 20px 0 0 0; color: var(--color-text-secondary); font-size: 12px;">
-                    âš ï¸ This will immediately disconnect all users. Your current session will remain active.
+                    ⚠️ This will immediately disconnect all users. Your current session will remain active.
                 </p>
             </div>
         </div>
@@ -530,7 +530,7 @@
         <!-- Access Logs Card -->
         <div class="card">
             <h2>
-                <span>ðŸ“‹</span>
+                <span>📋</span>
                 <span>Access Logs</span>
                 <span class="loading" id="logsLoading" style="display: none;"></span>
             </h2>
@@ -611,7 +611,7 @@
             const countdownWarning = document.getElementById('countdownWarning');
 
             if (isActive) {
-                badge.innerHTML = '<span style="color: var(--color-danger);">â—</span> MAINTENANCE ACTIVE';
+                badge.innerHTML = '<span style="color: var(--color-danger);">●</span> MAINTENANCE ACTIVE';
                 badge.className = 'status-badge status-active';
                 startSection.style.display = 'none';
                 stopSection.style.display = 'block';
@@ -627,7 +627,7 @@
                     updateCountdown(data.estimatedEnd);
                 }
             } else {
-                badge.innerHTML = '<span style="color: var(--color-success);">â—</span> INACTIVE';
+                badge.innerHTML = '<span style="color: var(--color-success);">●</span> INACTIVE';
                 badge.className = 'status-badge status-inactive';
                 startSection.style.display = 'block';
                 stopSection.style.display = 'none';
@@ -938,7 +938,7 @@
 
                 // Detect when maintenance transitions from ACTIVE to INACTIVE
                 if (previousMaintenanceState && !currentMaintenanceState) {
-                    console.log('[Maintenance Dashboard] âœ… Maintenance just ended - auto-refreshing page');
+                    console.log('[Maintenance Dashboard] ✅ Maintenance just ended - auto-refreshing page');
                     previousMaintenanceState = currentMaintenanceState;
                     
                     // Refresh page after a short delay

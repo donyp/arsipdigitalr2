@@ -7289,7 +7289,7 @@ app.post('/api/media-categories', authenticateToken, requirePermission('manage_m
             .from('media_categories')
             .insert({
                 nama: slug,
-                emoji: emoji || 'ðŸ“',
+                emoji: emoji || '📁',
                 deskripsi: deskripsi || '',
                 warna: warna || 'gray'
             })
@@ -7311,7 +7311,7 @@ app.post('/api/media-categories', authenticateToken, requirePermission('manage_m
         await supabase.from('audit_logs').insert({
             user_id: req.user.userId,
             action: 'Create Media Category',
-            context: `Created category: ${slug} (${emoji || 'ðŸ“'})`
+            context: `Created category: ${slug} (${emoji || '📁'})`
         });
 
         res.json({ success: true, category: data });

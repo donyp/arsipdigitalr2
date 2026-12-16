@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
     
@@ -747,7 +747,7 @@
             
             // If > 5 files, create ZIP
             if (fileCount > 5) {
-                Notify.info(`ðŸ“¦ Preparing ZIP with ${fileCount} files...`);
+                Notify.info(`📦 Preparing ZIP with ${fileCount} files...`);
                 
                 try {
                     const response = await fetch('/api/storage-handler/download-bulk', {
@@ -817,7 +817,7 @@
             }
 
             // If <= 5 files, individual downloads
-            Notify.info(`â¬‡ï¸ Starting ${fileCount} downloads...`);
+            Notify.info(`⬇️ Starting ${fileCount} downloads...`);
             
             try {
                 const response = await fetch('/api/storage-handler/download-bulk', {
@@ -944,7 +944,7 @@
                     closeUploadModal();
                     refreshBrowser();
                 } else {
-                    Notify.warning(`âš ï¸ Uploaded ${data.uploaded}, failed ${data.failed}`);
+                    Notify.warning(`⚠️ Uploaded ${data.uploaded}, failed ${data.failed}`);
                 }
             } catch (error) {
                 Notify.error('Upload failed');
@@ -955,7 +955,7 @@
 
         async function downloadFile(filePath) {
             try {
-                Notify.info('â¬‡ï¸ Preparing download...');
+                Notify.info('⬇️ Preparing download...');
                 
                 console.log('[Download] Requesting signed URL for:', filePath);
                 

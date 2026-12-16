@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
     
@@ -619,7 +619,7 @@
             const MAX_FILES = 50;
             if (filesToUpload.length > MAX_FILES) {
                 const excess = filesToUpload.length - MAX_FILES;
-                Toast.warning(`âš ï¸ Maksimal ${MAX_FILES} file sekaligus. ${excess} file akan dihapus.`);
+                Toast.warning(`⚠️ Maksimal ${MAX_FILES} file sekaligus. ${excess} file akan dihapus.`);
                 filesToUpload = filesToUpload.slice(0, MAX_FILES);
             }
 
@@ -793,7 +793,7 @@
 
             if (typeof Swal !== 'undefined') {
                 return Swal.fire({
-                    title: 'âš ï¸ ' + title,
+                    title: '⚠️ ' + title,
                     html: `<p style="text-align:left;font-size:14px;line-height:1.5;">${message}</p>`
                           + `<p style="text-align:left;font-size:13px;margin-top:10px;">Invoice NON PPN berikut:</p>`
                           + `<ul style="text-align:left;font-size:13px;margin-top:4px;">${list}</ul>`
@@ -929,21 +929,21 @@
             // Show results
             if (successCount > 0) {
                 if (typeof Toast !== 'undefined') {
-                    Toast.success(`âœ“ ${successCount} file berhasil diupload!`);
+                    Toast.success(`✓ ${successCount} file berhasil diupload!`);
                 } else if (typeof Notify !== 'undefined') {
-                    Notify.success(`âœ“ ${successCount} file berhasil diupload!`);
+                    Notify.success(`✓ ${successCount} file berhasil diupload!`);
                 } else {
-                    alert(`âœ“ ${successCount} file berhasil diupload!`);
+                    alert(`✓ ${successCount} file berhasil diupload!`);
                 }
             }
             
             if (failedFiles.length > 0) {
                 if (typeof Toast !== 'undefined') {
-                    Toast.error(`âœ— ${failedFiles.length} file gagal: ${failedFiles.join(', ')}`);
+                    Toast.error(`✗ ${failedFiles.length} file gagal: ${failedFiles.join(', ')}`);
                 } else if (typeof Notify !== 'undefined') {
-                    Notify.error(`âœ— ${failedFiles.length} file gagal: ${failedFiles.join(', ')}`);
+                    Notify.error(`✗ ${failedFiles.length} file gagal: ${failedFiles.join(', ')}`);
                 } else {
-                    alert(`âœ— ${failedFiles.length} file gagal: ${failedFiles.join(', ')}`);
+                    alert(`✗ ${failedFiles.length} file gagal: ${failedFiles.join(', ')}`);
                 }
             }
 
