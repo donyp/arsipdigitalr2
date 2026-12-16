@@ -15,7 +15,7 @@
     --ds-bg-ambient-accent: #36264d;
     --ds-bg-ambient-bottom: #142543;
     --ds-canvas-gradient:
-        radial-gradient(ellipse 40% 34% at 22% 8%, rgba(45, 42, 86, 0.88) 0%, transparent 72%),
+        radial-gradient(ellipse 46% 38% at 14% 8%, rgba(46, 43, 92, 0.85) 0%, transparent 72%),
         radial-gradient(ellipse 48% 38% at 92% 10%, rgba(72, 36, 108, 0.82) 0%, transparent 72%),
         radial-gradient(ellipse 50% 38% at 54% 94%, rgba(20, 44, 84, 0.88) 0%, transparent 70%),
         linear-gradient(180deg, #111224 0%, #0b0e15 45%, #0b0e15 100%);

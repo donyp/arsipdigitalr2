@@ -170,9 +170,9 @@
         // Icon sizing
         iconSize: '1.2rem',                  // 19.2px
         
-        // Colors (Dark Navy Sidebar Reference Theme)
-        bgColor: '#11151b',
-        bgGradient: 'linear-gradient(180deg, #1c1d40 0%, #11151b 38%, #11151d 100%)',
+        // Colors (Dark Navy Translucent Floating Sidebar Reference)
+        bgColor: 'rgba(17, 21, 27, 0.68)',
+        bgGradient: 'rgba(17, 21, 27, 0.68)',
         textColor: '#f1f5f9',
         textMutedColor: '#9ca3af',
         hoverBg: '#2e2f40',
@@ -213,8 +213,8 @@
         }
 
         const colors = isDarkMode ? {
-            bgColor: '#11151b',
-            bgGradient: 'linear-gradient(180deg, #1c1d40 0%, #11151b 38%, #11151d 100%)',
+            bgColor: 'rgba(17, 21, 27, 0.68)',
+            bgGradient: 'rgba(17, 21, 27, 0.68)',
             textColor: '#f1f5f9',
             textMutedColor: '#9ca3af',
             hoverBg: '#2e2f40',
@@ -241,12 +241,14 @@
         const sidebarHTML = `
             <div class="sidebar-container" style="
                 position: fixed;
-                top: 0;
-                left: 0;
-                width: 16rem;
-                height: 100vh;
+                top: 12px;
+                left: 12px;
+                width: 15.25rem;
+                height: calc(100vh - 24px);
                 background: ${colors.bgGradient || colors.bgColor};
-                border-right: none;
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                border-radius: 20px;
+                box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
                 display: flex;
                 flex-direction: column;
                 z-index: 1000;
