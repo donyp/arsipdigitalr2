@@ -456,14 +456,14 @@
                 </div>
 
                 <div class="countdown-warning" id="countdownWarning" style="display: none;">
-                    Time remaining: <span class="timer" id="countdownTimer">00:00:00</span>
+                    Maintenance berlangsung: <span class="timer" id="countdownTimer">00:00:00</span>
                 </div>
 
                 <!-- Start Maintenance Form -->
                 <div id="startMaintenanceSection">
                     <div class="form-group">
-                        <label>Estimated Maintenance Duration (minutes)</label>
-                        <input type="number" id="estimatedDuration" placeholder="e.g., 30" min="1" max="1440" value="30">
+                        <label>Deskripsi Pemeliharaan (Opsional)</label>
+                        <input type="text" id="maintenanceDescription" placeholder="Contoh: Peningkatan performa & keamanan sistem">
                     </div>
 
                     <div class="button-group">
@@ -621,10 +621,10 @@
                 document.getElementById('startedAtDisplay').textContent = new Date(data.startedAt).toLocaleString();
                 document.getElementById('startedByDisplay').textContent = data.startedBy || 'System';
 
-                // Show countdown if estimated end exists
-                if (data.estimatedEnd) {
+                // Show elapsed duration since maintenance started
+                if (data.startedAt) {
                     countdownWarning.style.display = 'block';
-                    updateCountdown(data.estimatedEnd);
+                    updateElapsedTimer(data.startedAt);
                 }
             } else {
                 badge.innerHTML = '<span style="color: var(--color-success);">●</span> INACTIVE';
@@ -638,16 +638,12 @@
             loadActiveSessions();
         };
 
-        const updateCountdown = (estimatedEnd) => {
+        let elapsedTimerInterval = null;
+        const updateElapsedTimer = (startedAt) => {
+            if (elapsedTimerInterval) clearInterval(elapsedTimerInterval);
             const updateTimer = () => {
-                const now = new Date();
-                const endTime = new Date(estimatedEnd);
-                const diff = endTime - now;
-
-                if (diff <= 0) {
-                    document.getElementById('countdownTimer').textContent = '00:00:00';
-                    return;
-                }
+                const startTime = new Date(startedAt);
+                const diff = Math.max(0, Date.now() - startTime.getTime());
 
                 const hours = Math.floor(diff / 3600000);
                 const minutes = Math.floor((diff % 3600000) / 60000);
@@ -658,17 +654,13 @@
             };
 
             updateTimer();
-            setInterval(updateTimer, 1000);
+            elapsedTimerInterval = setInterval(updateTimer, 1000);
         };
 
         // Start maintenance
         document.getElementById('startMaintenanceBtn').addEventListener('click', async () => {
-            const duration = document.getElementById('estimatedDuration').value;
-
-            if (!duration || duration < 1) {
-                showMessage('error', 'Please enter a valid duration');
-                return;
-            }
+            const descInput = document.getElementById('maintenanceDescription');
+            const description = descInput ? descInput.value.trim() : '';
 
             try {
                 const btn = document.getElementById('startMaintenanceBtn');
@@ -682,7 +674,7 @@
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({
-                        estimatedDuration: parseInt(duration)
+                        description: description || null
                     })
                 });
 
@@ -692,7 +684,7 @@
                 }
 
                 showMessage('success', 'Maintenance mode started successfully');
-                document.getElementById('estimatedDuration').value = '30';
+                if (descInput) descInput.value = '';
 
                 setTimeout(() => loadMaintenanceStatus(), 500);
             } catch (error) {

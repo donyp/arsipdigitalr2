@@ -73,11 +73,12 @@ class MaintenanceBanner {
 
         console.log('[MaintenanceBanner] Showing banner');
 
-        // Calculate time remaining
-        const estimatedEnd = new Date(data.estimatedEnd);
-        const timeRemaining = this.formatTimeRemaining(estimatedEnd);
+        const startedAt = data.startedAt ? new Date(data.startedAt) : new Date();
+        const elapsedText = this.formatElapsedTime(startedAt);
+        const customDesc = (data.description && String(data.description).trim())
+            || (data.reason && !/^system maintenance$/i.test(String(data.reason).trim()) ? String(data.reason).trim() : '');
+        const subtitleText = customDesc || 'Layanan sementara dibatasi untuk peningkatan performa & keamanan.';
 
-        // Create banner HTML with modern, fancy design
         const banner = document.createElement('div');
         banner.id = 'maintenance-banner';
         banner.className = 'maintenance-banner maintenance-banner-warning';
@@ -88,26 +89,31 @@ class MaintenanceBanner {
                 </div>
                 <div class="maintenance-banner-content">
                     <div class="maintenance-banner-title">
-                        Sistem sedang dalam proses maintenance
+                        Pemeliharaan Sistem Sedang Berlangsung
                     </div>
+                    <div class="maintenance-banner-message">${this.escapeHtml(subtitleText)}</div>
                 </div>
                 <div class="maintenance-banner-timer">
+                    <span class="maintenance-banner-timer-label">Berlangsung</span>
                     <div id="maintenance-countdown" class="maintenance-countdown">
-                        ${timeRemaining}
+                        ${elapsedText}
                     </div>
                 </div>
             </div>
         `;
 
-        // Insert at top of body
         document.body.insertBefore(banner, document.body.firstChild);
         this.bannerElement = banner;
 
-        // Start countdown timer
-        this.startCountdownTimer(estimatedEnd);
+        this.startElapsedTimer(startedAt);
+    }
 
-        // Adjust body padding if needed
-        this.adjustPagePadding();
+    escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
     }
 
     /**
@@ -163,106 +169,41 @@ class MaintenanceBanner {
     }
 
     /**
-     * Start countdown timer
+     * Start elapsed count-up timer
      */
-    startCountdownTimer(estimatedEnd) {
-        let hasEndedMaintenance = false;
-        
-        // Update countdown every second
-        const updateCountdown = () => {
-            if (!this.bannerElement) {
-                return;
-            }
-
-            const now = new Date();
-            const remaining = estimatedEnd - now;
-
-            if (remaining <= 0 && !hasEndedMaintenance) {
-                hasEndedMaintenance = true;
-                const countdownEl = document.getElementById('maintenance-countdown');
-                if (countdownEl) {
-                    countdownEl.textContent = 'Selesai';
-                }
-                
-                // Auto-end maintenance when timer reaches zero
-                console.log('[MaintenanceBanner] Maintenance time expired - calling auto-end maintenance endpoint');
-                this.autoEndMaintenance();
-                
-                // Hide banner after a short delay
-                setTimeout(() => {
-                    this.hideMaintenanceBanner();
-                }, 500);
-                
-                return;
-            }
-
-            const timeString = this.formatTimeRemaining(estimatedEnd);
+    startElapsedTimer(startedAt) {
+        const updateElapsed = () => {
+            if (!this.bannerElement) return;
             const countdownEl = document.getElementById('maintenance-countdown');
             if (countdownEl) {
-                countdownEl.textContent = timeString;
+                countdownEl.textContent = this.formatElapsedTime(startedAt);
             }
         };
 
-        // Update immediately and then every second
-        updateCountdown();
-        const countdownInterval = setInterval(updateCountdown, 1000);
-
-        // Store interval ID for cleanup
+        updateElapsed();
+        const countdownInterval = setInterval(updateElapsed, 1000);
         if (this.bannerElement) {
             this.bannerElement._countdownInterval = countdownInterval;
         }
     }
 
     /**
-     * Auto-end maintenance when timer expires
+     * Format elapsed maintenance duration
      */
-    async autoEndMaintenance() {
-        try {
-            const token = localStorage.getItem('jwt_token') || localStorage.getItem('token');
-            
-            // If no token, try calling without auth (public endpoint should work)
-            const response = await fetch('/api/maintenance/end', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    ...(token && { 'Authorization': `Bearer ${token}` })
-                }
-            });
-
-            if (response.ok) {
-                console.log('[MaintenanceBanner] ✅ Maintenance auto-ended successfully');
-            } else {
-                const error = await response.json();
-                console.error('[MaintenanceBanner] Maintenance auto-end failed:', error.message);
-            }
-        } catch (err) {
-            console.error('[MaintenanceBanner] Error auto-ending maintenance:', err.message);
-        }
-    }
-
-    /**
-     * Format time remaining
-     */
-    formatTimeRemaining(estimatedEnd) {
-        const now = new Date();
-        const remaining = estimatedEnd - now;
-
-        if (remaining <= 0) {
-            return 'Segera selesai';
-        }
-
-        const totalSeconds = Math.floor(remaining / 1000);
+    formatElapsedTime(startedAt) {
+        const startMs = startedAt instanceof Date && !isNaN(startedAt.getTime()) ? startedAt.getTime() : Date.now();
+        const elapsedMs = Math.max(0, Date.now() - startMs);
+        const totalSeconds = Math.floor(elapsedMs / 1000);
         const hours = Math.floor(totalSeconds / 3600);
         const minutes = Math.floor((totalSeconds % 3600) / 60);
         const seconds = totalSeconds % 60;
 
+        const mm = String(minutes).padStart(2, '0');
+        const ss = String(seconds).padStart(2, '0');
         if (hours > 0) {
-            return `${hours}h ${minutes}m`;
-        } else if (minutes > 0) {
-            return `${minutes}m ${seconds}s`;
-        } else {
-            return `${seconds}s`;
+            return `${hours}j ${mm}m ${ss}s`;
         }
+        return `${mm}m ${ss}s`;
     }
 
     /**

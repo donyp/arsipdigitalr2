@@ -9,8 +9,8 @@
     left: 50%;
     transform: translateX(-50%);
     z-index: 9999;
-    width: min(760px, calc(100% - 28px));
-    padding: 10px 16px;
+    width: min(820px, calc(100% - 28px));
+    padding: 11px 18px;
     border-radius: 16px;
     backdrop-filter: blur(22px) saturate(165%);
     -webkit-backdrop-filter: blur(22px) saturate(165%);
@@ -166,13 +166,18 @@ html[data-dark-mode="true"] .maintenance-banner-info {
 
 .maintenance-banner-title {
     font-size: 13.5px;
-    font-weight: 600;
+    font-weight: 700;
     margin: 0;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
 }
 
 .maintenance-banner-message {
-    display: none;
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    opacity: 0.78;
+    margin-top: 2px;
+    line-height: 1.35;
 }
 
 /* ============ TIMER ============ */
@@ -180,9 +185,10 @@ html[data-dark-mode="true"] .maintenance-banner-info {
 .maintenance-banner-timer {
     flex-shrink: 0;
     display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    padding: 6px 13px;
     background: rgba(59, 130, 246, 0.12);
     border-radius: 10px;
     border: 1px solid rgba(96, 165, 250, 0.28);
@@ -192,9 +198,9 @@ html[data-dark-mode="true"] .maintenance-banner-info {
     font-size: 13.5px;
     font-weight: 700;
     font-family: 'JetBrains Mono', 'Monaco', 'Courier New', monospace;
-    letter-spacing: 0.06em;
-    line-height: 1;
-    color: #3b82f6;
+    letter-spacing: 0.05em;
+    line-height: 1.1;
+    color: #2563eb;
 }
 
 html[data-dark-mode="true"] .maintenance-countdown {
@@ -202,12 +208,12 @@ html[data-dark-mode="true"] .maintenance-countdown {
 }
 
 .maintenance-banner-timer-label {
-    font-size: 11px;
-    opacity: 0.8;
+    font-size: 9.5px;
+    opacity: 0.75;
     text-transform: uppercase;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.06em;
     font-weight: 600;
-    display: none;
+    display: block;
 }
 
 /* ============ CLOSE BUTTON ============ */

@@ -8,6 +8,7 @@
 const express = require('express');
 const router = express.Router();
 const fs = require('fs');
+const { isDeveloperOnly } = require('./role-utils');
 const path = require('path');
 const jwt = require('jsonwebtoken');
 const { createClient } = require('@supabase/supabase-js');
@@ -207,13 +208,13 @@ router.get('/status', (req, res) => {
  */
 router.post('/start', authenticateToken, async (req, res) => {
     try {
-        // Verify admin or moderator role
-        if (req.user?.role !== 'admin' && req.user?.role !== 'super_admin' && req.user?.role !== 'moderator') {
+        // Verify Developer role
+        if (!isDeveloperOnly(req.user?.role)) {
             await logMaintenanceAccess(req, 'denied', {
                 reason: 'Insufficient permissions to start maintenance'
             });
             return res.status(403).json({
-                error: 'Only admins and moderators can start maintenance mode'
+                error: 'Hanya Developer yang dapat mengaktifkan maintenance mode'
             });
         }
 
@@ -318,13 +319,13 @@ router.post('/end', async (req, res) => {
                 }
             });
 
-            // If authenticated, verify admin/moderator role
-            if (user && user.role !== 'admin' && user.role !== 'super_admin' && user.role !== 'moderator') {
+            // If authenticated, verify Developer role
+            if (user && !isDeveloperOnly(user.role)) {
                 await logMaintenanceAccess({ user }, 'denied', {
                     reason: 'Insufficient permissions to end maintenance'
                 });
                 return res.status(403).json({
-                    error: 'Only admins and moderators can end maintenance mode'
+                    error: 'Hanya Developer yang dapat menonaktifkan maintenance mode'
                 });
             }
         } else {
