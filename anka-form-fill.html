@@ -130,6 +130,24 @@
     .aff-link-again { margin-top: 16px; border: none; background: none; color: var(--aff-accent); font-weight: 700; font-size: 13.5px; cursor: pointer; padding: 0; text-decoration: underline; }
     .aff-state-title { font-size: 16px; font-weight: 700; text-align: center; padding: 12px 0; }
     .aff-footer { text-align: center; font-size: 12px; color: var(--color-text-secondary, #64748b); margin-top: 6px; }
+
+    @media (max-width: 600px) {
+      body { padding: 14px 10px 36px; }
+      .aff-card { padding: 18px 16px; border-radius: 14px; }
+      .aff-accent-card { padding-top: 22px; }
+      h1 { font-size: 21px; }
+      h2 { font-size: 16.5px; }
+      .aff-input, .aff-textarea, .aff-select { font-size: 16px; }
+      .aff-input-short { max-width: 100%; }
+      .aff-choice { min-height: 36px; }
+      .aff-choice-other { flex-wrap: wrap; }
+      .aff-choice-other .aff-other-input { min-width: 160px; }
+      .aff-scale-wrap { flex-direction: column; align-items: stretch; gap: 10px; }
+      .aff-scale-edge { max-width: none; font-size: 12px; }
+      .aff-scale-nums { justify-content: space-between; gap: 6px; }
+      .aff-submit-row { flex-direction: column; align-items: stretch; gap: 8px; }
+      .aff-submit-row .aff-btn { width: 100%; }
+    }
   </style>
 </head>
 <body>
