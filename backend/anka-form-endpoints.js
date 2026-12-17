@@ -42,11 +42,10 @@ function isMissingTableError(error) {
 }
 
 function slugify(text) {
-    return String(text || 'formulir-anka')
+    return String(text || 'formuliranka')
         .toLowerCase()
-        .replace(/[^a-z0-9\s-]/g, '')
-        .trim()
-        .replace(/\s+/g, '-')
+        .replace(/\s+/g, '')
+        .replace(/[^a-z0-9-]/g, '')
         .replace(/-+/g, '-')
         .replace(/^-|-$/g, '')
         .slice(0, 60) || 'formulir';

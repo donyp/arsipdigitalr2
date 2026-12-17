@@ -278,9 +278,8 @@
     function toSlug(text) {
         return String(text || '')
             .toLowerCase()
-            .replace(/[^a-z0-9\s-]/g, '')
-            .trim()
-            .replace(/\s+/g, '-')
+            .replace(/\s+/g, '')
+            .replace(/[^a-z0-9-]/g, '')
             .replace(/-+/g, '-')
             .replace(/^-|-$/g, '')
             .slice(0, 60);
@@ -798,9 +797,9 @@
         });
         $('afNewSlug').addEventListener('input', function (e) {
             e.target.setAttribute('data-manual', '1');
-            var s = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-');
+            var s = e.target.value.toLowerCase().replace(/\s+/g, '').replace(/[^a-z0-9-]/g, '');
             e.target.value = s;
-            $('afNewUrlPreview').textContent = formPublicUrl(s.replace(/^-|-$/g, '') || 'judul-form');
+            $('afNewUrlPreview').textContent = formPublicUrl(s.replace(/^-|-$/g, '') || 'judulform');
         });
         $('afCreateForm').addEventListener('submit', function (e) {
             e.preventDefault();
