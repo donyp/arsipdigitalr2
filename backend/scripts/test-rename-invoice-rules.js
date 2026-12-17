@@ -69,7 +69,17 @@ t('Hal 3 gagal, hal 2 jelas -> pakai hal 2', () => {
     assert.strictEqual(r.number, '835100310021226006');
 });
 
-t('Hal 2 & 3 jelas tapi berbeda -> CEK MANUAL', () => {
+t('Hal 2 & 3 berbeda tipis (1-2 digit OCR noise) -> otomatis pilih 1 nomor meyakinkan (YAKIN)', () => {
+    const r = R.resolveInvoice([
+        { page: 2, text: 'Tgl 28-05-2026\nInvoice : 835100311280526023' },
+        { page: 3, text: 'Tgl 28-05-2026\nNo. Invoice : 835100311280526073' }
+    ], 3);
+    assert.strictEqual(r.status, 'yakin');
+    assert.strictEqual(r.number, '835100311280526023');
+    assert.ok(r.candidates.length <= 1);
+});
+
+t('Hal 2 & 3 jelas tapi berbeda jauh -> CEK MANUAL dengan 1 saran terbaik', () => {
     const r = R.resolveInvoice([
         { page: 2, text: 'Invoice : 835100310021226006' },
         { page: 3, text: 'No. Invoice : 835100310031226007' }
@@ -77,6 +87,7 @@ t('Hal 2 & 3 jelas tapi berbeda -> CEK MANUAL', () => {
     assert.strictEqual(r.status, 'cek');
     assert.strictEqual(r.number, null);
     assert.ok(r.suggestion);
+    assert.ok(r.candidates.length <= 1);
 });
 
 t('Keduanya tidak terbaca -> CEK MANUAL', () => {

@@ -208,6 +208,10 @@
             return 'hal ' + list.map(function (x) { return x.page; }).join(' & ');
         };
 
+        var rankedCandidates = uniqueValues(allCandidates
+            .sort(function (a, b) { return b.score - a.score; })
+            .map(function (x) { return x.value; }));
+
         var result = {
             status: 'cek',
             number: null,
@@ -215,9 +219,7 @@
             corrected: false,
             note: '',
             reason: '',
-            candidates: uniqueValues(allCandidates
-                .sort(function (a, b) { return b.score - a.score; })
-                .map(function (x) { return x.value; })),
+            candidates: rankedCandidates.length ? [rankedCandidates[0]] : [],
             pages: perPage.map(function (x) {
                 return {
                     page: x.page,
@@ -232,6 +234,7 @@
         if ((totalPages || pages.length) >= 4 && values.length >= 2) {
             result.reason = 'Kemungkinan gabungan beberapa invoice dalam 1 PDF (' + values.length + ' nomor berbeda).';
             result.suggestion = values[0];
+            result.candidates = values[0] ? [values[0]] : [];
             return result;
         }
 
@@ -241,9 +244,39 @@
         }
 
         if (values.length >= 2) {
-            var ranked = picks.slice().sort(function (a, b) { return b.best.score - a.best.score; });
-            result.suggestion = ranked[0].best.value;
-            result.reason = 'Nomor ' + pageLabel(picks) + ' berbeda: ' + values.join(' vs ') + '.';
+            var ranked = picks.slice().sort(function (a, b) {
+                if (b.best.score !== a.best.score) return b.best.score - a.best.score;
+                // Prioritaskan halaman 2 (Sales Invoice) jika skor sama
+                if (a.page === 2 && b.page !== 2) return -1;
+                if (b.page === 2 && a.page !== 2) return 1;
+                return a.page - b.page;
+            });
+            var top = ranked[0];
+            var second = ranked[1];
+            var sameLen = top.best.value.length === second.best.value.length;
+            var diffCount = sameLen ? hamming(top.best.value, second.best.value) : 99;
+            var sameDateSeg = top.best.value.length === PREFERRED_LENGTH &&
+                second.best.value.length === PREFERRED_LENGTH &&
+                top.best.value.substr(9, 6) === second.best.value.substr(9, 6);
+            var scoreGap = top.best.score - second.best.score;
+            var topClean = !top.best.corrected && top.best.value.length === PREFERRED_LENGTH && (top.best.dateMatch || !anyDateFound);
+
+            result.suggestion = top.best.value;
+            result.corrected = top.best.corrected;
+            result.candidates = [top.best.value];
+
+            // Jika hanya beda tipis akibat noise OCR (<= 2 digit pada tanggal yang sama)
+            // atau salah satu jauh lebih meyakinkan, langsung ambil 1 nomor terbaik.
+            if (topClean && ((diffCount <= 2 && sameDateSeg) || scoreGap >= 2)) {
+                result.status = 'yakin';
+                result.number = top.best.value;
+                result.note = 'Dipilih otomatis dari hal ' + top.page +
+                    (top.page === 2 ? ' (Sales Invoice)' : '') +
+                    (top.best.dateMatch ? ' · tanggal cocok' : '');
+                return result;
+            }
+
+            result.reason = 'Nomor ' + pageLabel(picks) + ' berbeda (' + values.join(' vs ') + '), dipilih otomatis yang paling meyakinkan dari hal ' + top.page + '.';
             return result;
         }
 

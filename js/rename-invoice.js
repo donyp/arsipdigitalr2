@@ -390,11 +390,6 @@
         }
 
         var chips = '';
-        if (item.status === 'cek' && item.result && item.result.candidates && item.result.candidates.length) {
-            chips = '<div class="ri-cands">' + item.result.candidates.slice(0, 4).map(function (c) {
-                return '<button type="button" class="ri-cand" data-act="cand" data-val="' + esc(c) + '">' + esc(c) + '</button>';
-            }).join('') + '</div>';
-        }
 
         var editor = '';
         if (showEditor) {
