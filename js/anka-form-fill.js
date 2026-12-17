@@ -14,12 +14,13 @@
     }
 
     function apiBase() {
-        return window.location.hostname === 'localhost' ? 'http://localhost:5000' : 'https://arsipdigitalanka.cloud';
+        return window.location.hostname === 'localhost' ? 'http://localhost:5000' : window.location.origin;
     }
 
     function getSlug() {
-        var parts = window.location.pathname.replace(/\/+$/, '').split('/');
-        return decodeURIComponent(parts[parts.length - 1] || '');
+        var p = window.location.pathname.replace(/^\/+|\/+$/g, '');
+        if (p.indexOf('form/') === 0) p = p.slice(5);
+        return decodeURIComponent(p || '');
     }
 
     var state = { form: null, user: null };
@@ -32,23 +33,9 @@
             return;
         }
 
-        var token = localStorage.getItem('jwt_token');
-        var headers = {};
-        if (token) headers.Authorization = 'Bearer ' + token;
-
         try {
-            var res = await fetch(apiBase() + '/api/anka-forms/public/' + encodeURIComponent(slug), { headers: headers });
+            var res = await fetch(apiBase() + '/api/anka-forms/public/' + encodeURIComponent(slug));
             var data = await res.json().catch(function () { return {}; });
-
-            if (res.status === 401 && data.require_login) {
-                host.innerHTML = '<div class="aff-card aff-accent-card">' +
-                    '<div class="aff-accent" style="background:' + esc(data.theme_color || '#6366f1') + '"></div>' +
-                    '<h1>' + esc(data.title || 'ANKA Form') + '</h1>' +
-                    '<p class="aff-desc">Formulir ini hanya dapat diisi oleh pengguna yang sudah login ke akun Arsip Digital ANKA.</p>' +
-                    '<a class="aff-btn aff-btn-primary" href="/index">Login Sekarang</a>' +
-                '</div>';
-                return;
-            }
 
             if (!res.ok || !data.form) {
                 host.innerHTML = '<div class="aff-card"><div class="aff-state-title">' + esc(data.error || 'Formulir tidak ditemukan') + '</div></div>';
@@ -79,23 +66,25 @@
             return;
         }
 
+        var logoHtml = '<div class="aff-brand-row">' +
+            '<img src="/logo/ANKABIRU.svg" alt="ANKA" class="aff-logo-img af-logo-light aff-logo-light">' +
+            '<img src="/logo/ANKAPUTIH.svg" alt="ANKA" class="aff-logo-img af-logo-dark aff-logo-dark">' +
+            '<span class="aff-brand">ANKA FORM</span>' +
+        '</div>';
+
         var html = '<form id="affForm" novalidate>' +
             '<div class="aff-card aff-accent-card">' +
                 '<div class="aff-accent" style="background:' + esc(accent) + '"></div>' +
-                '<div class="aff-brand">ANKA FORM</div>' +
+                logoHtml +
                 '<h1>' + esc(f.title) + '</h1>' +
                 (f.description ? '<p class="aff-desc">' + esc(f.description) + '</p>' : '') +
                 '<div class="aff-req-note">* Menunjukkan pertanyaan yang wajib diisi</div>' +
             '</div>';
 
-        if (!state.user && f.collect_name !== false) {
+        if (f.collect_name !== false) {
             html += '<div class="aff-card">' +
                 '<label class="aff-label" for="affRespondentName">Nama Responden</label>' +
                 '<input id="affRespondentName" class="aff-input" type="text" placeholder="Masukkan nama Anda (opsional)">' +
-            '</div>';
-        } else if (state.user) {
-            html += '<div class="aff-card aff-user-pill">' +
-                '<i class="fas fa-user-check"></i> Mengisi sebagai <strong>' + esc(state.user.name) + '</strong>' +
             '</div>';
         }
 
@@ -269,6 +258,11 @@
 
                 $('affHost').innerHTML = '<div class="aff-card aff-accent-card">' +
                     '<div class="aff-accent" style="background:' + esc(f.theme_color || '#6366f1') + '"></div>' +
+                    '<div class="aff-brand-row">' +
+                        '<img src="/logo/ANKABIRU.svg" alt="ANKA" class="aff-logo-img aff-logo-light">' +
+                        '<img src="/logo/ANKAPUTIH.svg" alt="ANKA" class="aff-logo-img aff-logo-dark">' +
+                        '<span class="aff-brand">ANKA FORM</span>' +
+                    '</div>' +
                     '<h1>' + esc(f.title) + '</h1>' +
                     '<p class="aff-desc">' + esc(data.message || f.confirmation_message || 'Terima kasih, tanggapan Anda telah tercatat.') + '</p>' +
                     '<button type="button" class="aff-link-again" id="affAgainBtn">Kirim tanggapan lain</button>' +

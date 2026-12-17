@@ -48,12 +48,24 @@
     .aff-accent-card { padding-top: 26px; }
     .aff-accent { position: absolute; top: 0; left: 0; right: 0; height: 9px; }
 
+    .aff-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .aff-logo-img { height: 22px; width: auto; display: block; }
+    .aff-logo-dark { display: none; }
+    html[data-dark-mode="true"] .aff-logo-light { display: none; }
+    html[data-dark-mode="true"] .aff-logo-dark { display: block; }
+
     .aff-brand {
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.08em;
       color: var(--aff-accent);
-      margin-bottom: 6px;
     }
 
     h1 { margin: 0 0 8px; font-size: 26px; font-weight: 800; line-height: 1.25; }
@@ -127,6 +139,6 @@
     </div>
     <div class="aff-footer">Formulir Digital oleh PT Garuda Gemilang Indonesia (ANKA)</div>
   </div>
-  <script src="/js/anka-form-fill.js?v=20261217_01"></script>
+  <script src="/js/anka-form-fill.js?v=20261217_04"></script>
 </body>
 </html>

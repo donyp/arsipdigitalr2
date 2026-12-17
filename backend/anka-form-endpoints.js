@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
+const XLSX = require('xlsx');
 
 const FALLBACK_DIR = path.join(__dirname, 'data');
 const FALLBACK_FILE = path.join(FALLBACK_DIR, 'anka-forms.json');
@@ -41,14 +42,14 @@ function isMissingTableError(error) {
 }
 
 function slugify(text) {
-    const base = String(text || 'formulir-anka')
+    return String(text || 'formulir-anka')
         .toLowerCase()
         .replace(/[^a-z0-9\s-]/g, '')
         .trim()
         .replace(/\s+/g, '-')
-        .slice(0, 40) || 'formulir';
-    const suffix = crypto.randomBytes(3).toString('hex');
-    return `${base}-${suffix}`;
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 60) || 'formulir';
 }
 
 function newId(prefix) {
@@ -98,6 +99,18 @@ function sanitizeFields(fields) {
 
 module.exports = (app, supabase, authenticateToken) => {
     let useFallback = !supabase;
+    const sseClients = new Set();
+
+    function broadcastFormEvent(eventName, payload) {
+        const msg = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
+        for (const client of sseClients) {
+            try {
+                client.write(msg);
+            } catch (e) {
+                sseClients.delete(client);
+            }
+        }
+    }
 
     async function dbListForms() {
         if (!useFallback) {
@@ -267,6 +280,47 @@ module.exports = (app, supabase, authenticateToken) => {
         return true;
     }
 
+    async function ensureUniqueSlug(desired, excludeId) {
+        const base = slugify(desired);
+        const all = await dbListForms();
+        const taken = new Set(all.filter(f => f.id !== excludeId).map(f => String(f.slug || '').toLowerCase()));
+        if (!taken.has(base)) return base;
+        let n = 2;
+        while (taken.has(`${base}-${n}`)) n++;
+        return `${base}-${n}`;
+    }
+
+    // Stream realtime tanggapan (SSE)
+    app.get('/api/anka-forms/stream', (req, res) => {
+        const authHeader = req.headers && req.headers.authorization;
+        const token = (authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null) || (req.query && req.query.token);
+        if (!token) return res.status(401).json({ success: false, error: 'Unauthorized' });
+        try {
+            const secret = process.env.JWT_SECRET || 'arsip-digital-anka-secret-key-2026';
+            jwt.verify(String(token), secret);
+        } catch (e) {
+            return res.status(401).json({ success: false, error: 'Invalid token' });
+        }
+
+        res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache, no-transform');
+        res.setHeader('Connection', 'keep-alive');
+        res.setHeader('X-Accel-Buffering', 'no');
+        if (typeof res.flushHeaders === 'function') res.flushHeaders();
+
+        res.write('event: connected\ndata: {"ok":true}\n\n');
+        sseClients.add(res);
+
+        const ping = setInterval(() => {
+            try { res.write(': ping\n\n'); } catch (e) { clearInterval(ping); sseClients.delete(res); }
+        }, 25000);
+
+        req.on('close', () => {
+            clearInterval(ping);
+            sseClients.delete(res);
+        });
+    });
+
     // List semua formulir
     app.get('/api/anka-forms', authenticateToken, async (req, res) => {
         try {
@@ -301,7 +355,7 @@ module.exports = (app, supabase, authenticateToken) => {
             ];
             const form = {
                 id: newId('frm'),
-                slug: slugify(title),
+                slug: await ensureUniqueSlug(title, null),
                 title,
                 description: String(body.description || '').slice(0, 2000),
                 theme_color: String(body.theme_color || '#6366f1').slice(0, 20),
@@ -347,6 +401,9 @@ module.exports = (app, supabase, authenticateToken) => {
                 updated_at: new Date().toISOString()
             };
             if (body.title !== undefined) patch.title = String(body.title || 'Formulir Tanpa Judul').trim().slice(0, 200) || 'Formulir Tanpa Judul';
+            if (body.slug !== undefined && String(body.slug).trim()) {
+                patch.slug = await ensureUniqueSlug(body.slug, req.params.id);
+            }
             if (body.description !== undefined) patch.description = String(body.description || '').slice(0, 2000);
             if (body.theme_color !== undefined) patch.theme_color = String(body.theme_color || '#6366f1').slice(0, 20);
             if (body.is_published !== undefined) patch.is_published = Boolean(body.is_published);
@@ -374,7 +431,7 @@ module.exports = (app, supabase, authenticateToken) => {
             const copyTitle = `${src.title} (Salinan)`.slice(0, 200);
             const copy = {
                 id: newId('frm'),
-                slug: slugify(copyTitle),
+                slug: await ensureUniqueSlug(copyTitle, null),
                 title: copyTitle,
                 description: src.description || '',
                 theme_color: src.theme_color || '#6366f1',
@@ -424,10 +481,82 @@ module.exports = (app, supabase, authenticateToken) => {
     app.delete('/api/anka-forms/:id/responses/:respId', authenticateToken, async (req, res) => {
         try {
             await dbDeleteResponse(req.params.id, req.params.respId);
+            broadcastFormEvent('response_deleted', { formId: req.params.id, responseId: req.params.respId });
             res.json({ success: true });
         } catch (err) {
             console.error('[ANKA Form] Delete response error:', err);
             res.status(500).json({ success: false, error: 'Gagal menghapus tanggapan' });
+        }
+    });
+
+    // Export Excel (.xlsx) tanggapan
+    app.get('/api/anka-forms/:id/export-xlsx', authenticateToken, async (req, res) => {
+        try {
+            const form = await dbGetFormById(req.params.id);
+            if (!form) return res.status(404).json({ success: false, error: 'Formulir tidak ditemukan' });
+            const responses = await dbListResponses(form.id);
+            const questions = (form.fields || []).filter(f => f.type !== 'section');
+
+            const headers = ['No', 'Waktu Kirim', 'Responden', ...questions.map(q => q.label)];
+            const aoa = [headers];
+            responses.forEach((r, idx) => {
+                const ans = r.answers || {};
+                aoa.push([
+                    idx + 1,
+                    r.submitted_at ? new Date(r.submitted_at).toLocaleString('id-ID') : '',
+                    r.respondent_name || 'Anonim',
+                    ...questions.map(q => {
+                        const v = ans[q.id];
+                        return Array.isArray(v) ? v.join(', ') : (v === null || v === undefined ? '' : String(v));
+                    })
+                ]);
+            });
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            ws['!cols'] = headers.map((h, ci) => {
+                let maxLen = String(h || '').length;
+                for (let ri = 1; ri < aoa.length; ri++) {
+                    const len = String(aoa[ri][ci] || '').length;
+                    if (len > maxLen) maxLen = len;
+                }
+                return { wch: Math.min(50, Math.max(12, maxLen + 3)) };
+            });
+            XLSX.utils.book_append_sheet(wb, ws, 'Tanggapan');
+
+            const summaryAoa = [['Pertanyaan', 'Jawaban / Pilihan', 'Jumlah', 'Persentase']];
+            questions.forEach(q => {
+                const vals = responses
+                    .map(r => (r.answers || {})[q.id])
+                    .filter(v => Array.isArray(v) ? v.length > 0 : (v !== undefined && v !== null && String(v).trim() !== ''));
+                const counts = {};
+                vals.forEach(v => {
+                    if (Array.isArray(v)) v.forEach(item => { counts[item] = (counts[item] || 0) + 1; });
+                    else counts[v] = (counts[v] || 0) + 1;
+                });
+                const total = vals.length || 1;
+                const keys = Object.keys(counts);
+                if (!keys.length) {
+                    summaryAoa.push([q.label, '-', 0, '0%']);
+                } else {
+                    keys.forEach(k => {
+                        const pct = Math.round((counts[k] / total) * 100) + '%';
+                        summaryAoa.push([q.label, k, counts[k], pct]);
+                    });
+                }
+            });
+            const wsSum = XLSX.utils.aoa_to_sheet(summaryAoa);
+            wsSum['!cols'] = [{ wch: 36 }, { wch: 32 }, { wch: 10 }, { wch: 12 }];
+            XLSX.utils.book_append_sheet(wb, wsSum, 'Ringkasan');
+
+            const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+            const safeSlug = String(form.slug || 'anka-form').replace(/[^a-z0-9-_]/gi, '_');
+            res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            res.setHeader('Content-Disposition', `attachment; filename="${safeSlug}-tanggapan.xlsx"`);
+            res.send(buf);
+        } catch (err) {
+            console.error('[ANKA Form] Export XLSX error:', err);
+            res.status(500).json({ success: false, error: 'Gagal export Excel' });
         }
     });
 
@@ -468,17 +597,6 @@ module.exports = (app, supabase, authenticateToken) => {
             const form = await dbGetFormBySlug(req.params.slug);
             if (!form) return res.status(404).json({ success: false, error: 'Formulir tidak ditemukan' });
 
-            const user = getOptionalUser(req);
-            if (form.require_login && !user) {
-                return res.status(401).json({
-                    success: false,
-                    require_login: true,
-                    title: form.title,
-                    theme_color: form.theme_color,
-                    error: 'Formulir ini mewajibkan login akun ANKA'
-                });
-            }
-
             res.json({
                 success: true,
                 form: {
@@ -488,12 +606,12 @@ module.exports = (app, supabase, authenticateToken) => {
                     description: form.description,
                     theme_color: form.theme_color,
                     is_published: form.is_published,
-                    require_login: Boolean(form.require_login),
+                    require_login: false,
                     collect_name: form.collect_name !== undefined ? Boolean(form.collect_name) : true,
                     confirmation_message: form.confirmation_message,
                     fields: form.fields || []
                 },
-                user: user ? { id: user.id, name: user.name || user.username } : null
+                user: null
             });
         } catch (err) {
             console.error('[ANKA Form] Public get error:', err);
@@ -508,11 +626,6 @@ module.exports = (app, supabase, authenticateToken) => {
             if (!form) return res.status(404).json({ success: false, error: 'Formulir tidak ditemukan' });
             if (!form.is_published) {
                 return res.status(403).json({ success: false, error: 'Formulir ini sudah ditutup dan tidak lagi menerima tanggapan.' });
-            }
-
-            const user = getOptionalUser(req);
-            if (form.require_login && !user) {
-                return res.status(401).json({ success: false, require_login: true, error: 'Silakan login terlebih dahulu.' });
             }
 
             const body = req.body || {};
@@ -538,20 +651,21 @@ module.exports = (app, supabase, authenticateToken) => {
                 }
             }
 
-            const respondentName = user
-                ? String(user.name || user.username || 'User')
-                : (form.collect_name ? String(body.respondent_name || 'Anonim').trim().slice(0, 120) || 'Anonim' : 'Anonim');
+            const respondentName = form.collect_name
+                ? String(body.respondent_name || 'Anonim').trim().slice(0, 120) || 'Anonim'
+                : 'Anonim';
 
             const resp = {
                 id: newId('rsp'),
                 form_id: form.id,
                 respondent_name: respondentName,
-                respondent_user_id: user ? String(user.id || '') : null,
+                respondent_user_id: null,
                 answers: cleanAnswers,
                 submitted_at: new Date().toISOString()
             };
 
             await dbInsertResponse(resp);
+            broadcastFormEvent('response_added', { formId: form.id, response: resp });
             res.status(201).json({
                 success: true,
                 message: form.confirmation_message || 'Terima kasih, tanggapan Anda telah tercatat.'

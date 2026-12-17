@@ -949,6 +949,17 @@ app.get('/anka-form', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'anka-form.html'));
 });
 
+app.use((req, res, next) => {
+    const host = String(req.hostname || '').toLowerCase();
+    if (req.method === 'GET' && (host === 'ankaform.my.id' || host === 'www.ankaform.my.id')) {
+        const p = req.path || '/';
+        if (!p.startsWith('/api') && !p.includes('.')) {
+            return res.sendFile(path.join(__dirname, '..', 'anka-form-fill.html'));
+        }
+    }
+    next();
+});
+
 app.get('/form/:slug', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'anka-form-fill.html'));
 });

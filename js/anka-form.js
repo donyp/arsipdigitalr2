@@ -81,7 +81,8 @@
         saving: false,
         saveVersion: 0,
         saveTimer: null,
-        search: ''
+        search: '',
+        sse: null
     };
 
     function $(id) { return document.getElementById(id); }
@@ -129,7 +130,10 @@
     }
 
     function formPublicUrl(slug) {
-        return window.location.origin + '/form/' + encodeURIComponent(slug);
+        if (window.location.hostname === 'localhost') {
+            return window.location.origin + '/form/' + encodeURIComponent(slug);
+        }
+        return 'https://ankaform.my.id/' + encodeURIComponent(slug);
     }
 
     function copyText(text) {
@@ -178,6 +182,7 @@
                 method: 'PUT',
                 body: JSON.stringify({
                     title: f.title,
+                    slug: f.slug,
                     description: f.description,
                     theme_color: f.theme_color,
                     is_published: f.is_published,
@@ -500,7 +505,7 @@
         var headerCard = '<div class="af-resp-header">' +
             '<div class="af-resp-header-top">' +
                 '<div>' +
-                    '<h2>' + resps.length + ' tanggapan</h2>' +
+                    '<h2>' + resps.length + ' tanggapan <span class="af-live-pill"><span class="af-live-dot"></span>Live</span></h2>' +
                     '<div class="af-subtabs">' +
                         '<button type="button" class="af-subtab' + (state.respTab === 'summary' ? ' active' : '') + '" data-rtab="summary">Ringkasan</button>' +
                         '<button type="button" class="af-subtab' + (state.respTab === 'individual' ? ' active' : '') + '" data-rtab="individual">Individual</button>' +
@@ -508,7 +513,8 @@
                 '</div>' +
                 '<div class="af-resp-controls">' +
                     '<label class="af-switch-wrap"><span>Menerima tanggapan</span><input id="afAcceptToggle" type="checkbox"' + (f.is_published ? ' checked' : '') + '></label>' +
-                    '<button type="button" class="af-btn af-btn-sm af-btn-success" id="afExportCsvBtn"' + (resps.length === 0 ? ' disabled' : '') + '><i class="fas fa-file-csv"></i> Export CSV</button>' +
+                    '<button type="button" class="af-btn af-btn-sm af-btn-success" id="afExportXlsxBtn"' + (resps.length === 0 ? ' disabled' : '') + '><i class="fas fa-file-excel"></i> Export Excel</button>' +
+                    '<button type="button" class="af-btn af-btn-sm" id="afExportCsvBtn"' + (resps.length === 0 ? ' disabled' : '') + '><i class="fas fa-file-csv"></i> CSV</button>' +
                 '</div>' +
             '</div>' +
         '</div>';
@@ -616,11 +622,11 @@
         '<div class="af-settings-card">' +
             '<h3>Akses &amp; Responden</h3>' +
             '<div class="af-setting-row">' +
-                '<div><div class="af-setting-lbl">Wajib Login Akun ANKA</div><div class="af-setting-sub">Jika aktif, hanya pengguna yang login ke Arsip Digital ANKA yang bisa mengisi</div></div>' +
-                '<label class="af-switch-wrap"><input id="afSetRequireLogin" type="checkbox"' + (f.require_login ? ' checked' : '') + '></label>' +
+                '<div><div class="af-setting-lbl">Akses Publik Tanpa Login</div><div class="af-setting-sub">Siapa saja yang memiliki link dapat langsung mengisi tanpa perlu login akun ANKA maupun Google</div></div>' +
+                '<span class="af-badge af-badge-open">Aktif</span>' +
             '</div>' +
             '<div class="af-setting-row">' +
-                '<div><div class="af-setting-lbl">Tanyakan Nama Responden (Untuk Form Publik)</div><div class="af-setting-sub">Menampilkan kolom Nama Lengkap di bagian atas form publik</div></div>' +
+                '<div><div class="af-setting-lbl">Tanyakan Nama Responden</div><div class="af-setting-sub">Menampilkan kolom Nama Lengkap di bagian atas formulir</div></div>' +
                 '<label class="af-switch-wrap"><input id="afSetCollectName" type="checkbox"' + (f.collect_name !== false ? ' checked' : '') + '></label>' +
             '</div>' +
             '<div class="af-setting-row">' +
@@ -630,35 +636,105 @@
         '</div>' +
         '<div class="af-settings-card">' +
             '<h3>Link Formulir</h3>' +
+            '<div class="af-setting-row">' +
+                '<div><div class="af-setting-lbl">Alamat URL Formulir</div><div class="af-setting-sub">Ubah akhiran link sesuai judul form (huruf kecil &amp; tanda hubung)</div></div>' +
+                '<div class="af-link-box" style="flex:1;min-width:260px">' +
+                    '<span class="af-muted">https://ankaform.my.id/</span>' +
+                    '<input id="afSetSlug" class="af-setting-input" style="min-width:140px" value="' + esc(f.slug || '') + '">' +
+                '</div>' +
+            '</div>' +
             '<div class="af-link-box">' +
-                '<input class="af-setting-input" readonly value="' + esc(pubUrl) + '">' +
+                '<input id="afSetFullUrl" class="af-setting-input" readonly value="' + esc(pubUrl) + '">' +
                 '<button type="button" class="af-btn af-btn-primary" id="afSetCopyLink"><i class="fas fa-copy"></i> Salin Link</button>' +
-                '<a class="af-btn" href="' + esc(pubUrl) + '" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Buka</a>' +
+                '<a id="afSetOpenLink" class="af-btn" href="' + esc(pubUrl) + '" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Buka</a>' +
             '</div>' +
         '</div>';
     }
 
-    function exportCsv() {
+    function downloadExport(kind) {
         if (!state.currentForm) return;
         var token = (window.API && typeof window.API.getToken === 'function')
             ? window.API.getToken()
             : localStorage.getItem('jwt_token');
-        fetch(apiBase() + '/api/anka-forms/' + encodeURIComponent(state.currentForm.id) + '/export', {
+        var isXlsx = kind === 'xlsx';
+        var endpoint = isXlsx ? '/export-xlsx' : '/export';
+        var ext = isXlsx ? '.xlsx' : '.csv';
+        fetch(apiBase() + '/api/anka-forms/' + encodeURIComponent(state.currentForm.id) + endpoint, {
             headers: token ? { Authorization: 'Bearer ' + token } : {}
         }).then(function (r) {
-            if (!r.ok) throw new Error('Gagal export CSV');
+            if (!r.ok) throw new Error('Gagal export ' + ext.toUpperCase());
             return r.blob();
         }).then(function (blob) {
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url;
-            a.download = (state.currentForm.slug || 'anka-form') + '-tanggapan.csv';
+            a.download = (state.currentForm.slug || 'anka-form') + '-tanggapan' + ext;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
         }).catch(function (err) {
-            toast(err.message || 'Gagal export CSV', 'error');
+            toast(err.message || 'Gagal export', 'error');
+        });
+    }
+
+    function connectRealtimeStream() {
+        if (state.sse) {
+            try { state.sse.close(); } catch (e) { /* ignore */ }
+            state.sse = null;
+        }
+        var token = (window.API && typeof window.API.getToken === 'function')
+            ? window.API.getToken()
+            : localStorage.getItem('jwt_token');
+        if (!token || typeof window.EventSource !== 'function') return;
+
+        var es = new window.EventSource(apiBase() + '/api/anka-forms/stream?token=' + encodeURIComponent(token));
+        state.sse = es;
+
+        es.addEventListener('response_added', function (ev) {
+            var payload;
+            try { payload = JSON.parse(ev.data); } catch (e) { return; }
+            if (!payload || !payload.formId || !payload.response) return;
+
+            var listForm = state.forms.find(function (x) { return x.id === payload.formId; });
+            if (listForm) {
+                listForm.response_count = Number(listForm.response_count || 0) + 1;
+                if (state.view === 'list') renderFormsList();
+            }
+
+            if (state.currentForm && state.currentForm.id === payload.formId) {
+                var exists = state.responses.some(function (r) { return r.id === payload.response.id; });
+                if (!exists) {
+                    state.responses.unshift(payload.response);
+                    state.currentForm.response_count = state.responses.length;
+                    renderEditorHeader();
+                    if (state.view === 'editor' && state.tab === 'responses') {
+                        renderResponsesTab();
+                    }
+                    toast('Tanggapan baru dari ' + (payload.response.respondent_name || 'Anonim'), 'info');
+                }
+            }
+        });
+
+        es.addEventListener('response_deleted', function (ev) {
+            var payload;
+            try { payload = JSON.parse(ev.data); } catch (e) { return; }
+            if (!payload || !payload.formId) return;
+
+            var listForm = state.forms.find(function (x) { return x.id === payload.formId; });
+            if (listForm && Number(listForm.response_count || 0) > 0) {
+                listForm.response_count = Number(listForm.response_count) - 1;
+                if (state.view === 'list') renderFormsList();
+            }
+
+            if (state.currentForm && state.currentForm.id === payload.formId) {
+                state.responses = state.responses.filter(function (r) { return r.id !== payload.responseId; });
+                state.currentForm.response_count = state.responses.length;
+                renderEditorHeader();
+                if (state.view === 'editor' && state.tab === 'responses') {
+                    renderResponsesTab();
+                }
+            }
         });
     }
 
@@ -863,7 +939,8 @@
                 renderResponsesTab();
                 return;
             }
-            if (e.target.closest('#afExportCsvBtn')) { exportCsv(); return; }
+            if (e.target.closest('#afExportXlsxBtn')) { downloadExport('xlsx'); return; }
+            if (e.target.closest('#afExportCsvBtn')) { downloadExport('csv'); return; }
             if (e.target.closest('#afIndPrev')) { state.respIndex--; renderResponsesTab(); return; }
             if (e.target.closest('#afIndNext')) { state.respIndex++; renderResponsesTab(); return; }
             var delBtn = e.target.closest('#afIndDelete');
@@ -911,8 +988,18 @@
         });
 
         sHost.addEventListener('input', function (e) {
-            if (e.target.id === 'afSetConfirmMsg' && state.currentForm) {
+            if (!state.currentForm) return;
+            if (e.target.id === 'afSetConfirmMsg') {
                 state.currentForm.confirmation_message = e.target.value;
+                scheduleAutoSave();
+            } else if (e.target.id === 'afSetSlug') {
+                var clean = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-');
+                state.currentForm.slug = clean;
+                var fullEl = $('afSetFullUrl');
+                var openEl = $('afSetOpenLink');
+                var url = formPublicUrl(clean);
+                if (fullEl) fullEl.value = url;
+                if (openEl) openEl.href = url;
                 scheduleAutoSave();
             }
         });
@@ -924,5 +1011,6 @@
         root.setAttribute('data-bound', '1');
         bindEvents();
         loadFormsList();
+        connectRealtimeStream();
     };
 })();

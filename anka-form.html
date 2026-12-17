@@ -26,12 +26,15 @@
     }
     .af-header-left { display: flex; align-items: center; gap: 16px; }
     .af-header-icon {
-      width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center;
+      height: 54px; padding: 0 14px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center;
       background: var(--ds-surface-card); backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
       border: 1px solid var(--ds-border-subtle); box-shadow: var(--ds-glass-shadow);
-      color: #6366f1; font-size: 22px; flex-shrink: 0;
+      flex-shrink: 0;
     }
-    html[data-dark-mode="true"] .af-header-icon { color: #a5b4fc; }
+    .af-logo-img { height: 24px; width: auto; display: block; }
+    .af-logo-dark { display: none; }
+    html[data-dark-mode="true"] .af-logo-light { display: none; }
+    html[data-dark-mode="true"] .af-logo-dark { display: block; }
     .af-header h1 { margin: 0; font-size: 26px; font-weight: 800; color: var(--color-text-primary); }
     .af-header p { margin: 4px 0 0; font-size: 13.5px; color: var(--color-text-secondary); }
 
@@ -224,7 +227,14 @@
       border: 1px solid var(--ds-border-subtle); box-shadow: var(--ds-glass-shadow);
     }
     .af-resp-header-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .af-resp-header h2 { margin: 0 0 10px; font-size: 20px; font-weight: 800; color: var(--color-text-primary); }
+    .af-resp-header h2 { margin: 0 0 10px; font-size: 20px; font-weight: 800; color: var(--color-text-primary); display: flex; align-items: center; gap: 10px; }
+    .af-live-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; background: rgba(16, 185, 129, 0.14); color: #059669;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    html[data-dark-mode="true"] .af-live-pill { color: #6ee7b7; }
+    .af-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22); }
     .af-resp-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .af-subtabs { display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px; background: rgba(15, 23, 42, 0.06); }
     html[data-dark-mode="true"] .af-subtabs { background: rgba(0, 0, 0, 0.25); }
@@ -282,7 +292,10 @@
         <div id="afListView">
           <div class="af-header">
             <div class="af-header-left">
-              <div class="af-header-icon"><i class="fas fa-clipboard-list"></i></div>
+              <div class="af-header-icon">
+                <img src="/logo/ANKABIRU.svg" alt="ANKA" class="af-logo-img af-logo-light">
+                <img src="/logo/ANKAPUTIH.svg" alt="ANKA" class="af-logo-img af-logo-dark">
+              </div>
               <div>
                 <h1>ANKA Form</h1>
                 <p>Buat formulir, survei, dan kumpulkan tanggapan langsung di sistem ANKA</p>
@@ -360,7 +373,7 @@
   <script src="/js/sidebar.js"></script>
   <script src="/js/auth.js?v=20261217_01"></script>
   <script src="/js/spa-router.js?v=36"></script>
-  <script src="/js/anka-form.js?v=20261217_02"></script>
+  <script src="/js/anka-form.js?v=20261217_05"></script>
   <script>
     (function () {
       if (typeof initAuth === 'function') initAuth();
