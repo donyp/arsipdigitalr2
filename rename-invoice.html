@@ -12,52 +12,86 @@
   <link rel="stylesheet" href="/css/color-vars.css">
   <link rel="stylesheet" href="/css/submenu-theme.css?v=2">
   <style>
-    .ri-shell {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 28px 32px 48px;
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+
+    #app {
+      width: 100%;
+      display: flex;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    #main-content {
+      flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      transition: all 300ms ease;
     }
 
-    @media (max-width: 768px) {
-      .ri-shell {
-        padding: 20px 16px 36px;
-        gap: 16px;
-      }
-    }
-
-    /* Header */
-    .ri-header {
+    .ri-page-header {
+      padding: 26px 24px 8px;
       display: flex;
       flex-wrap: wrap;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 16px;
     }
 
-    .ri-title-wrap h1 {
-      margin: 0 0 6px;
+    .ri-header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .ri-header-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: var(--ds-surface-card);
+      backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      border: 1px solid var(--ds-border-subtle);
+      box-shadow: var(--ds-glass-shadow);
+      color: #6366f1;
       font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    html[data-dark-mode="true"] .ri-header-icon {
+      color: #a5b4fc;
+    }
+
+    .ri-title-wrap h1 {
+      margin: 0;
+      font-size: 28px;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--color-text-primary);
+      line-height: 1.2;
     }
 
     .ri-title-wrap p {
-      margin: 0;
+      margin: 6px 0 0;
       font-size: 13.5px;
       color: var(--color-text-secondary);
-      line-height: 1.55;
-      max-width: 680px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .ri-title-wrap code {
       font-family: 'JetBrains Mono', monospace;
       font-size: 12px;
       font-weight: 600;
-      padding: 2px 7px;
+      padding: 1px 6px;
       border-radius: 6px;
       background: rgba(99, 102, 241, 0.12);
       color: #4f46e5;
@@ -87,6 +121,10 @@
       white-space: nowrap;
     }
 
+    .ri-engine-pill:empty {
+      display: none;
+    }
+
     .ri-engine-pill::before {
       content: '';
       width: 8px;
@@ -95,6 +133,25 @@
       background: #10b981;
       box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
       flex-shrink: 0;
+    }
+
+    .ri-shell {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 16px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    @media (max-width: 768px) {
+      .ri-page-header {
+        padding: 20px 16px 6px;
+      }
+      .ri-shell {
+        padding: 12px 16px 28px;
+        gap: 14px;
+      }
     }
 
     /* Stat Cards */
@@ -111,7 +168,7 @@
     }
 
     .ri-stat-card {
-      padding: 16px 18px;
+      padding: 14px 18px;
       border-radius: 16px;
       background: var(--ds-surface-card);
       backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
@@ -120,8 +177,8 @@
       box-shadow: var(--ds-glass-shadow);
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      transition: transform 0.18s ease, border-color 0.18s ease;
+      gap: 4px;
+      transition: transform 0.18s ease;
     }
 
     .ri-stat-card:hover {
@@ -135,35 +192,31 @@
     }
 
     .ri-stat-value {
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 800;
       color: var(--color-text-primary);
       font-variant-numeric: tabular-nums;
-      line-height: 1.15;
+      line-height: 1.2;
     }
 
-    .ri-stat-card.is-ok .ri-stat-value {
-      color: #059669;
-    }
-    html[data-dark-mode="true"] .ri-stat-card.is-ok .ri-stat-value {
-      color: #34d399;
+    .ri-stat-card.is-ok .ri-stat-value { color: #059669; }
+    html[data-dark-mode="true"] .ri-stat-card.is-ok .ri-stat-value { color: #34d399; }
+    .ri-stat-card.is-warn .ri-stat-value { color: #d97706; }
+    html[data-dark-mode="true"] .ri-stat-card.is-warn .ri-stat-value { color: #fbbf24; }
+    .ri-stat-card.is-ready .ri-stat-value { color: #4f46e5; }
+    html[data-dark-mode="true"] .ri-stat-card.is-ready .ri-stat-value { color: #818cf8; }
+
+    /* Dropzone Card (matching Rename Faktur) */
+    .ri-upload-card {
+      padding: 24px;
+      border-radius: 16px;
+      background: var(--ds-surface-card);
+      backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      border: 1px solid var(--ds-border-subtle);
+      box-shadow: var(--ds-glass-shadow);
     }
 
-    .ri-stat-card.is-warn .ri-stat-value {
-      color: #d97706;
-    }
-    html[data-dark-mode="true"] .ri-stat-card.is-warn .ri-stat-value {
-      color: #fbbf24;
-    }
-
-    .ri-stat-card.is-ready .ri-stat-value {
-      color: #4f46e5;
-    }
-    html[data-dark-mode="true"] .ri-stat-card.is-ready .ri-stat-value {
-      color: #818cf8;
-    }
-
-    /* Dropzone */
     .ri-dropzone {
       position: relative;
       display: flex;
@@ -172,32 +225,25 @@
       justify-content: center;
       text-align: center;
       gap: 10px;
-      padding: 34px 24px;
-      border-radius: 18px;
-      border: 1.5px dashed rgba(79, 70, 229, 0.36);
-      background: var(--ds-surface-card);
-      backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
-      -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
-      box-shadow: var(--ds-glass-shadow);
+      padding: 36px 20px;
+      border-radius: 14px;
+      border: 2px dashed rgba(99, 102, 241, 0.42);
+      background: rgba(99, 102, 241, 0.03);
       cursor: pointer;
-      transition: border-color 0.2s ease, background 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.16s ease;
       outline: none;
     }
 
     html[data-dark-mode="true"] .ri-dropzone {
       border-color: rgba(129, 140, 248, 0.38);
+      background: rgba(129, 140, 248, 0.04);
     }
 
     .ri-dropzone:hover,
     .ri-dropzone:focus-visible,
     .ri-dropzone.drag {
       border-color: #6366f1;
-      transform: translateY(-1px);
-      box-shadow: 0 12px 32px rgba(79, 70, 229, 0.14);
-    }
-
-    .ri-dropzone.drag {
-      background: rgba(99, 102, 241, 0.1);
+      background: rgba(99, 102, 241, 0.09);
     }
 
     .ri-dropzone input[type="file"] {
@@ -205,24 +251,26 @@
     }
 
     .ri-drop-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 14px;
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
       display: grid;
       place-items: center;
       background: rgba(99, 102, 241, 0.12);
-      border: 1px solid rgba(99, 102, 241, 0.24);
+      border: 1px solid rgba(99, 102, 241, 0.22);
       color: #4f46e5;
+      font-size: 24px;
+      margin-bottom: 2px;
     }
 
     html[data-dark-mode="true"] .ri-drop-icon {
       background: rgba(129, 140, 248, 0.16);
-      border-color: rgba(129, 140, 248, 0.3);
+      border-color: rgba(129, 140, 248, 0.28);
       color: #a5b4fc;
     }
 
     .ri-drop-title {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
       color: var(--color-text-primary);
     }
@@ -230,8 +278,6 @@
     .ri-drop-sub {
       font-size: 12.5px;
       color: var(--color-text-secondary);
-      max-width: 580px;
-      line-height: 1.55;
     }
 
     /* Notice */
@@ -246,36 +292,13 @@
       border: 1px solid transparent;
     }
 
-    .ri-notice.show {
-      display: block;
-    }
-
-    .ri-notice.info {
-      background: rgba(59, 130, 246, 0.12);
-      border-color: rgba(59, 130, 246, 0.28);
-      color: #1d4ed8;
-    }
-    html[data-dark-mode="true"] .ri-notice.info {
-      color: #93c5fd;
-    }
-
-    .ri-notice.warn {
-      background: rgba(245, 158, 11, 0.14);
-      border-color: rgba(245, 158, 11, 0.32);
-      color: #b45309;
-    }
-    html[data-dark-mode="true"] .ri-notice.warn {
-      color: #fcd34d;
-    }
-
-    .ri-notice.error {
-      background: rgba(239, 68, 68, 0.14);
-      border-color: rgba(239, 68, 68, 0.32);
-      color: #b91c1c;
-    }
-    html[data-dark-mode="true"] .ri-notice.error {
-      color: #fca5a5;
-    }
+    .ri-notice.show { display: block; }
+    .ri-notice.info { background: rgba(59, 130, 246, 0.12); border-color: rgba(59, 130, 246, 0.28); color: #1d4ed8; }
+    html[data-dark-mode="true"] .ri-notice.info { color: #93c5fd; }
+    .ri-notice.warn { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.32); color: #b45309; }
+    html[data-dark-mode="true"] .ri-notice.warn { color: #fcd34d; }
+    .ri-notice.error { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.32); color: #b91c1c; }
+    html[data-dark-mode="true"] .ri-notice.error { color: #fca5a5; }
 
     /* Toolbar */
     .ri-toolbar {
@@ -342,19 +365,11 @@
       box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
     }
 
-    .ri-btn-primary:hover:not(:disabled) {
-      filter: brightness(1.07);
-    }
-
     .ri-btn-success {
       background: linear-gradient(135deg, #059669, #10b981) !important;
       border-color: rgba(52, 211, 153, 0.5) !important;
       color: #fff !important;
       box-shadow: 0 6px 16px rgba(16, 185, 129, 0.24);
-    }
-
-    .ri-btn-success:hover:not(:disabled) {
-      filter: brightness(1.07);
     }
 
     .ri-btn-danger {
@@ -375,9 +390,7 @@
       font-size: 12.5px;
     }
 
-    html[data-dark-mode="true"] .ri-btn-confirm {
-      color: #6ee7b7 !important;
-    }
+    html[data-dark-mode="true"] .ri-btn-confirm { color: #6ee7b7 !important; }
 
     .ri-btn-dl {
       background: rgba(79, 70, 229, 0.12) !important;
@@ -386,9 +399,7 @@
       padding: 8px 11px;
     }
 
-    html[data-dark-mode="true"] .ri-btn-dl {
-      color: #a5b4fc !important;
-    }
+    html[data-dark-mode="true"] .ri-btn-dl { color: #a5b4fc !important; }
 
     .ri-btn-del {
       padding: 8px 11px;
@@ -494,8 +505,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      padding: 44px 20px;
+      gap: 8px;
+      padding: 36px 20px;
       text-align: center;
       border-radius: 16px;
       background: var(--ds-surface-card);
@@ -504,18 +515,18 @@
       border: 1px solid var(--ds-border-subtle);
       box-shadow: var(--ds-glass-shadow);
       color: var(--color-text-secondary);
-      font-size: 13.5px;
+      font-size: 13px;
     }
 
     .ri-empty-icon {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
       display: grid;
       place-items: center;
       background: rgba(148, 163, 184, 0.14);
       color: var(--color-text-secondary);
-      font-size: 18px;
+      font-size: 17px;
     }
 
     /* Results & Rows */
@@ -534,32 +545,20 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding: 16px 18px;
+      padding: 15px 18px;
       border-radius: 16px;
       background: var(--ds-surface-card);
       backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
       -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
       border: 1px solid var(--ds-border-subtle);
       box-shadow: var(--ds-glass-shadow);
-      transition: border-color 0.18s ease, transform 0.15s ease;
+      transition: border-color 0.18s ease;
     }
 
-    .ri-row.ri-hidden {
-      display: none !important;
-    }
-
-    .ri-row.ri-s-yakin {
-      border-left: 3px solid #10b981;
-    }
-
-    .ri-row.ri-s-cek {
-      border-left: 3px solid #f59e0b;
-    }
-
-    .ri-row.ri-s-error,
-    .ri-row.ri-dup {
-      border-left: 3px solid #ef4444;
-    }
+    .ri-row.ri-hidden { display: none !important; }
+    .ri-row.ri-s-yakin { border-left: 3px solid #10b981; }
+    .ri-row.ri-s-cek { border-left: 3px solid #f59e0b; }
+    .ri-row.ri-s-error, .ri-row.ri-dup { border-left: 3px solid #ef4444; }
 
     .ri-main {
       flex: 1;
@@ -592,9 +591,7 @@
       flex-shrink: 0;
     }
 
-    .ri-file-text {
-      min-width: 0;
-    }
+    .ri-file-text { min-width: 0; }
 
     .ri-file-name {
       font-size: 13.5px;
@@ -623,7 +620,7 @@
       min-width: 240px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
     }
 
     .ri-edit {
@@ -652,9 +649,7 @@
       box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
     }
 
-    .ri-input-wrap.invalid {
-      border-color: #ef4444;
-    }
+    .ri-input-wrap.invalid { border-color: #ef4444; }
 
     #main-content .ri-input-wrap .ri-input {
       flex: 1;
@@ -679,33 +674,6 @@
       user-select: none;
     }
 
-    .ri-cands {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .ri-cand {
-      padding: 4px 10px;
-      border-radius: 8px;
-      border: 1px solid rgba(99, 102, 241, 0.28);
-      background: rgba(99, 102, 241, 0.1);
-      color: #4f46e5;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    html[data-dark-mode="true"] .ri-cand {
-      color: #c7d2fe;
-      background: rgba(129, 140, 248, 0.14);
-    }
-
-    .ri-cand:hover {
-      background: rgba(99, 102, 241, 0.2);
-    }
-
     .ri-note {
       font-size: 12px;
       color: var(--color-text-secondary);
@@ -715,26 +683,12 @@
       gap: 6px;
     }
 
-    .ri-note-ok {
-      color: #059669;
-    }
-    html[data-dark-mode="true"] .ri-note-ok {
-      color: #6ee7b7;
-    }
-
-    .ri-note-warn {
-      color: #b45309;
-    }
-    html[data-dark-mode="true"] .ri-note-warn {
-      color: #fcd34d;
-    }
-
-    .ri-note-err {
-      color: #dc2626;
-    }
-    html[data-dark-mode="true"] .ri-note-err {
-      color: #fca5a5;
-    }
+    .ri-note-ok { color: #059669; }
+    html[data-dark-mode="true"] .ri-note-ok { color: #6ee7b7; }
+    .ri-note-warn { color: #b45309; }
+    html[data-dark-mode="true"] .ri-note-warn { color: #fcd34d; }
+    .ri-note-err { color: #dc2626; }
+    html[data-dark-mode="true"] .ri-note-err { color: #fca5a5; }
 
     .ri-side {
       display: flex;
@@ -754,49 +708,15 @@
       white-space: nowrap;
     }
 
-    .ri-chip-idle {
-      background: rgba(148, 163, 184, 0.15);
-      color: var(--color-text-secondary);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-    }
-
-    .ri-chip-scan {
-      background: rgba(59, 130, 246, 0.14);
-      color: #2563eb;
-      border: 1px solid rgba(59, 130, 246, 0.3);
-    }
-    html[data-dark-mode="true"] .ri-chip-scan {
-      color: #93c5fd;
-    }
-
-    .ri-chip-ok {
-      background: rgba(16, 185, 129, 0.15);
-      color: #059669;
-      border: 1px solid rgba(16, 185, 129, 0.32);
-    }
-    html[data-dark-mode="true"] .ri-chip-ok {
-      color: #6ee7b7;
-    }
-
-    .ri-chip-warn {
-      background: rgba(245, 158, 11, 0.15);
-      color: #b45309;
-      border: 1px solid rgba(245, 158, 11, 0.32);
-    }
-    html[data-dark-mode="true"] .ri-chip-warn {
-      color: #fcd34d;
-    }
-
-    .ri-chip-err,
-    .ri-chip-dup {
-      background: rgba(239, 68, 68, 0.15);
-      color: #dc2626;
-      border: 1px solid rgba(239, 68, 68, 0.32);
-    }
-    html[data-dark-mode="true"] .ri-chip-err,
-    html[data-dark-mode="true"] .ri-chip-dup {
-      color: #fca5a5;
-    }
+    .ri-chip-idle { background: rgba(148, 163, 184, 0.15); color: var(--color-text-secondary); border: 1px solid rgba(148, 163, 184, 0.25); }
+    .ri-chip-scan { background: rgba(59, 130, 246, 0.14); color: #2563eb; border: 1px solid rgba(59, 130, 246, 0.3); }
+    html[data-dark-mode="true"] .ri-chip-scan { color: #93c5fd; }
+    .ri-chip-ok { background: rgba(16, 185, 129, 0.15); color: #059669; border: 1px solid rgba(16, 185, 129, 0.32); }
+    html[data-dark-mode="true"] .ri-chip-ok { color: #6ee7b7; }
+    .ri-chip-warn { background: rgba(245, 158, 11, 0.15); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.32); }
+    html[data-dark-mode="true"] .ri-chip-warn { color: #fcd34d; }
+    .ri-chip-err, .ri-chip-dup { background: rgba(239, 68, 68, 0.15); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.32); }
+    html[data-dark-mode="true"] .ri-chip-err, html[data-dark-mode="true"] .ri-chip-dup { color: #fca5a5; }
 
     .ri-spin {
       width: 11px;
@@ -822,61 +742,62 @@
     }
 
     @media (max-width: 900px) {
-      .ri-row {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .ri-file {
-        max-width: none;
-      }
-      .ri-arrow {
-        display: none;
-      }
-      .ri-side {
-        justify-content: space-between;
-      }
+      .ri-row { flex-direction: column; align-items: stretch; }
+      .ri-file { max-width: none; }
+      .ri-arrow { display: none; }
+      .ri-side { justify-content: space-between; }
     }
   </style>
 </head>
 <body>
-  <div id="app" class="app-layout">
+  <div id="app">
     <aside id="sidebar" class="sidebar"></aside>
-    <main id="main-content" class="main-content">
-      <div class="ri-shell">
-        <div class="ri-header">
-          <div class="ri-title-wrap">
-            <h1>Rename Invoice PDF</h1>
-            <p>Scan otomatis halaman 2 (Sales Invoice) &amp; halaman 3 (Surat Jalan) untuk membaca nomor invoice berawalan <code>8351003</code>, lalu rename menjadi <code>&lt;no_invoice&gt;.pdf</code>.</p>
+    <main id="main-content">
+      <div class="ri-page-header">
+        <div class="ri-header-left">
+          <div class="ri-header-icon">
+            <i class="fas fa-file-pdf"></i>
           </div>
-          <div id="riEngineStatus" class="ri-engine-pill">Siap memuat mesin OCR</div>
+          <div class="ri-title-wrap">
+            <h1>Rename Invoice</h1>
+            <p>
+              <i class="fas fa-magic"></i>
+              Ekstrak nomor invoice (<code>8351003...</code>) dan rename otomatis · Diproses di browser, tidak disimpan di server
+            </p>
+          </div>
         </div>
+        <div id="riEngineStatus" class="ri-engine-pill">Siap</div>
+      </div>
 
+      <div class="ri-shell">
         <div class="ri-stats">
           <div class="ri-stat-card">
             <div class="ri-stat-label">Total File</div>
             <div id="riStatTotal" class="ri-stat-value">0</div>
           </div>
           <div class="ri-stat-card is-ok">
-            <div class="ri-stat-label">Yakin (Siap Rename)</div>
+            <div class="ri-stat-label">Yakin</div>
             <div id="riStatYakin" class="ri-stat-value">0</div>
           </div>
           <div class="ri-stat-card is-warn">
-            <div class="ri-stat-label">Perlu Cek Manual</div>
+            <div class="ri-stat-label">Perlu Cek</div>
             <div id="riStatCek" class="ri-stat-value">0</div>
           </div>
           <div class="ri-stat-card is-ready">
-            <div class="ri-stat-label">Siap Download / ZIP</div>
+            <div class="ri-stat-label">Siap Download</div>
             <div id="riStatReady" class="ri-stat-value">0</div>
           </div>
         </div>
 
-        <div id="riDrop" class="ri-dropzone" role="button" tabindex="0" aria-label="Pilih atau tarik file PDF invoice">
-          <input id="riFileInput" type="file" accept=".pdf,application/pdf" multiple>
-          <div class="ri-drop-icon">
-            <i class="fas fa-file-arrow-up fa-lg"></i>
+        <div class="ri-upload-card">
+          <div id="riDrop" class="ri-dropzone" role="button" tabindex="0" aria-label="Pilih atau tarik file PDF invoice">
+            <input id="riFileInput" type="file" accept=".pdf,application/pdf" multiple>
+            <div class="ri-drop-icon">
+              <i class="fas fa-cloud-arrow-up"></i>
+            </div>
+            <div class="ri-drop-title">Tarik file PDF ke sini</div>
+            <div class="ri-drop-sub">atau klik untuk memilih file · Maksimal 50 PDF</div>
           </div>
-          <div class="ri-drop-title">Tarik &amp; lepas file PDF invoice di sini, atau klik untuk memilih</div>
-          <div class="ri-drop-sub">Mendukung batch multi-file PDF (2–3 halaman, maks 25 MB/file). Halaman 1 (SPPB) dilewati dan nomor invoice divalidasi silang antara halaman 2 &amp; 3.</div>
         </div>
 
         <div id="riNotice" class="ri-notice" role="status"></div>
@@ -884,7 +805,7 @@
         <div class="ri-toolbar">
           <div class="ri-actions">
             <button id="riStartBtn" type="button" class="ri-btn ri-btn-primary" disabled>
-              <i class="fas fa-wand-magic-sparkles"></i>
+              <i class="fas fa-bolt"></i>
               <span>Scan &amp; Rename (0)</span>
             </button>
             <button id="riStopBtn" type="button" class="ri-btn ri-btn-danger" style="display:none">
@@ -917,7 +838,7 @@
 
         <div id="riEmpty" class="ri-empty">
           <div class="ri-empty-icon"><i class="fas fa-folder-open"></i></div>
-          <div>Belum ada file PDF yang ditambahkan. Pilih atau tarik file PDF hasil scan ke area di atas.</div>
+          <div>Belum ada file PDF</div>
         </div>
 
         <div id="riResults" class="ri-results">
@@ -930,8 +851,8 @@
   <script src="/js/sidebar.js"></script>
   <script src="/js/auth.js?v=20261216_01"></script>
   <script src="/js/spa-router.js?v=36"></script>
-  <script src="/js/rename-invoice-rules.js?v=20261217_03"></script>
-  <script src="/js/rename-invoice.js?v=20261217_03"></script>
+  <script src="/js/rename-invoice-rules.js?v=20261217_04"></script>
+  <script src="/js/rename-invoice.js?v=20261217_04"></script>
   <script>
     (function () {
       if (typeof initAuth === 'function') {

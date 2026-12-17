@@ -92,17 +92,15 @@
             }
             window.pdfjsLib.GlobalWorkerOptions.workerSrc = window.__riPdfWorkerBlob;
 
-            var count = Math.max(1, Math.min(3, Math.floor((navigator.hardwareConcurrency || 4) / 2)));
-            var created = [];
-            for (var i = 0; i < count; i++) {
-                setEngineStatus('Menyiapkan OCR (' + (i + 1) + '/' + count + ')…');
-                var w = await window.Tesseract.createWorker('eng', 1, {
+            var count = Math.max(2, Math.min(4, Math.floor((navigator.hardwareConcurrency || 4) / 2) || 2));
+            setEngineStatus('Menyiapkan ' + count + ' mesin OCR…');
+            var created = await Promise.all(Array.from({ length: count }, function () {
+                return window.Tesseract.createWorker('eng', 1, {
                     workerPath: LIBS.tessWorker,
                     corePath: LIBS.tessCore,
                     langPath: LIBS.tessLang
                 });
-                created.push(w);
-            }
+            }));
             state.workers = created;
             state.libsReady = true;
             setEngineStatus('');
@@ -246,7 +244,7 @@
 
             for (var s = 0; s < scan.length; s++) {
                 var pageNo = scan[s];
-                var full = await renderPage(pdf, pageNo, 2100);
+                var full = await renderPage(pdf, pageNo, 1800);
                 preprocess(full);
 
                 // Pass A1: zoom 2x area kanan-atas (posisi No. Invoice pada Sales Invoice & Surat Jalan)
@@ -254,17 +252,27 @@
                 var zoomRes = await ocr(worker, zoomBox, 6);
                 releaseCanvas(zoomBox);
 
-                // Pass A2: area header penuh (untuk tanggal dokumen & cross-check)
-                var head = cropTop(full, 0.44);
-                var headRes = await ocr(worker, head, 6);
-                var text = zoomRes.text + '\n' + headRes.text;
+                var text = zoomRes.text;
                 var exZoom = Rules.extractFromText(zoomRes.text);
-                var ex = Rules.extractFromText(text);
-                var bestConfidence = exZoom.best ? zoomRes.confidence : headRes.confidence;
+                var cleanZoom = !!(exZoom.best && !exZoom.best.corrected && exZoom.best.value.length === 18);
+                var bestConfidence = zoomRes.confidence;
 
-                if (!item.preview) item.preview = previewDataUrl(head);
+                // Pass A2: area header penuh hanya dijalankan bila Pass A1 belum bersih
+                if (!cleanZoom) {
+                    var head = cropTop(full, 0.44);
+                    var headRes = await ocr(worker, head, 6);
+                    text += '\n' + headRes.text;
+                    if (!item.preview) item.preview = previewDataUrl(head);
+                    if (!exZoom.best) bestConfidence = headRes.confidence;
+                    releaseCanvas(head);
+                } else if (!item.preview) {
+                    var headPrev = cropTop(full, 0.36);
+                    item.preview = previewDataUrl(headPrev);
+                    releaseCanvas(headPrev);
+                }
 
-                // Pass B: fallback seluruh halaman bila belum meyakinkan
+                // Pass B: fallback seluruh halaman hanya bila masih belum terbaca
+                var ex = cleanZoom ? exZoom : Rules.extractFromText(text);
                 var needFallback = !ex.best || (ex.best.corrected && !ex.best.dateMatch);
                 if (needFallback) {
                     var fullRes = await ocr(worker, full, 6);
@@ -272,7 +280,6 @@
                     if (!ex.best && fullRes.confidence > bestConfidence) bestConfidence = fullRes.confidence;
                 }
 
-                releaseCanvas(head);
                 releaseCanvas(full);
                 results.push({ page: pageNo, text: text, confidence: bestConfidence });
             }
