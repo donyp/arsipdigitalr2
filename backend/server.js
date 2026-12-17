@@ -338,8 +338,13 @@ const getAllowedOrigins = () => {
     // Always allow localhost for development only
     const localHostOrigins = isDev ? ['http://localhost:3000', 'http://localhost:5000', 'http://127.0.0.1:3000', 'http://127.0.0.1:5000'] : [];
     
+    // Always include ANKA Form public domain
+    const ankaFormOrigins = ['https://ankaform.my.id', 'https://www.ankaform.my.id'];
+
     // In production, only allow specified HTTPS origins; in dev, also allow localhost
-    const allowedOrigins = isDev ? [...localHostOrigins, ...envOrigins] : envOrigins;
+    const allowedOrigins = isDev
+        ? [...localHostOrigins, ...ankaFormOrigins, ...envOrigins]
+        : [...ankaFormOrigins, ...envOrigins];
     
     return allowedOrigins.length > 0 ? allowedOrigins : (isDev ? localHostOrigins : []);
 };
