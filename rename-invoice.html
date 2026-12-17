@@ -7,16 +7,28 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="/js/dark-mode-init.js"></script>
   <link rel="stylesheet" href="/css/color-vars.css">
   <link rel="stylesheet" href="/css/submenu-theme.css?v=2">
   <style>
     .ri-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 32px 48px;
       display: flex;
       flex-direction: column;
       gap: 20px;
     }
 
+    @media (max-width: 768px) {
+      .ri-shell {
+        padding: 20px 16px 36px;
+        gap: 16px;
+      }
+    }
+
+    /* Header */
     .ri-header {
       display: flex;
       flex-wrap: wrap;
@@ -30,38 +42,62 @@
       font-size: 24px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: var(--text-primary);
+      color: var(--color-text-primary);
     }
 
     .ri-title-wrap p {
       margin: 0;
       font-size: 13.5px;
-      color: var(--text-secondary);
-      line-height: 1.5;
+      color: var(--color-text-secondary);
+      line-height: 1.55;
+      max-width: 680px;
+    }
+
+    .ri-title-wrap code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(99, 102, 241, 0.12);
+      color: #4f46e5;
+      border: 1px solid rgba(99, 102, 241, 0.22);
+    }
+
+    html[data-dark-mode="true"] .ri-title-wrap code {
+      background: rgba(129, 140, 248, 0.16);
+      color: #c7d2fe;
+      border-color: rgba(129, 140, 248, 0.28);
     }
 
     .ri-engine-pill {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       padding: 8px 14px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: var(--text-secondary);
-      backdrop-filter: blur(12px);
+      background: var(--ds-surface-card);
+      backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      border: 1px solid var(--ds-border-subtle);
+      box-shadow: var(--ds-glass-shadow);
+      color: var(--color-text-secondary);
+      white-space: nowrap;
     }
 
-    .ri-engine-dot {
+    .ri-engine-pill::before {
+      content: '';
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+      flex-shrink: 0;
     }
 
+    /* Stat Cards */
     .ri-stats {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -77,25 +113,57 @@
     .ri-stat-card {
       padding: 16px 18px;
       border-radius: 16px;
-      background: var(--glass-bg, rgba(255, 255, 255, 0.06));
-      border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
-      backdrop-filter: blur(14px);
+      background: var(--ds-surface-card);
+      backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      border: 1px solid var(--ds-border-subtle);
+      box-shadow: var(--ds-glass-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .ri-stat-card:hover {
+      transform: translateY(-1px);
     }
 
     .ri-stat-label {
       font-size: 12px;
       font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
+      color: var(--color-text-secondary);
     }
 
     .ri-stat-value {
       font-size: 24px;
       font-weight: 800;
-      color: var(--text-primary);
+      color: var(--color-text-primary);
       font-variant-numeric: tabular-nums;
+      line-height: 1.15;
     }
 
+    .ri-stat-card.is-ok .ri-stat-value {
+      color: #059669;
+    }
+    html[data-dark-mode="true"] .ri-stat-card.is-ok .ri-stat-value {
+      color: #34d399;
+    }
+
+    .ri-stat-card.is-warn .ri-stat-value {
+      color: #d97706;
+    }
+    html[data-dark-mode="true"] .ri-stat-card.is-warn .ri-stat-value {
+      color: #fbbf24;
+    }
+
+    .ri-stat-card.is-ready .ri-stat-value {
+      color: #4f46e5;
+    }
+    html[data-dark-mode="true"] .ri-stat-card.is-ready .ri-stat-value {
+      color: #818cf8;
+    }
+
+    /* Dropzone */
     .ri-dropzone {
       position: relative;
       display: flex;
@@ -104,81 +172,112 @@
       justify-content: center;
       text-align: center;
       gap: 10px;
-      padding: 34px 20px;
+      padding: 34px 24px;
       border-radius: 18px;
-      border: 1.5px dashed rgba(99, 102, 241, 0.45);
-      background: rgba(99, 102, 241, 0.06);
+      border: 1.5px dashed rgba(79, 70, 229, 0.36);
+      background: var(--ds-surface-card);
+      backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      box-shadow: var(--ds-glass-shadow);
       cursor: pointer;
-      transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+      outline: none;
+    }
+
+    html[data-dark-mode="true"] .ri-dropzone {
+      border-color: rgba(129, 140, 248, 0.38);
     }
 
     .ri-dropzone:hover,
-    .ri-dropzone.is-dragover {
+    .ri-dropzone:focus-visible,
+    .ri-dropzone.drag {
       border-color: #6366f1;
-      background: rgba(99, 102, 241, 0.12);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 32px rgba(79, 70, 229, 0.14);
+    }
+
+    .ri-dropzone.drag {
+      background: rgba(99, 102, 241, 0.1);
     }
 
     .ri-dropzone input[type="file"] {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      cursor: pointer;
+      display: none;
     }
 
     .ri-drop-icon {
-      width: 48px;
-      height: 48px;
+      width: 52px;
+      height: 52px;
       border-radius: 14px;
       display: grid;
       place-items: center;
-      background: rgba(99, 102, 241, 0.16);
-      color: #818cf8;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.24);
+      color: #4f46e5;
+    }
+
+    html[data-dark-mode="true"] .ri-drop-icon {
+      background: rgba(129, 140, 248, 0.16);
+      border-color: rgba(129, 140, 248, 0.3);
+      color: #a5b4fc;
     }
 
     .ri-drop-title {
       font-size: 15px;
       font-weight: 700;
-      color: var(--text-primary);
+      color: var(--color-text-primary);
     }
 
     .ri-drop-sub {
       font-size: 12.5px;
-      color: var(--text-secondary);
-      max-width: 560px;
-      line-height: 1.5;
+      color: var(--color-text-secondary);
+      max-width: 580px;
+      line-height: 1.55;
     }
 
+    /* Notice */
     .ri-notice {
       display: none;
       padding: 12px 16px;
-      border-radius: 12px;
+      border-radius: 14px;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid transparent;
     }
 
-    .ri-notice.is-visible {
+    .ri-notice.show {
       display: block;
     }
 
-    .ri-notice.is-info {
+    .ri-notice.info {
       background: rgba(59, 130, 246, 0.12);
-      border-color: rgba(59, 130, 246, 0.3);
+      border-color: rgba(59, 130, 246, 0.28);
+      color: #1d4ed8;
+    }
+    html[data-dark-mode="true"] .ri-notice.info {
       color: #93c5fd;
     }
 
-    .ri-notice.is-warn {
-      background: rgba(245, 158, 11, 0.12);
+    .ri-notice.warn {
+      background: rgba(245, 158, 11, 0.14);
       border-color: rgba(245, 158, 11, 0.32);
+      color: #b45309;
+    }
+    html[data-dark-mode="true"] .ri-notice.warn {
       color: #fcd34d;
     }
 
-    .ri-notice.is-error {
-      background: rgba(239, 68, 68, 0.12);
+    .ri-notice.error {
+      background: rgba(239, 68, 68, 0.14);
       border-color: rgba(239, 68, 68, 0.32);
+      color: #b91c1c;
+    }
+    html[data-dark-mode="true"] .ri-notice.error {
       color: #fca5a5;
     }
 
+    /* Toolbar */
     .ri-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -187,70 +286,134 @@
       gap: 12px;
       padding: 14px 16px;
       border-radius: 16px;
-      background: var(--glass-bg, rgba(255, 255, 255, 0.06));
-      border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+      background: var(--ds-surface-card);
+      backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      border: 1px solid var(--ds-border-subtle);
+      box-shadow: var(--ds-glass-shadow);
     }
 
     .ri-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .ri-btn {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 9px 15px;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
       border-radius: 11px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.07);
-      color: var(--text-primary);
+      border: 1px solid var(--ds-border-subtle);
+      background: rgba(15, 23, 42, 0.05);
+      color: var(--color-text-primary);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.16s ease;
     }
 
+    html[data-dark-mode="true"] .ri-btn {
+      background: rgba(255, 255, 255, 0.07);
+    }
+
     .ri-btn:hover:not(:disabled) {
+      background: rgba(15, 23, 42, 0.1);
+      transform: translateY(-1px);
+    }
+
+    html[data-dark-mode="true"] .ri-btn:hover:not(:disabled) {
       background: rgba(255, 255, 255, 0.13);
     }
 
     .ri-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+      transform: none;
     }
 
     .ri-btn-primary {
-      background: linear-gradient(135deg, #4f46e5, #6366f1);
-      border-color: rgba(129, 140, 248, 0.5);
-      color: #fff;
+      background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
+      border-color: rgba(129, 140, 248, 0.5) !important;
+      color: #fff !important;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
     }
 
     .ri-btn-primary:hover:not(:disabled) {
-      filter: brightness(1.08);
+      filter: brightness(1.07);
     }
 
     .ri-btn-success {
-      background: linear-gradient(135deg, #059669, #10b981);
-      border-color: rgba(52, 211, 153, 0.5);
-      color: #fff;
+      background: linear-gradient(135deg, #059669, #10b981) !important;
+      border-color: rgba(52, 211, 153, 0.5) !important;
+      color: #fff !important;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.24);
+    }
+
+    .ri-btn-success:hover:not(:disabled) {
+      filter: brightness(1.07);
     }
 
     .ri-btn-danger {
-      background: rgba(239, 68, 68, 0.14);
-      border-color: rgba(239, 68, 68, 0.35);
-      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.12) !important;
+      border-color: rgba(239, 68, 68, 0.32) !important;
+      color: #dc2626 !important;
     }
 
+    html[data-dark-mode="true"] .ri-btn-danger {
+      color: #fca5a5 !important;
+    }
+
+    .ri-btn-confirm {
+      background: rgba(16, 185, 129, 0.14) !important;
+      border-color: rgba(16, 185, 129, 0.34) !important;
+      color: #059669 !important;
+      padding: 7px 12px;
+      font-size: 12.5px;
+    }
+
+    html[data-dark-mode="true"] .ri-btn-confirm {
+      color: #6ee7b7 !important;
+    }
+
+    .ri-btn-dl {
+      background: rgba(79, 70, 229, 0.12) !important;
+      border-color: rgba(99, 102, 241, 0.32) !important;
+      color: #4f46e5 !important;
+      padding: 8px 11px;
+    }
+
+    html[data-dark-mode="true"] .ri-btn-dl {
+      color: #a5b4fc !important;
+    }
+
+    .ri-btn-del {
+      padding: 8px 11px;
+      color: var(--color-text-secondary);
+    }
+
+    .ri-btn-del:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.12) !important;
+      border-color: rgba(239, 68, 68, 0.3) !important;
+      color: #ef4444 !important;
+    }
+
+    /* Filter Tabs */
     .ri-tabs {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       padding: 4px;
       border-radius: 12px;
-      background: rgba(0, 0, 0, 0.16);
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--ds-border-subtle);
+    }
+
+    html[data-dark-mode="true"] .ri-tabs {
+      background: rgba(0, 0, 0, 0.24);
     }
 
     .ri-tab {
@@ -261,37 +424,54 @@
       border-radius: 9px;
       border: none;
       background: transparent;
-      color: var(--text-secondary);
+      color: var(--color-text-secondary);
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
 
-    .ri-tab.is-active {
-      background: rgba(255, 255, 255, 0.12);
-      color: var(--text-primary);
+    .ri-tab span {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(15, 23, 42, 0.08);
+      font-variant-numeric: tabular-nums;
     }
 
+    html[data-dark-mode="true"] .ri-tab span {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .ri-tab.active {
+      background: var(--ds-surface-card);
+      color: var(--color-text-primary);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Progress Box */
     .ri-progress {
       display: none;
-      flex-direction: column;
-      gap: 8px;
       padding: 14px 16px;
       border-radius: 14px;
-      background: var(--glass-bg, rgba(255, 255, 255, 0.05));
-      border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
-    }
-
-    .ri-progress.is-visible {
-      display: flex;
+      background: var(--ds-surface-card);
+      backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      border: 1px solid var(--ds-border-subtle);
+      box-shadow: var(--ds-glass-shadow);
     }
 
     .ri-progress-track {
       width: 100%;
       height: 8px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(15, 23, 42, 0.08);
       overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    html[data-dark-mode="true"] .ri-progress-track {
+      background: rgba(255, 255, 255, 0.09);
     }
 
     .ri-progress-bar {
@@ -304,25 +484,43 @@
 
     .ri-progress-text {
       font-size: 12.5px;
-      color: var(--text-secondary);
+      font-weight: 500;
+      color: var(--color-text-secondary);
     }
 
+    /* Empty State */
     .ri-empty {
-      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 44px 20px;
       text-align: center;
       border-radius: 16px;
-      background: var(--glass-bg, rgba(255, 255, 255, 0.04));
-      border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
-      color: var(--text-secondary);
+      background: var(--ds-surface-card);
+      backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      border: 1px solid var(--ds-border-subtle);
+      box-shadow: var(--ds-glass-shadow);
+      color: var(--color-text-secondary);
       font-size: 13.5px;
     }
 
-    .ri-results {
-      display: none;
+    .ri-empty-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--color-text-secondary);
+      font-size: 18px;
     }
 
-    .ri-results.is-visible {
-      display: block;
+    /* Results & Rows */
+    .ri-results {
+      display: none;
     }
 
     .ri-list {
@@ -331,134 +529,312 @@
       gap: 12px;
     }
 
-    .ri-item {
-      display: grid;
-      grid-template-columns: 74px minmax(0, 1fr) auto;
-      gap: 16px;
+    .ri-row {
+      display: flex;
       align-items: center;
-      padding: 14px 16px;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 18px;
       border-radius: 16px;
-      background: var(--glass-bg, rgba(255, 255, 255, 0.06));
-      border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+      background: var(--ds-surface-card);
+      backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      -webkit-backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      border: 1px solid var(--ds-border-subtle);
+      box-shadow: var(--ds-glass-shadow);
+      transition: border-color 0.18s ease, transform 0.15s ease;
     }
 
-    @media (max-width: 768px) {
-      .ri-item {
-        grid-template-columns: 1fr;
-      }
+    .ri-row.ri-hidden {
+      display: none !important;
     }
 
-    .ri-thumb {
-      width: 74px;
-      height: 98px;
-      border-radius: 10px;
-      overflow: hidden;
-      background: rgba(0, 0, 0, 0.25);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      display: grid;
-      place-items: center;
-      font-size: 11px;
-      color: var(--text-secondary);
+    .ri-row.ri-s-yakin {
+      border-left: 3px solid #10b981;
     }
 
-    .ri-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
+    .ri-row.ri-s-cek {
+      border-left: 3px solid #f59e0b;
     }
 
-    .ri-meta {
+    .ri-row.ri-s-error,
+    .ri-row.ri-dup {
+      border-left: 3px solid #ef4444;
+    }
+
+    .ri-main {
+      flex: 1;
       min-width: 0;
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .ri-meta-top {
-      display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 14px;
+      flex-wrap: wrap;
     }
 
-    .ri-filename {
-      font-size: 14px;
+    .ri-file {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 220px;
+      max-width: 290px;
+      flex-shrink: 0;
+    }
+
+    .ri-file-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.22);
+      color: #ef4444;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .ri-file-text {
+      min-width: 0;
+    }
+
+    .ri-file-name {
+      font-size: 13.5px;
       font-weight: 700;
-      color: var(--text-primary);
-      word-break: break-all;
+      color: var(--color-text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .ri-badge {
+    .ri-file-meta {
+      font-size: 12px;
+      color: var(--color-text-secondary);
+      margin-top: 2px;
+    }
+
+    .ri-arrow {
+      color: var(--color-text-secondary);
+      opacity: 0.65;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .ri-new {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .ri-edit {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ri-input-wrap {
       display: inline-flex;
       align-items: center;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .ri-badge-yakin {
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-    }
-
-    .ri-badge-cek {
-      background: rgba(245, 158, 11, 0.16);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.35);
-    }
-
-    .ri-badge-error {
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-    }
-
-    .ri-badge-idle {
-      background: rgba(148, 163, 184, 0.14);
-      color: var(--text-secondary);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-    }
-
-    .ri-submeta {
-      font-size: 12px;
-      color: var(--text-secondary);
-      line-height: 1.45;
-    }
-
-    .ri-edit-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .ri-input {
-      min-width: 240px;
-      flex: 1;
       max-width: 340px;
-      padding: 8px 12px;
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(0, 0, 0, 0.22);
-      color: var(--text-primary);
+      border: 1px solid var(--ds-border-subtle);
+      background: rgba(255, 255, 255, 0.72);
+      overflow: hidden;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    html[data-dark-mode="true"] .ri-input-wrap {
+      background: rgba(11, 14, 22, 0.56);
+    }
+
+    .ri-input-wrap:focus-within {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+    }
+
+    .ri-input-wrap.invalid {
+      border-color: #ef4444;
+    }
+
+    #main-content .ri-input-wrap .ri-input {
+      flex: 1;
+      min-width: 0;
+      border: none !important;
+      background: transparent !important;
+      border-radius: 0 !important;
+      padding: 8px 10px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 13px;
       font-weight: 600;
-    }
-
-    .ri-input:focus {
+      color: var(--color-text-primary) !important;
       outline: none;
-      border-color: #818cf8;
     }
 
-    .ri-item-actions {
+    .ri-ext {
+      padding: 0 11px 0 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+      user-select: none;
+    }
+
+    .ri-cands {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
+    }
+
+    .ri-cand {
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(99, 102, 241, 0.28);
+      background: rgba(99, 102, 241, 0.1);
+      color: #4f46e5;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    html[data-dark-mode="true"] .ri-cand {
+      color: #c7d2fe;
+      background: rgba(129, 140, 248, 0.14);
+    }
+
+    .ri-cand:hover {
+      background: rgba(99, 102, 241, 0.2);
+    }
+
+    .ri-note {
+      font-size: 12px;
+      color: var(--color-text-secondary);
+      line-height: 1.45;
+      display: flex;
       align-items: center;
+      gap: 6px;
+    }
+
+    .ri-note-ok {
+      color: #059669;
+    }
+    html[data-dark-mode="true"] .ri-note-ok {
+      color: #6ee7b7;
+    }
+
+    .ri-note-warn {
+      color: #b45309;
+    }
+    html[data-dark-mode="true"] .ri-note-warn {
+      color: #fcd34d;
+    }
+
+    .ri-note-err {
+      color: #dc2626;
+    }
+    html[data-dark-mode="true"] .ri-note-err {
+      color: #fca5a5;
+    }
+
+    .ri-side {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .ri-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .ri-chip-idle {
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--color-text-secondary);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .ri-chip-scan {
+      background: rgba(59, 130, 246, 0.14);
+      color: #2563eb;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+    html[data-dark-mode="true"] .ri-chip-scan {
+      color: #93c5fd;
+    }
+
+    .ri-chip-ok {
+      background: rgba(16, 185, 129, 0.15);
+      color: #059669;
+      border: 1px solid rgba(16, 185, 129, 0.32);
+    }
+    html[data-dark-mode="true"] .ri-chip-ok {
+      color: #6ee7b7;
+    }
+
+    .ri-chip-warn {
+      background: rgba(245, 158, 11, 0.15);
+      color: #b45309;
+      border: 1px solid rgba(245, 158, 11, 0.32);
+    }
+    html[data-dark-mode="true"] .ri-chip-warn {
+      color: #fcd34d;
+    }
+
+    .ri-chip-err,
+    .ri-chip-dup {
+      background: rgba(239, 68, 68, 0.15);
+      color: #dc2626;
+      border: 1px solid rgba(239, 68, 68, 0.32);
+    }
+    html[data-dark-mode="true"] .ri-chip-err,
+    html[data-dark-mode="true"] .ri-chip-dup {
+      color: #fca5a5;
+    }
+
+    .ri-spin {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      border-top-color: transparent;
+      animation: riSpin 0.7s linear infinite;
+    }
+
+    @keyframes riSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .ri-thumb {
+      width: 96px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--ds-border-subtle);
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 900px) {
+      .ri-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .ri-file {
+        max-width: none;
+      }
+      .ri-arrow {
+        display: none;
+      }
+      .ri-side {
+        justify-content: space-between;
+      }
     }
   </style>
 </head>
@@ -469,13 +845,10 @@
       <div class="ri-shell">
         <div class="ri-header">
           <div class="ri-title-wrap">
-            <h1>Rename Invoice PDF (Scan)</h1>
-            <p>Scan halaman 2 (Sales Invoice) &amp; halaman 3 (Surat Jalan) untuk mendeteksi nomor invoice berawalan <code>8351003</code> secara otomatis, lalu rename menjadi <code>&lt;no_invoice&gt;.pdf</code>.</p>
+            <h1>Rename Invoice PDF</h1>
+            <p>Scan otomatis halaman 2 (Sales Invoice) &amp; halaman 3 (Surat Jalan) untuk membaca nomor invoice berawalan <code>8351003</code>, lalu rename menjadi <code>&lt;no_invoice&gt;.pdf</code>.</p>
           </div>
-          <div id="riEngineStatus" class="ri-engine-pill">
-            <span class="ri-engine-dot"></span>
-            <span>Siap memuat engine OCR</span>
-          </div>
+          <div id="riEngineStatus" class="ri-engine-pill">Siap memuat mesin OCR</div>
         </div>
 
         <div class="ri-stats">
@@ -483,49 +856,53 @@
             <div class="ri-stat-label">Total File</div>
             <div id="riStatTotal" class="ri-stat-value">0</div>
           </div>
-          <div class="ri-stat-card">
+          <div class="ri-stat-card is-ok">
             <div class="ri-stat-label">Yakin (Siap Rename)</div>
             <div id="riStatYakin" class="ri-stat-value">0</div>
           </div>
-          <div class="ri-stat-card">
+          <div class="ri-stat-card is-warn">
             <div class="ri-stat-label">Perlu Cek Manual</div>
             <div id="riStatCek" class="ri-stat-value">0</div>
           </div>
-          <div class="ri-stat-card">
-            <div class="ri-stat-label">Terunduh / Siap ZIP</div>
+          <div class="ri-stat-card is-ready">
+            <div class="ri-stat-label">Siap Download / ZIP</div>
             <div id="riStatReady" class="ri-stat-value">0</div>
           </div>
         </div>
 
-        <label id="riDrop" class="ri-dropzone">
+        <div id="riDrop" class="ri-dropzone" role="button" tabindex="0" aria-label="Pilih atau tarik file PDF invoice">
           <input id="riFileInput" type="file" accept=".pdf,application/pdf" multiple>
           <div class="ri-drop-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
+            <i class="fas fa-file-arrow-up fa-lg"></i>
           </div>
-          <div class="ri-drop-title">Tarik &amp; lepas file PDF invoice hasil scan di sini, atau klik untuk memilih</div>
-          <div class="ri-drop-sub">Mendukung batch multi-file PDF (2–3 halaman). Halaman 1 (SPPB) dilewati, nomor invoice dicocokkan antara Sales Invoice (Hal. 2) &amp; Surat Jalan (Hal. 3).</div>
-        </label>
+          <div class="ri-drop-title">Tarik &amp; lepas file PDF invoice di sini, atau klik untuk memilih</div>
+          <div class="ri-drop-sub">Mendukung batch multi-file PDF (2–3 halaman, maks 25 MB/file). Halaman 1 (SPPB) dilewati dan nomor invoice divalidasi silang antara halaman 2 &amp; 3.</div>
+        </div>
 
         <div id="riNotice" class="ri-notice" role="status"></div>
 
         <div class="ri-toolbar">
           <div class="ri-actions">
             <button id="riStartBtn" type="button" class="ri-btn ri-btn-primary" disabled>
-              <span>Mulai Scan</span>
+              <i class="fas fa-wand-magic-sparkles"></i>
+              <span>Scan &amp; Rename (0)</span>
             </button>
-            <button id="riStopBtn" type="button" class="ri-btn ri-btn-danger" disabled>
+            <button id="riStopBtn" type="button" class="ri-btn ri-btn-danger" style="display:none">
+              <i class="fas fa-stop"></i>
               <span>Hentikan</span>
             </button>
             <button id="riZipBtn" type="button" class="ri-btn ri-btn-success" disabled>
+              <i class="fas fa-file-zipper"></i>
               <span>Download ZIP (0)</span>
             </button>
             <button id="riClearBtn" type="button" class="ri-btn" disabled>
+              <i class="fas fa-trash-can"></i>
               <span>Bersihkan</span>
             </button>
           </div>
 
           <div class="ri-tabs" role="tablist">
-            <button type="button" class="ri-tab is-active" data-filter="all">Semua <span id="riCountAll">0</span></button>
+            <button type="button" class="ri-tab active" data-filter="all">Semua <span id="riCountAll">0</span></button>
             <button type="button" class="ri-tab" data-filter="yakin">Yakin <span id="riCountYakin">0</span></button>
             <button type="button" class="ri-tab" data-filter="cek">Perlu Cek <span id="riCountCek">0</span></button>
           </div>
@@ -539,7 +916,8 @@
         </div>
 
         <div id="riEmpty" class="ri-empty">
-          Belum ada file PDF yang ditambahkan. Pilih atau tarik file PDF hasil scan ke area di atas untuk memulai.
+          <div class="ri-empty-icon"><i class="fas fa-folder-open"></i></div>
+          <div>Belum ada file PDF yang ditambahkan. Pilih atau tarik file PDF hasil scan ke area di atas.</div>
         </div>
 
         <div id="riResults" class="ri-results">
