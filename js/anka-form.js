@@ -81,6 +81,7 @@
         saving: false,
         saveVersion: 0,
         saveTimer: null,
+        slugEdited: false,
         search: '',
         sse: null
     };
@@ -178,26 +179,37 @@
         var ver = state.saveVersion;
         try {
             var f = state.currentForm;
+            var bodyPayload = {
+                title: f.title,
+                description: f.description,
+                theme_color: f.theme_color,
+                is_published: f.is_published,
+                require_login: f.require_login,
+                collect_name: f.collect_name,
+                confirmation_message: f.confirmation_message,
+                fields: f.fields
+            };
+            if (state.slugEdited) bodyPayload.slug = f.slug;
             var res = await apiFetch('/api/anka-forms/' + encodeURIComponent(f.id), {
                 method: 'PUT',
-                body: JSON.stringify({
-                    title: f.title,
-                    slug: f.slug,
-                    description: f.description,
-                    theme_color: f.theme_color,
-                    is_published: f.is_published,
-                    require_login: f.require_login,
-                    collect_name: f.collect_name,
-                    confirmation_message: f.confirmation_message,
-                    fields: f.fields
-                })
+                body: JSON.stringify(bodyPayload)
             });
             if (res && res.form && state.currentForm && state.currentForm.id === res.form.id) {
                 state.currentForm.updated_at = res.form.updated_at || state.currentForm.updated_at;
-                state.currentForm.slug = res.form.slug || state.currentForm.slug;
+                if (res.form.slug) {
+                    state.currentForm.slug = res.form.slug;
+                    var fullEl = $('afSetFullUrl');
+                    var openEl = $('afSetOpenLink');
+                    var slugEl = $('afSetSlug');
+                    var url = formPublicUrl(res.form.slug);
+                    if (slugEl && document.activeElement !== slugEl) slugEl.value = res.form.slug;
+                    if (fullEl) fullEl.value = url;
+                    if (openEl) openEl.href = url;
+                }
             }
             if (state.saveVersion === ver) {
                 state.dirty = false;
+                state.slugEdited = false;
                 setSaveStatus('Semua perubahan tersimpan');
             }
             if (!silent) toast('Formulir disimpan', 'success');
@@ -306,6 +318,7 @@
             state.view = 'editor';
             state.tab = initialTab || 'questions';
             state.dirty = false;
+            state.slugEdited = false;
             setSaveStatus('Semua perubahan tersimpan');
             renderView();
             if (state.tab === 'responses') await loadResponses();
@@ -995,6 +1008,7 @@
             } else if (e.target.id === 'afSetSlug') {
                 var clean = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-');
                 state.currentForm.slug = clean;
+                state.slugEdited = true;
                 var fullEl = $('afSetFullUrl');
                 var openEl = $('afSetOpenLink');
                 var url = formPublicUrl(clean);

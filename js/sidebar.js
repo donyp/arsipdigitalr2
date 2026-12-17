@@ -1427,6 +1427,7 @@
         _chatUnreadFetching = true;
         try {
             const res = await fetch('/api/chat/conversations', {
+                cache: 'no-store',
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             if (!res.ok) return;

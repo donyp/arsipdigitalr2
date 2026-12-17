@@ -401,8 +401,14 @@ module.exports = (app, supabase, authenticateToken) => {
                 updated_at: new Date().toISOString()
             };
             if (body.title !== undefined) patch.title = String(body.title || 'Formulir Tanpa Judul').trim().slice(0, 200) || 'Formulir Tanpa Judul';
-            if (body.slug !== undefined && String(body.slug).trim()) {
+            if (body.slug !== undefined && String(body.slug).trim() && String(body.slug).trim() !== existing.slug) {
                 patch.slug = await ensureUniqueSlug(body.slug, req.params.id);
+            } else if (patch.title && patch.title !== existing.title && patch.title !== 'Formulir Tanpa Judul') {
+                const autoFromOld = slugify(existing.title || '');
+                const curSlug = String(existing.slug || '');
+                if (!curSlug || curSlug.startsWith('formulir-tanpa-judul') || curSlug === autoFromOld || curSlug.startsWith(autoFromOld + '-')) {
+                    patch.slug = await ensureUniqueSlug(patch.title, req.params.id);
+                }
             }
             if (body.description !== undefined) patch.description = String(body.description || '').slice(0, 2000);
             if (body.theme_color !== undefined) patch.theme_color = String(body.theme_color || '#6366f1').slice(0, 20);
