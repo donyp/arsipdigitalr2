@@ -134,16 +134,29 @@
         return canvas;
     }
 
-    // Kertas scan sering berwarna merah muda: kanal MERAH memberi kontras teks terbaik
-    // (latar ~255, tinta gelap rendah) sekaligus menghilangkan stempel merah.
+    // Pilih kanal warna terbaik otomatis (merah untuk kertas pink, hijau untuk kertas hijau, biru untuk biru)
+    // agar teks biru/gelap selalu punya kontras maksimal terhadap warna kertas scan.
     function preprocess(canvas) {
         var ctx = canvas.getContext('2d', { willReadFrequently: true });
         var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
         var d = img.data;
+        var sumR = 0, sumG = 0, sumB = 0, samples = 0;
+        var i;
+        for (i = 0; i < d.length; i += 64) {
+            sumR += d[i];
+            sumG += d[i + 1];
+            sumB += d[i + 2];
+            samples++;
+        }
+        var ch = 0;
+        if (samples > 0) {
+            if (sumG >= sumR && sumG >= sumB) ch = 1;
+            else if (sumB >= sumR && sumB >= sumG) ch = 2;
+        }
+
         var hist = new Uint32Array(256);
         var total = canvas.width * canvas.height;
-        var i;
-        for (i = 0; i < d.length; i += 4) hist[d[i]]++;
+        for (i = 0; i < d.length; i += 4) hist[d[i + ch]]++;
 
         var lowCut = total * 0.01;
         var highCut = total * 0.01;
@@ -155,7 +168,7 @@
         var range = hi - lo;
 
         for (i = 0; i < d.length; i += 4) {
-            var v = ((d[i] - lo) * 255) / range;
+            var v = ((d[i + ch] - lo) * 255) / range;
             v = v < 0 ? 0 : v > 255 ? 255 : v;
             // dorong latar ke putih bersih tanpa menghapus goresan tipis dot-matrix (mis. kaki angka 2)
             if (v > 225) {
@@ -221,12 +234,10 @@
     // Scan satu file
     // ------------------------------------------------------------
     function pagesToScan(totalPages) {
-        if (totalPages >= 3) {
-            var list = [];
-            for (var p = 2; p <= Math.min(totalPages, 6); p++) list.push(p);
-            return list;
-        }
-        return totalPages === 2 ? [2] : [1];
+        var max = Math.min(totalPages, 6);
+        var list = [];
+        for (var p = 1; p <= max; p++) list.push(p);
+        return list;
     }
 
     async function scanItem(item, worker) {
@@ -248,7 +259,7 @@
                 preprocess(full);
 
                 // Pass A1: zoom 2x area kanan-atas (posisi No. Invoice pada Sales Invoice & Surat Jalan)
-                var zoomBox = cropRect(full, 0.48, 0.07, 0.52, 0.22, 2);
+                var zoomBox = cropRect(full, 0.48, 0.07, 0.52, 0.25, 2);
                 var zoomRes = await ocr(worker, zoomBox, 6);
                 releaseCanvas(zoomBox);
 
@@ -256,6 +267,12 @@
                 var exZoom = Rules.extractFromText(zoomRes.text);
                 var cleanZoom = !!(exZoom.best && !exZoom.best.corrected && exZoom.best.value.length === 18);
                 var bestConfidence = zoomRes.confidence;
+
+                // Pada halaman 1 yang tidak punya nomor invoice (mis. SPPB), langsung lanjut ke halaman 2 tanpa full OCR
+                if (pageNo === 1 && !exZoom.best && pdf.numPages >= 2) {
+                    releaseCanvas(full);
+                    continue;
+                }
 
                 // Pass A2: area header penuh hanya dijalankan bila Pass A1 belum bersih
                 if (!cleanZoom) {
@@ -283,8 +300,8 @@
                 releaseCanvas(full);
                 results.push({ page: pageNo, text: text, confidence: bestConfidence });
 
-                // Skip halaman 3 pada PDF 3 halaman jika halaman 2 sudah benar-benar yakin
-                if (pdf.numPages === 3 && pageNo === 2 && cleanZoom && exZoom.best.labelNear && zoomRes.confidence >= 88) {
+                // Skip halaman berikutnya pada PDF 2–3 halaman jika halaman Sales Invoice (1 atau 2) sudah benar-benar yakin
+                if (pdf.numPages <= 3 && pageNo <= 2 && cleanZoom && exZoom.best.labelNear && zoomRes.confidence >= 88) {
                     break;
                 }
             }
@@ -419,7 +436,7 @@
         if (item.status === 'error') {
             detail = '<div class="ri-note ri-note-err">' + esc(item.error) + '</div>';
         } else if (item.status === 'scanning') {
-            detail = '<div class="ri-note">Membaca halaman 2 &amp; 3…</div>';
+            detail = '<div class="ri-note">Memindai nomor invoice…</div>';
         } else if (item.status === 'queued') {
             detail = '<div class="ri-note">Menunggu giliran dipindai.</div>';
         } else if (item.result) {

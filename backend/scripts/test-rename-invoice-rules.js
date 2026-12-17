@@ -131,6 +131,16 @@ t('Satu halaman, prefix salah, tanggal tak cocok -> CEK MANUAL', () => {
     assert.strictEqual(r.status, 'cek');
 });
 
+t('Sampel kertas hijau (hal 1 Sales Invoice, hal 2 Surat Jalan, hal 3 PO) -> YAKIN', () => {
+    const r = R.resolveInvoice([
+        { page: 1, text: 'Tgl 01-Jan-2026\nInvoice\n: 835100310010126004' },
+        { page: 2, text: 'No. Invoice : 835100310010126004\nTanggal : 01-Jan-2026' },
+        { page: 3, text: 'SURAT PERMOHONAN PURCHASE ORDER (PO)\nNOMOR : 004-101260002' }
+    ], 3);
+    assert.strictEqual(r.status, 'yakin');
+    assert.strictEqual(r.number, '835100310010126004');
+});
+
 t('Nomor lain (NPWP, Sales Code, telepon) tidak ikut terbaca', () => {
     const txt = 'NPWP : 31.460.440.6-413.000\nSales Code : 757716\n(021) 8262 8087 - 8262 5034';
     assert.strictEqual(R.extractFromText(txt).best, null);
