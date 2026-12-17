@@ -196,7 +196,13 @@
             var p = pages[i];
             var ex = extractFromText(p.text);
             if (ex.dates.length) anyDateFound = true;
-            perPage.push({ page: p.page, best: ex.best, candidates: ex.candidates, dates: ex.dates });
+            perPage.push({
+                page: p.page,
+                best: ex.best,
+                candidates: ex.candidates,
+                dates: ex.dates,
+                confidence: typeof p.confidence === 'number' ? p.confidence : 0
+            });
             for (var c = 0; c < ex.candidates.length; c++) {
                 allCandidates.push({ value: ex.candidates[c].value, page: p.page, score: ex.candidates[c].score });
             }
@@ -246,7 +252,8 @@
         if (values.length >= 2) {
             var ranked = picks.slice().sort(function (a, b) {
                 if (b.best.score !== a.best.score) return b.best.score - a.best.score;
-                // Prioritaskan halaman 2 (Sales Invoice) jika skor sama
+                if (b.confidence !== a.confidence) return b.confidence - a.confidence;
+                // Prioritaskan halaman 2 (Sales Invoice) jika skor & confidence sama
                 if (a.page === 2 && b.page !== 2) return -1;
                 if (b.page === 2 && a.page !== 2) return 1;
                 return a.page - b.page;

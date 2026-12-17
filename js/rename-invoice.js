@@ -159,8 +159,12 @@
         for (i = 0; i < d.length; i += 4) {
             var v = ((d[i] - lo) * 255) / range;
             v = v < 0 ? 0 : v > 255 ? 255 : v;
-            // dorong latar ke putih bersih agar OCR tidak terganggu noda scan
-            if (v > 205) v = 255;
+            // dorong latar ke putih bersih tanpa menghapus goresan tipis dot-matrix (mis. kaki angka 2)
+            if (v > 225) {
+                v = 255;
+            } else {
+                v = Math.pow(v / 225, 1.2) * 225;
+            }
             d[i] = d[i + 1] = d[i + 2] = v;
         }
         ctx.putImageData(img, 0, 0);
@@ -173,6 +177,22 @@
         out.width = canvas.width;
         out.height = h;
         out.getContext('2d').drawImage(canvas, 0, 0, canvas.width, h, 0, 0, canvas.width, h);
+        return out;
+    }
+
+    function cropRect(canvas, xFrac, yFrac, wFrac, hFrac, upscale) {
+        var sx = Math.floor(canvas.width * xFrac);
+        var sy = Math.floor(canvas.height * yFrac);
+        var sw = Math.max(1, Math.floor(canvas.width * wFrac));
+        var sh = Math.max(1, Math.floor(canvas.height * hFrac));
+        var scale = upscale || 1;
+        var out = document.createElement('canvas');
+        out.width = Math.floor(sw * scale);
+        out.height = Math.floor(sh * scale);
+        var ctx = out.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(canvas, sx, sy, sw, sh, 0, 0, out.width, out.height);
         return out;
     }
 
@@ -193,7 +213,10 @@
     async function ocr(worker, canvas, psm) {
         await worker.setParameters({ tessedit_pageseg_mode: String(psm), user_defined_dpi: '300' });
         var res = await worker.recognize(canvas);
-        return (res && res.data && res.data.text) || '';
+        return {
+            text: (res && res.data && res.data.text) || '',
+            confidence: (res && res.data && typeof res.data.confidence === 'number') ? res.data.confidence : 0
+        };
     }
 
     // ------------------------------------------------------------
@@ -226,23 +249,32 @@
                 var full = await renderPage(pdf, pageNo, 2100);
                 preprocess(full);
 
-                // Pass A: area header (tempat nomor invoice) — cepat & fokus
-                var head = cropTop(full, 0.46);
-                var text = await ocr(worker, head, 11);
+                // Pass A1: zoom 2x area kanan-atas (posisi No. Invoice pada Sales Invoice & Surat Jalan)
+                var zoomBox = cropRect(full, 0.48, 0.07, 0.52, 0.22, 2);
+                var zoomRes = await ocr(worker, zoomBox, 6);
+                releaseCanvas(zoomBox);
+
+                // Pass A2: area header penuh (untuk tanggal dokumen & cross-check)
+                var head = cropTop(full, 0.44);
+                var headRes = await ocr(worker, head, 6);
+                var text = zoomRes.text + '\n' + headRes.text;
+                var exZoom = Rules.extractFromText(zoomRes.text);
                 var ex = Rules.extractFromText(text);
+                var bestConfidence = exZoom.best ? zoomRes.confidence : headRes.confidence;
 
                 if (!item.preview) item.preview = previewDataUrl(head);
 
                 // Pass B: fallback seluruh halaman bila belum meyakinkan
                 var needFallback = !ex.best || (ex.best.corrected && !ex.best.dateMatch);
                 if (needFallback) {
-                    var text2 = await ocr(worker, full, 6);
-                    text += '\n' + text2;
+                    var fullRes = await ocr(worker, full, 6);
+                    text += '\n' + fullRes.text;
+                    if (!ex.best && fullRes.confidence > bestConfidence) bestConfidence = fullRes.confidence;
                 }
 
                 releaseCanvas(head);
                 releaseCanvas(full);
-                results.push({ page: pageNo, text: text });
+                results.push({ page: pageNo, text: text, confidence: bestConfidence });
             }
 
             var resolved = Rules.resolveInvoice(results, pdf.numPages);
