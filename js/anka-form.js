@@ -79,6 +79,7 @@
         responses: [],
         dirty: false,
         saving: false,
+        saveVersion: 0,
         saveTimer: null,
         search: ''
     };
@@ -159,6 +160,7 @@
 
     function scheduleAutoSave() {
         state.dirty = true;
+        state.saveVersion++;
         setSaveStatus('Menyimpan…');
         clearTimeout(state.saveTimer);
         state.saveTimer = setTimeout(function () {
@@ -169,6 +171,7 @@
     async function saveCurrentForm(silent) {
         if (!state.currentForm || state.saving) return;
         state.saving = true;
+        var ver = state.saveVersion;
         try {
             var f = state.currentForm;
             var res = await apiFetch('/api/anka-forms/' + encodeURIComponent(f.id), {
@@ -184,15 +187,23 @@
                     fields: f.fields
                 })
             });
-            state.currentForm = Object.assign({}, f, res.form || {});
-            state.dirty = false;
-            setSaveStatus('Semua perubahan tersimpan');
+            if (res && res.form && state.currentForm && state.currentForm.id === res.form.id) {
+                state.currentForm.updated_at = res.form.updated_at || state.currentForm.updated_at;
+                state.currentForm.slug = res.form.slug || state.currentForm.slug;
+            }
+            if (state.saveVersion === ver) {
+                state.dirty = false;
+                setSaveStatus('Semua perubahan tersimpan');
+            }
             if (!silent) toast('Formulir disimpan', 'success');
         } catch (err) {
             setSaveStatus('Gagal menyimpan');
             toast(err.message || 'Gagal menyimpan formulir', 'error');
         } finally {
             state.saving = false;
+            if (state.saveVersion !== ver && state.currentForm) {
+                scheduleAutoSave();
+            }
         }
     }
 
@@ -765,6 +776,7 @@
             if (!q) return;
             var qact = e.target.getAttribute('data-qact');
             if (qact === 'type') {
+                state.activeFieldId = q.id;
                 q.type = e.target.value;
                 if ((q.type === 'multiple_choice' || q.type === 'checkboxes' || q.type === 'dropdown') && (!q.options || !q.options.length)) {
                     q.options = ['Opsi 1'];
