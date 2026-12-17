@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ANKA Form | Arsip Digital ANKA</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="/js/dark-mode-init.js"></script>
+  <link rel="stylesheet" href="/css/color-vars.css">
+  <link rel="stylesheet" href="/css/submenu-theme.css?v=2">
+  <style>
+    :root { --af-accent: #6366f1; }
+    html, body { margin: 0; padding: 0; }
+    #app { width: 100%; display: flex; margin: 0; padding: 0; overflow-x: hidden; }
+    #main-content { flex: 1; min-width: 0; display: flex; flex-direction: column; transition: all 300ms ease; }
+
+    .af-shell { padding: 24px 28px 48px; width: 100%; box-sizing: border-box; }
+    @media (max-width: 768px) { .af-shell { padding: 16px 14px 36px; } }
+
+    .af-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; margin-bottom: 22px;
+    }
+    .af-header-left { display: flex; align-items: center; gap: 16px; }
+    .af-header-icon {
+      width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center;
+      background: var(--ds-surface-card); backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      border: 1px solid var(--ds-border-subtle); box-shadow: var(--ds-glass-shadow);
+      color: #6366f1; font-size: 22px; flex-shrink: 0;
+    }
+    html[data-dark-mode="true"] .af-header-icon { color: #a5b4fc; }
+    .af-header h1 { margin: 0; font-size: 26px; font-weight: 800; color: var(--color-text-primary); }
+    .af-header p { margin: 4px 0 0; font-size: 13.5px; color: var(--color-text-secondary); }
+
+    .af-search-wrap {
+      display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 40px;
+      border-radius: 12px; background: var(--ds-surface-card); border: 1px solid var(--ds-border-subtle);
+      min-width: 240px;
+    }
+    .af-search-wrap i { color: var(--color-text-secondary); font-size: 13px; }
+    #main-content .af-search-wrap input {
+      border: none !important; background: transparent !important; outline: none; width: 100%;
+      font-size: 13px; color: var(--color-text-primary) !important;
+    }
+
+    /* Template gallery */
+    .af-templates {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 24px;
+    }
+    @media (max-width: 820px) { .af-templates { grid-template-columns: 1fr; } }
+    .af-tpl-card {
+      display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 16px;
+      background: var(--ds-surface-card); backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      border: 1px solid var(--ds-border-subtle); box-shadow: var(--ds-glass-shadow);
+      cursor: pointer; text-align: left; transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .af-tpl-card:hover { transform: translateY(-2px); border-color: #6366f1; }
+    .af-tpl-ico {
+      width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .af-tpl-title { font-size: 14px; font-weight: 700; color: var(--color-text-primary); }
+    .af-tpl-sub { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+
+    /* Forms Grid */
+    .af-section-title { font-size: 13px; font-weight: 700; color: var(--color-text-secondary); margin: 0 0 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .af-forms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .af-form-card {
+      border-radius: 16px; overflow: hidden; background: var(--ds-surface-card);
+      backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      border: 1px solid var(--ds-border-subtle); box-shadow: var(--ds-glass-shadow);
+      display: flex; flex-direction: column; transition: transform 0.16s ease;
+    }
+    .af-form-card:hover { transform: translateY(-2px); }
+    .af-form-accent { height: 6px; width: 100%; }
+    .af-form-card-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .af-form-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .af-form-card-title { margin: 0; font-size: 15.5px; font-weight: 700; color: var(--color-text-primary); cursor: pointer; line-height: 1.3; }
+    .af-form-card-title:hover { text-decoration: underline; }
+    .af-form-card-desc { margin: 0; font-size: 12.5px; color: var(--color-text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 34px; }
+    .af-form-card-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--color-text-secondary); }
+    .af-form-card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--ds-border-subtle); }
+
+    .af-badge { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .af-badge-open { background: rgba(16, 185, 129, 0.14); color: #059669; border: 1px solid rgba(16, 185, 129, 0.3); }
+    html[data-dark-mode="true"] .af-badge-open { color: #6ee7b7; }
+    .af-badge-closed { background: rgba(239, 68, 68, 0.14); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.3); }
+    html[data-dark-mode="true"] .af-badge-closed { color: #fca5a5; }
+
+    /* Buttons */
+    .af-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--ds-border-subtle);
+      background: rgba(15, 23, 42, 0.05); color: var(--color-text-primary);
+      font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.15s ease;
+    }
+    html[data-dark-mode="true"] .af-btn { background: rgba(255, 255, 255, 0.07); }
+    .af-btn:hover:not(:disabled) { background: rgba(15, 23, 42, 0.1); }
+    html[data-dark-mode="true"] .af-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
+    .af-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .af-btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+    .af-btn-primary { background: linear-gradient(135deg, #4f46e5, #6366f1) !important; border-color: rgba(129, 140, 248, 0.5) !important; color: #fff !important; }
+    .af-btn-success { background: linear-gradient(135deg, #059669, #10b981) !important; border-color: rgba(52, 211, 153, 0.5) !important; color: #fff !important; }
+    .af-btn-danger-ghost:hover { background: rgba(239, 68, 68, 0.14) !important; color: #ef4444 !important; border-color: rgba(239, 68, 68, 0.3) !important; }
+
+    /* Editor top bar */
+    .af-ed-topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 18px; border-radius: 16px; background: var(--ds-surface-card);
+      backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      border: 1px solid var(--ds-border-subtle); box-shadow: var(--ds-glass-shadow); margin-bottom: 14px;
+    }
+    .af-ed-top-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; }
+    #main-content .af-top-title-input {
+      border: none !important; background: transparent !important; font-size: 16px; font-weight: 700;
+      color: var(--color-text-primary) !important; outline: none; flex: 1; min-width: 140px; padding: 4px 8px;
+    }
+    .af-save-status { font-size: 12px; color: var(--color-text-secondary); white-space: nowrap; }
+    .af-ed-top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .af-ed-tabs {
+      display: flex; justify-content: center; gap: 6px; margin-bottom: 20px;
+      padding: 5px; border-radius: 14px; background: var(--ds-surface-card);
+      border: 1px solid var(--ds-border-subtle); width: fit-content; margin-left: auto; margin-right: auto;
+    }
+    .af-ed-tab {
+      display: inline-flex; align-items: center; gap: 7px; padding: 8px 18px; border-radius: 10px;
+      border: none; background: transparent; color: var(--color-text-secondary);
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .af-ed-tab.active { background: var(--af-accent); color: #fff; }
+    .af-ed-tab span.af-pill-cnt { padding: 1px 7px; border-radius: 999px; font-size: 11px; background: rgba(255, 255, 255, 0.22); }
+
+    /* Builder canvas */
+    .af-builder-wrap { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .af-q-header-card {
+      position: relative; overflow: hidden; padding: 22px 24px 20px; border-radius: 16px;
+      background: var(--ds-surface-card); backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      border: 1px solid var(--ds-border-subtle); box-shadow: var(--ds-glass-shadow);
+    }
+    .af-q-accent-bar { position: absolute; top: 0; left: 0; right: 0; height: 8px; }
+    #main-content .af-title-input {
+      width: 100%; border: none !important; border-bottom: 1px solid var(--ds-border-subtle) !important;
+      border-radius: 0 !important; background: transparent !important; font-size: 24px; font-weight: 800;
+      padding: 6px 0 8px; color: var(--color-text-primary) !important; outline: none; margin-bottom: 8px;
+    }
+    #main-content .af-desc-input {
+      width: 100%; border: none !important; background: transparent !important; resize: vertical;
+      font-size: 13.5px; color: var(--color-text-secondary) !important; outline: none; padding: 4px 0;
+    }
+
+    .af-q-card {
+      position: relative; padding: 18px 22px; border-radius: 16px;
+      background: var(--ds-surface-card); backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      border: 1px solid var(--ds-border-subtle); box-shadow: var(--ds-glass-shadow);
+      border-left: 4px solid transparent; transition: border-color 0.15s ease;
+    }
+    .af-q-card.active { border-left-color: var(--af-accent); }
+    .af-q-card.is-section { background: rgba(99, 102, 241, 0.06); }
+    .af-q-top { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+    #main-content .af-q-label {
+      flex: 1; min-width: 220px; border: none !important; border-bottom: 1px solid var(--ds-border-subtle) !important;
+      border-radius: 0 !important; background: transparent !important; padding: 8px 4px;
+      font-size: 15px; font-weight: 600; color: var(--color-text-primary) !important; outline: none;
+    }
+    #main-content .af-type-select { padding: 8px 12px; font-size: 13px; font-weight: 600; min-width: 180px; }
+    #main-content .af-q-desc {
+      width: 100%; border: none !important; background: transparent !important; padding: 4px;
+      font-size: 12.5px; color: var(--color-text-secondary) !important; outline: none; margin-bottom: 10px;
+    }
+
+    .af-preview-line {
+      padding: 8px 0; border-bottom: 1px dashed var(--ds-border-subtle); color: var(--color-text-secondary);
+      font-size: 13px; max-width: 340px; margin: 4px 0 10px;
+    }
+    .af-preview-long { max-width: 100%; }
+
+    .af-options-list { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 12px; }
+    .af-option-row { display: flex; align-items: center; gap: 10px; }
+    .af-opt-ico { color: var(--color-text-secondary); font-size: 15px; }
+    .af-opt-num { font-size: 13px; font-weight: 600; color: var(--color-text-secondary); min-width: 18px; }
+    #main-content .af-opt-input {
+      flex: 1; border: none !important; border-bottom: 1px solid transparent !important; border-radius: 0 !important;
+      background: transparent !important; padding: 5px 4px; font-size: 13.5px; color: var(--color-text-primary) !important; outline: none;
+    }
+    #main-content .af-opt-input:focus { border-bottom-color: var(--af-accent) !important; }
+    .af-opt-other span { font-size: 13px; color: var(--color-text-secondary); font-style: italic; flex: 1; }
+    .af-option-add { display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin-top: 2px; }
+    .af-link-btn { border: none; background: none; color: var(--af-accent); font-weight: 600; font-size: 12.5px; cursor: pointer; padding: 2px 4px; }
+    .af-muted { color: var(--color-text-secondary); font-size: 12.5px; }
+
+    .af-scale-editor { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 12px; }
+    .af-scale-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--color-text-secondary); }
+    .af-scale-labels { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    #main-content .af-line-input { padding: 7px 10px; font-size: 13px; }
+
+    .af-q-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding-top: 12px; margin-top: 8px; border-top: 1px solid var(--ds-border-subtle);
+    }
+    .af-q-footer-left, .af-q-footer-right { display: flex; align-items: center; gap: 8px; }
+    .af-icon-btn {
+      width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--ds-border-subtle);
+      background: transparent; color: var(--color-text-secondary); cursor: pointer; display: grid; place-items: center;
+    }
+    .af-icon-btn:hover:not(:disabled) { background: rgba(15, 23, 42, 0.08); color: var(--color-text-primary); }
+    html[data-dark-mode="true"] .af-icon-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); }
+    .af-icon-danger:hover:not(:disabled) { color: #ef4444 !important; border-color: rgba(239, 68, 68, 0.3); }
+
+    .af-switch-wrap { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--color-text-secondary); cursor: pointer; }
+    .af-builder-addbar {
+      max-width: 780px; margin: 14px auto 0; display: flex; justify-content: center; gap: 10px;
+      padding: 12px; border-radius: 14px; background: var(--ds-surface-card); border: 1px dashed var(--ds-border-subtle);
+    }
+
+    /* Responses & Settings */
+    .af-resp-wrap, .af-settings-wrap { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .af-resp-header, .af-resp-q-card, .af-settings-card, .af-ind-nav {
+      padding: 18px 22px; border-radius: 16px; background: var(--ds-surface-card);
+      backdrop-filter: var(--ds-glass-blur, blur(18px) saturate(145%));
+      border: 1px solid var(--ds-border-subtle); box-shadow: var(--ds-glass-shadow);
+    }
+    .af-resp-header-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .af-resp-header h2 { margin: 0 0 10px; font-size: 20px; font-weight: 800; color: var(--color-text-primary); }
+    .af-resp-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .af-subtabs { display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px; background: rgba(15, 23, 42, 0.06); }
+    html[data-dark-mode="true"] .af-subtabs { background: rgba(0, 0, 0, 0.25); }
+    .af-subtab { padding: 6px 14px; border-radius: 8px; border: none; background: transparent; color: var(--color-text-secondary); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .af-subtab.active { background: var(--ds-surface-card); color: var(--color-text-primary); }
+
+    .af-ind-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; }
+    .af-ind-pager { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: var(--color-text-primary); }
+    .af-ind-meta { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--color-text-secondary); }
+
+    .af-resp-q-title { font-size: 14.5px; font-weight: 700; color: var(--color-text-primary); margin-bottom: 4px; }
+    .af-resp-q-sub { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 12px; }
+    .af-resp-q-val { font-size: 14px; color: var(--color-text-primary); padding: 8px 12px; border-radius: 10px; background: rgba(15, 23, 42, 0.04); margin-top: 6px; }
+    html[data-dark-mode="true"] .af-resp-q-val { background: rgba(255, 255, 255, 0.05); }
+
+    .af-bars { display: flex; flex-direction: column; gap: 10px; }
+    .af-bar-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 4px; }
+    .af-bar-track { height: 9px; border-radius: 999px; background: rgba(15, 23, 42, 0.08); overflow: hidden; }
+    html[data-dark-mode="true"] .af-bar-track { background: rgba(255, 255, 255, 0.08); }
+    .af-bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    .af-text-ans-list { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; }
+    .af-text-ans-item { padding: 8px 12px; border-radius: 9px; font-size: 13px; background: rgba(15, 23, 42, 0.04); color: var(--color-text-primary); }
+    html[data-dark-mode="true"] .af-text-ans-item { background: rgba(255, 255, 255, 0.05); }
+
+    .af-settings-card h3 { margin: 0 0 14px; font-size: 15px; font-weight: 700; color: var(--color-text-primary); }
+    .af-setting-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--ds-border-subtle); }
+    .af-setting-row:first-of-type { border-top: none; padding-top: 0; }
+    .af-setting-lbl { font-size: 13.5px; font-weight: 600; color: var(--color-text-primary); }
+    .af-setting-sub { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+    #main-content .af-setting-input { min-width: 260px; flex: 1; padding: 8px 12px; font-size: 13px; }
+    .af-swatches { display: flex; gap: 8px; }
+    .af-swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+    .af-swatch.active { border-color: #fff; box-shadow: 0 0 0 2px #0f172a; }
+    .af-link-box { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .af-empty, .af-loading {
+      padding: 40px 20px; text-align: center; border-radius: 16px; background: var(--ds-surface-card);
+      border: 1px solid var(--ds-border-subtle); color: var(--color-text-secondary); font-size: 13.5px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+
+    .af-toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 9999; padding: 10px 16px; border-radius: 12px;
+      font-size: 13px; font-weight: 600; display: none; background: #0f172a; color: #fff; box-shadow: 0 10px 28px rgba(0,0,0,0.25);
+    }
+    .af-toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main id="main-content">
+      <div class="af-shell">
+        <div id="afListView">
+          <div class="af-header">
+            <div class="af-header-left">
+              <div class="af-header-icon"><i class="fas fa-clipboard-list"></i></div>
+              <div>
+                <h1>ANKA Form</h1>
+                <p>Buat formulir, survei, dan kumpulkan tanggapan langsung di sistem ANKA</p>
+              </div>
+            </div>
+            <div class="af-search-wrap">
+              <i class="fas fa-search"></i>
+              <input id="afSearchInput" type="text" placeholder="Cari formulir…">
+            </div>
+          </div>
+
+          <div class="af-section-title">Mulai Formulir Baru</div>
+          <div class="af-templates">
+            <button type="button" class="af-tpl-card" data-template="blank">
+              <div class="af-tpl-ico" style="background:rgba(99,102,241,0.14);color:#6366f1"><i class="fas fa-plus"></i></div>
+              <div><div class="af-tpl-title">Formulir Kosong</div><div class="af-tpl-sub">Buat pertanyaan dari awal</div></div>
+            </button>
+            <button type="button" class="af-tpl-card" data-template="feedback">
+              <div class="af-tpl-ico" style="background:rgba(16,185,129,0.14);color:#10b981"><i class="fas fa-star"></i></div>
+              <div><div class="af-tpl-title">Survei Kepuasan</div><div class="af-tpl-sub">Skala penilaian &amp; masukan</div></div>
+            </button>
+            <button type="button" class="af-tpl-card" data-template="report">
+              <div class="af-tpl-ico" style="background:rgba(6,182,212,0.14);color:#06b6d4"><i class="fas fa-file-lines"></i></div>
+              <div><div class="af-tpl-title">Laporan Operasional</div><div class="af-tpl-sub">Pelaporan harian &amp; tanggal</div></div>
+            </button>
+          </div>
+
+          <div class="af-section-title">Formulir Tersimpan</div>
+          <div id="afFormsGrid" class="af-forms-grid"></div>
+        </div>
+
+        <div id="afEditorView" style="display:none">
+          <div class="af-ed-topbar">
+            <div class="af-ed-top-left">
+              <button type="button" class="af-btn af-btn-sm" id="afBackBtn"><i class="fas fa-arrow-left"></i> Daftar</button>
+              <input id="afTopTitle" class="af-top-title-input" value="">
+              <span id="afSaveStatus" class="af-save-status">Semua perubahan tersimpan</span>
+            </div>
+            <div class="af-ed-top-right">
+              <button type="button" class="af-btn af-btn-sm" id="afCopyLinkBtn"><i class="fas fa-link"></i> Salin Link</button>
+              <button type="button" class="af-btn af-btn-sm" id="afPreviewBtn"><i class="fas fa-eye"></i> Pratinjau</button>
+              <button type="button" class="af-btn af-btn-sm af-btn-primary" id="afSaveBtn"><i class="fas fa-save"></i> Simpan</button>
+            </div>
+          </div>
+
+          <div class="af-ed-tabs">
+            <button type="button" class="af-ed-tab active" data-tab="questions">Pertanyaan</button>
+            <button type="button" class="af-ed-tab" data-tab="responses">Tanggapan <span id="afRespCountBadge" class="af-pill-cnt">0</span></button>
+            <button type="button" class="af-ed-tab" data-tab="settings">Setelan</button>
+          </div>
+
+          <div id="afTabQuestions">
+            <div id="afQuestionsHost" class="af-builder-wrap"></div>
+            <div class="af-builder-addbar">
+              <button type="button" class="af-btn af-btn-primary" id="afAddQuestionBtn"><i class="fas fa-plus"></i> Tambah Pertanyaan</button>
+              <button type="button" class="af-btn" id="afAddSectionBtn"><i class="fas fa-grip-horizontal"></i> Tambah Bagian</button>
+            </div>
+          </div>
+
+          <div id="afTabResponses" style="display:none">
+            <div id="afResponsesHost" class="af-resp-wrap"></div>
+          </div>
+
+          <div id="afTabSettings" style="display:none">
+            <div id="afSettingsHost" class="af-settings-wrap"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="afToast" class="af-toast"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/sidebar.js"></script>
+  <script src="/js/auth.js?v=20261217_01"></script>
+  <script src="/js/spa-router.js?v=36"></script>
+  <script src="/js/anka-form.js?v=20261217_01"></script>
+  <script>
+    (function () {
+      if (typeof initAuth === 'function') initAuth();
+      if (typeof loadSidebar === 'function') loadSidebar('anka-form.html');
+      if (typeof window.initAnkaFormPage === 'function') window.initAnkaFormPage();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ANKA Form</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="/js/dark-mode-init.js"></script>
+  <link rel="stylesheet" href="/css/color-vars.css">
+  <style>
+    :root { --aff-accent: #6366f1; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--ds-canvas-gradient, #eef2ff);
+      background-attachment: fixed;
+      color: var(--color-text-primary, #0f172a);
+      padding: 28px 16px 56px;
+    }
+
+    .aff-container {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .aff-card {
+      position: relative;
+      overflow: hidden;
+      padding: 22px 24px;
+      border-radius: 16px;
+      background: var(--ds-surface-card, rgba(255, 255, 255, 0.86));
+      backdrop-filter: blur(18px) saturate(145%);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+      border: 1px solid var(--ds-border-subtle, rgba(15, 23, 42, 0.1));
+      box-shadow: var(--ds-glass-shadow, 0 10px 28px rgba(15, 23, 42, 0.08));
+      margin-bottom: 14px;
+    }
+
+    .aff-card.has-error { border-color: #ef4444; }
+    .aff-accent-card { padding-top: 26px; }
+    .aff-accent { position: absolute; top: 0; left: 0; right: 0; height: 9px; }
+
+    .aff-brand {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--aff-accent);
+      margin-bottom: 6px;
+    }
+
+    h1 { margin: 0 0 8px; font-size: 26px; font-weight: 800; line-height: 1.25; }
+    h2 { margin: 0 0 6px; font-size: 18px; font-weight: 700; }
+    .aff-desc { margin: 0; font-size: 13.5px; color: var(--color-text-secondary, #475569); line-height: 1.55; white-space: pre-wrap; }
+    .aff-req-note { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--ds-border-subtle, rgba(15,23,42,0.08)); font-size: 12px; color: #ef4444; font-weight: 600; }
+
+    .aff-user-pill { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 14px 20px; }
+    .aff-label { display: block; font-size: 14.5px; font-weight: 600; margin-bottom: 10px; }
+    .aff-star { color: #ef4444; margin-left: 3px; }
+    .aff-q-desc { font-size: 12.5px; color: var(--color-text-secondary, #64748b); margin: -6px 0 12px; }
+
+    .aff-input, .aff-textarea, .aff-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--ds-border-subtle, rgba(15, 23, 42, 0.14));
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--color-text-primary, #0f172a);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    html[data-dark-mode="true"] .aff-input,
+    html[data-dark-mode="true"] .aff-textarea,
+    html[data-dark-mode="true"] .aff-select {
+      background: rgba(11, 14, 22, 0.56);
+      color: #f8fafc;
+    }
+
+    .aff-input:focus, .aff-textarea:focus, .aff-select:focus {
+      border-color: var(--aff-accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+    }
+
+    .aff-input-short { max-width: 240px; }
+    .aff-choices { display: flex; flex-direction: column; gap: 10px; }
+    .aff-choice { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
+    .aff-choice input[type="radio"], .aff-choice input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--aff-accent); cursor: pointer; }
+    .aff-other-input {
+      flex: 1; border: none; border-bottom: 1px solid var(--ds-border-subtle, rgba(15,23,42,0.2));
+      background: transparent; color: inherit; font-size: 13.5px; padding: 4px; outline: none;
+    }
+
+    .aff-scale-wrap { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 0; }
+    .aff-scale-edge { font-size: 12.5px; color: var(--color-text-secondary, #64748b); max-width: 120px; }
+    .aff-scale-nums { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; flex: 1; }
+    .aff-scale-item { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .aff-scale-item input { width: 18px; height: 18px; accent-color: var(--aff-accent); }
+
+    .aff-err-msg { color: #ef4444; font-size: 12px; font-weight: 600; margin-top: 8px; min-height: 0; }
+
+    .aff-submit-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .aff-btn {
+      display: inline-flex; align-items: center; justify-content: center; padding: 10px 22px;
+      border-radius: 11px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none;
+    }
+    .aff-btn-primary { background: var(--aff-accent); color: #fff; box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25); }
+    .aff-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .aff-btn-ghost { background: transparent; color: var(--aff-accent); padding: 10px 12px; }
+    .aff-link-again { margin-top: 16px; border: none; background: none; color: var(--aff-accent); font-weight: 700; font-size: 13.5px; cursor: pointer; padding: 0; text-decoration: underline; }
+    .aff-state-title { font-size: 16px; font-weight: 700; text-align: center; padding: 12px 0; }
+    .aff-footer { text-align: center; font-size: 12px; color: var(--color-text-secondary, #64748b); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="aff-container">
+    <div id="affHost">
+      <div class="aff-card"><div class="aff-state-title">Memuat formulir…</div></div>
+    </div>
+    <div class="aff-footer">Formulir Digital oleh PT Garuda Gemilang Indonesia (ANKA)</div>
+  </div>
+  <script src="/js/anka-form-fill.js?v=20261217_01"></script>
+</body>
+</html>

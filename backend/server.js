@@ -941,6 +941,18 @@ app.get('/rename-hijau', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'rename-hijau.html'));
 });
 
+app.get('/ankaform', (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'anka-form.html'));
+});
+
+app.get('/anka-form', (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'anka-form.html'));
+});
+
+app.get('/form/:slug', (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'anka-form-fill.html'));
+});
+
 app.get('/invoice', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'upload-invoice-pdf.html'));
 });
@@ -1134,7 +1146,7 @@ app.get('/:page', (req, res, next) => {
     }
     
     // Skip upload pages and other SPA-routed pages - let SPA router handle them
-    const spaRoutedPages = ['upload-excel', 'upload-invoice-pdf', 'upload-bukti-bayar', 'upload-faktur-pajak', 'rename-faktur', 'rename-invoice', 'rename-hijau', 'users', 'tokos', 'zonas', 'whatsapp-messages'];
+    const spaRoutedPages = ['upload-excel', 'upload-invoice-pdf', 'upload-bukti-bayar', 'upload-faktur-pajak', 'rename-faktur', 'rename-invoice', 'rename-hijau', 'anka-form', 'users', 'tokos', 'zonas', 'whatsapp-messages'];
     if (spaRoutedPages.includes(page)) {
         return next();
     }
@@ -1830,6 +1842,10 @@ const registerStorageHandlerEndpoints = require('./storage-handler-endpoints');
 registerStorageHandlerEndpoints(app, supabase, authenticateToken, authorizeRole);
 console.log('[INIT] Storage Handler endpoints registered ✅');
 console.log('  📁 R2 File Manager (Browse, Upload, Download, Delete, Rename)');
+
+const registerAnkaFormEndpoints = require('./anka-form-endpoints');
+registerAnkaFormEndpoints(app, supabase, authenticateToken);
+console.log('[INIT] ANKA Form endpoints registered ✅');
 
 // SESSION MANAGEMENT & FAQ ENDPOINTS (Phase 2 Features)
 console.log('[INIT] Registering Phase 2 feature endpoints...');

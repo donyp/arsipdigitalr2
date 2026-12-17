@@ -84,6 +84,10 @@ class SPARouter {
                 url: '/renamehijau',
                 hasSidebar: true
             },
+            '/ankaform': {
+                url: '/ankaform',
+                hasSidebar: true
+            },
             '/logs': {
                 url: '/logs',
                 hasSidebar: true
