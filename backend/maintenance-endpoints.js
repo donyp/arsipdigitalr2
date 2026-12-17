@@ -33,9 +33,7 @@ function initializeSupabase(supabaseClient, jwtSecret) {
     JWT_SECRET = jwtSecret;
 }
 
-// ============================================================
 // MIDDLEWARE
-// ============================================================
 
 /**
  * Authentication Middleware - SIMPLIFIED for debugging

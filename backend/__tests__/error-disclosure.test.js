@@ -260,9 +260,7 @@ describe('Error Disclosure Prevention', () => {
     });
 });
 
-// ============================================================
 // HELPER FUNCTIONS
-// ============================================================
 
 function generateValidToken() {
     const jwt = require('jsonwebtoken');

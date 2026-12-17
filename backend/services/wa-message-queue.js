@@ -39,7 +39,7 @@ class WAMessageQueue {
             isOpen: false
         };
 
-        // ---- Guard anti-ban (diatur dari dashboard pengaturan) ----
+        // Guard anti-ban (diatur dari dashboard pengaturan)
         this.antiBan = {
             enabled: true,
             max_per_hour: 20,          // batas pesan per grup per jam
@@ -198,7 +198,7 @@ class WAMessageQueue {
                 }
 
                 try {
-                    // ---- Guard anti-ban: batas per jam / per hari ----
+                    // Guard anti-ban: batas per jam / per hari
                     const limit = this.checkRateLimit(item.to);
                     if (!limit.ok) {
                         console.warn(`[WAQueue] ⏸ Ditunda (${limit.reason}): ${item.id}`);
@@ -208,7 +208,7 @@ class WAMessageQueue {
                         continue;
                     }
 
-                    // ---- Warm-up kalau bot lama idle ----
+                    // Warm-up kalau bot lama idle
                     await this.applyWarmup();
 
                     // Random delay before sending (anti-burst)

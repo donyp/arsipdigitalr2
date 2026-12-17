@@ -35,7 +35,7 @@ class QueryOptimizer {
         const timer = Date.now();
         
         try {
-            // ✅ OPTIMIZED: Single query with left joins
+            // OPTIMIZED: Single query with left joins
             const { data: invoices, error } = await this.supabase
                 .from('invoice_file_list')
                 .select(`
@@ -151,7 +151,7 @@ class QueryOptimizer {
         const timer = Date.now();
 
         try {
-            // ✅ OPTIMIZED: Single query fetching everything
+            // OPTIMIZED: Single query fetching everything
             const { data: invoice, error: invoiceError } = await this.supabase
                 .from('invoice_file_list')
                 .select('*')
@@ -212,7 +212,7 @@ class QueryOptimizer {
         try {
             console.log('[QueryOptimizer] Starting optimized batch sync...');
 
-            // ✅ Step 1: SINGLE query to get all invoices (not 5000 individual queries!)
+            // Step 1: SINGLE query to get all invoices (not 5000 individual queries!)
             const { data: allInvoices, error: fetchErr } = await supabaseClient
                 .from('invoice_file_list')
                 .select('id, faktur, keterangan, invoice_pdf_path, bukti_bayar_path, faktur_pajak_path, files_uploaded_count');
@@ -224,7 +224,7 @@ class QueryOptimizer {
 
             console.log(`[QueryOptimizer] Processing ${allInvoices?.length || 0} invoices...`);
 
-            // ✅ Step 2: SINGLE query to get all file records (GROUP BY instead of N queries)
+            // Step 2: SINGLE query to get all file records (GROUP BY instead of N queries)
             // PERBAIKAN: kolom invoice_files adalah `faktur` (invoice_id tidak ada)
             const { data: fileCounts, error: countErr } = await supabaseClient
                 .from('invoice_files')
@@ -243,7 +243,7 @@ class QueryOptimizer {
                 typesByFaktur[file.faktur].push(file.file_type);
             });
 
-            // ✅ Step 3: Batch updates in chunks (not all at once)
+            // Step 3: Batch updates in chunks (not all at once)
             const updateBatch = [];
             const batchSize = 50;
 
@@ -274,7 +274,7 @@ class QueryOptimizer {
                 syncedCount++;
             });
 
-            // ✅ Step 4: Batch update (50 invoices per query)
+            // Step 4: Batch update (50 invoices per query)
             for (let i = 0; i < updateBatch.length; i += batchSize) {
                 const batch = updateBatch.slice(i, i + batchSize);
                 

@@ -1,7 +1,5 @@
-// ============================================================
 // Invoice Hijau (Green Invoice) Rename Endpoints
 // Extract No. Invoice from PDF and rename to invoice number
-// ============================================================
 
 const busboy = require('busboy');
 const fs = require('fs');
@@ -267,10 +265,8 @@ async function extractTextViaOCR(pdfBuffer) {
 
 module.exports = (app, supabase, auditLogger) => {
     const AuditLogger = require('./audit-logger');
-    // ============================================
     // GET /api/invoice/rename-invoice-hijau/status
     // Check if PDF processing is ready
-    // ============================================
     app.get('/api/invoice/rename-invoice-hijau/status', (req, res) => {
         try {
             require('pdf-parse');
@@ -280,10 +276,8 @@ module.exports = (app, supabase, auditLogger) => {
         }
     });
 
-    // ============================================
     // POST /api/invoice/rename-invoice-hijau
     // Extract No. Invoice from PDF and prepare renamed file
-    // ============================================
     app.post('/api/invoice/rename-invoice-hijau', async (req, res) => {
         let responsesSent = false;
         
@@ -586,10 +580,8 @@ module.exports = (app, supabase, auditLogger) => {
         }
     });
 
-    // ============================================
     // POST /api/invoice/failed-rename
     // Log failed rename attempt (for manual processing later)
-    // ============================================
     app.post('/api/invoice/failed-rename', async (req, res) => {
         try {
             const { originalFilename, errorReason, fileSizeBytes, notes } = req.body;
@@ -723,10 +715,8 @@ module.exports = (app, supabase, auditLogger) => {
         }
     });
 
-    // ============================================
     // GET /api/invoice/failed-rename
     // Get all failed rename attempts for current user
-    // ============================================
     app.get('/api/invoice/failed-rename', async (req, res) => {
         try {
             // Extract user dari Authorization header
@@ -788,10 +778,8 @@ module.exports = (app, supabase, auditLogger) => {
         }
     });
 
-    // ============================================
     // GET /api/invoice/rename-history
     // Get all successful rename history for current user
-    // ============================================
     app.get('/api/invoice/rename-history', async (req, res) => {
         try {
             // Extract user dari Authorization header
@@ -843,10 +831,8 @@ module.exports = (app, supabase, auditLogger) => {
         }
     });
 
-    // ============================================
     // DELETE /api/invoice/failed-rename/:id
     // Delete a failed rename attempt record
-    // ============================================
     app.delete('/api/invoice/failed-rename/:id', async (req, res) => {
         try {
             // Extract user dari Authorization header

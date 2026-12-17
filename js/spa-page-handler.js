@@ -1,6 +1,4 @@
-// ============================================================
 // SPA Page Handler - Prepares pages for SPA content loading
-// ============================================================
 
 // This script should be included on ALL pages that will be loaded via SPA
 // It ensures that pages have proper structure for content extraction

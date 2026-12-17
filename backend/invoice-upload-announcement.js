@@ -1,6 +1,4 @@
-// ============================================================
 // Pengumuman otomatis upload invoice PDF (per zona)
-// ============================================================
 // Setelah file invoice PDF berhasil diupload, sistem membuat SATU
 // pengumuman untuk ZONA yang terkait. Pengumuman ini otomatis muncul di
 // tombol "Pengumuman" pada dashboard admin zona (sudah ada) - tidak perlu
@@ -14,7 +12,6 @@
 //     zona_id user -> user zona lain tidak pernah melihat pengumuman ini.
 //   - Tidak pernah memakai 'all_users' / 'all_zonas' untuk notifikasi
 //     invoice (itu akan membocorkan data antar zona).
-// ============================================================
 
 const { getWaSettings, isAnnounceEnabledForZone } = require('./wa-notification-settings');
 
@@ -68,7 +65,7 @@ function buildAnnouncementContent(zonaInfo) {
     const count = Number(zonaInfo.invoice_count) || invoices.length || 0;
     const lines = [`${count} File Invoice Sudah Di Upload`];
 
-    // ---------- Format baru: rincian per invoice ----------
+    // Format baru: rincian per invoice
     if (invoices.length) {
         // PPN dulu, lalu NON PPN (urutan asli dipertahankan dalam grup yg sama)
         const ordered = invoices
@@ -105,7 +102,7 @@ function buildAnnouncementContent(zonaInfo) {
         return lines.join('\n');
     }
 
-    // ---------- Fallback: data lama tanpa rincian invoice ----------
+    // Fallback: data lama tanpa rincian invoice
     if (Number(zonaInfo.total_nominal) > 0) {
         lines.push('');
         lines.push(`Total nilai: ${formatRupiah(zonaInfo.total_nominal)}`);

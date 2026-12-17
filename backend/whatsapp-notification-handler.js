@@ -1,7 +1,5 @@
-// ============================================================
 // WhatsApp Notification Handler
 // Generates and manages WhatsApp messages for zona groups
-// ============================================================
 
 const { createClient } = require('@supabase/supabase-js');
 

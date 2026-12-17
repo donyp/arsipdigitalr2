@@ -14,9 +14,7 @@
         isMenuItemActive: (href, pathOverride) => isMenuItemActive(href, pathOverride)
     };
 
-    // ============================================================
     // INJECT SIDEBAR CSS IMMEDIATELY (Global - all pages)
-    // ============================================================
     (function injectGlobalSidebarCSS() {
         if (document.getElementById('sidebar-css-global')) return;
 
@@ -96,9 +94,7 @@
         console.log('[SIDEBAR CSS] Global heartbeat CSS injected');
     })();
 
-    // ============================================================
     // MENU CONFIGURATION
-    // ============================================================
     const menuConfig = [
         {
             id: 'dashboard',
@@ -183,9 +179,7 @@
         }
     ];
 
-    // ============================================================
     // UNIFIED SIZING - ALL ITEMS IDENTICAL
-    // ============================================================
     const STYLES = {
         // Menu item sizing (compact proportions matching reference)
         menuItemHeight: '2.2rem',           // ~35px
@@ -214,9 +208,7 @@
         railColor: 'rgba(15, 23, 42, 0.14)'
     };
 
-    // ============================================================
     // INJECT SIDEBAR INTO DOM
-    // ============================================================
     function getSidebarUserRole() {
         try {
             if (window.currentUser && window.currentUser.role) {
@@ -445,9 +437,7 @@
         updateDropdownRailIndicators();
     }
 
-    // ============================================================
     // STYLE ITEM AKTIF (SATU SUMBER KEBENARAN)
-    // ============================================================
     // Dipakai oleh renderMenuItem, renderChildItem, DAN updateActiveMenuItem.
     // Dulu saat pindah menu (SPA) hanya class 'active' yang di-toggle, sedang
     // highlight (background/warna/border) berasal dari inline style saat render
@@ -598,9 +588,7 @@
         }
     }
 
-    // ============================================================
     // RENDER MENU ITEM (regular link)
-    // ============================================================
     function renderMenuItem(item, colors) {
         const isActive = isMenuItemActive(item.href);
         
@@ -654,9 +642,7 @@
         `;
     }
 
-    // ============================================================
     // RENDER DROPDOWN (expandable menu)
-    // ============================================================
     function renderDropdown(item, colors) {
         const isExpanded = isDropdownExpanded(item.id);
         
@@ -781,9 +767,7 @@
         `;
     }
 
-    // ============================================================
     // INJECT CSS INTO HEAD
-    // ============================================================
     function injectSidebarCSS(colors) {
         const existingStyle = document.getElementById('sidebar-css');
         if (existingStyle) existingStyle.remove();
@@ -1069,9 +1053,7 @@
         document.head.appendChild(style);
     }
 
-    // ============================================================
     // HELPER FUNCTIONS
-    // ============================================================
     function isMenuItemActive(href, pathOverride) {
         if (!href || href === '#') return false;
         
@@ -1130,9 +1112,7 @@
         }
     }
 
-    // ============================================================
     // GLOBAL FUNCTIONS (exposed for HTML event handlers)
-    // ============================================================
     function setDropdownExpanded(dropdownContent, expanded) {
         if (!dropdownContent) return;
 
@@ -1263,9 +1243,7 @@
         renderSidebar();
     };
 
-    // ============================================================
     // HOOK UNTUK SPA ROUTER
-    // ============================================================
     // Saat navigasi SPA, sidebar TIDAK di-render ulang (supaya tidak
     // berkedip) - hanya item aktifnya yang diperbarui.
     window.updateSidebarActiveState = function (pathOverride) {
@@ -1279,9 +1257,7 @@
         }
     };
 
-    // ============================================================
     // RESET CACHE PWA LAMA
-    // ============================================================
     // Service worker versi lama memakai strategi cache-first sehingga
     // HTML/JS lama bisa terus dipakai walau server sudah diperbarui.
     // Bersihkan cache lama sekali, lepas service worker lama, lalu
@@ -1318,9 +1294,7 @@
         }
     })();
 
-    // ============================================================
     // INITIALIZE ON DOM READY
-    // ============================================================
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
             console.log('[SIDEBAR] DOM loaded, rendering sidebar');

@@ -314,9 +314,7 @@ describe('Rate Limiting & DDoS Protection', () => {
     });
 });
 
-// ============================================================
 // HELPER FUNCTIONS
-// ============================================================
 
 function generateValidToken() {
     const jwt = require('jsonwebtoken');

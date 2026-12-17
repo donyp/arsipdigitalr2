@@ -10,9 +10,7 @@ module.exports = function errorHandler(err, req, res, next) {
     const statusCode = err.statusCode || err.status || 500;
     const requestId = req.id || `req-${Date.now()}`;
 
-    // ============================================================
     // LOG FULL ERROR ON SERVER (for debugging)
-    // ============================================================
     const errorLog = {
         timestamp: new Date().toISOString(),
         requestId,
@@ -35,9 +33,7 @@ module.exports = function errorHandler(err, req, res, next) {
 
     console.error('[ERROR_HANDLER]', JSON.stringify(errorLog, null, 2));
 
-    // ============================================================
     // CONSTRUCT SANITIZED CLIENT RESPONSE
-    // ============================================================
     const clientResponse = {
         error: getSafeErrorMessage(err, isDevelopment),
         statusCode,

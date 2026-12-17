@@ -1,7 +1,5 @@
-// ============================================================
 // SERVICE WORKER - PWA Support
 // Provides offline functionality and caching
-// ============================================================
 
 const CACHE_VERSION = 'v4';
 const STATIC_CACHE = `arsip-anka-static-${CACHE_VERSION}`;

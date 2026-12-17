@@ -1,7 +1,5 @@
-// ============================================================
 // Invoice System API Endpoints
 // Handles Excel upload, invoice list, PDF upload, and matching
-// ============================================================
 
 // Check if required modules are available
 let multer, uuid, parseExcel, validateData, upload;
@@ -32,9 +30,7 @@ const {
 } = require('./invoice-file-status');
 const AuditLogger = require('./audit-logger');
 
-// ============================================================
 // CACHE HELPERS (download file & combined PDF)
-// ============================================================
 // TTL cache download (menit). Default 1 jam - file yang dihapus dari
 // storage tidak boleh terlalu lama hidup di cache.
 const DOWNLOAD_CACHE_TTL_MINUTES = Math.max(1, Number(process.env.DOWNLOAD_CACHE_TTL_MINUTES) || 60);
@@ -476,9 +472,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
     // Initialize audit logger for this endpoint
     const auditLogger = new AuditLogger(supabase);
 
-    // ============================================================
     // B1: Batas upload yang sedang diproses (backpressure)
-    // ============================================================
     // Tanpa batas ini, bulk 200+ file menyebabkan semua body request
     // dibUFFER di RAM (multer memoryStorage) sekaligus -> PM2 me-restart
     // worker (max_memory_restart 1G) -> upload hilang tanpa error ke user.
@@ -514,10 +508,8 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         maxWaitMs: 120000
     });
 
-    // ============================================================
     // SECURITY: Authorization ownership check helper
     // Memastikan admin_zona hanya akses data zona miliknya
-    // ============================================================
     function enforceZoneOwnership(req, res, zonaIdRequested) {
         // super_admin dan moderator boleh akses semua zona
         if (isAdminOrModerator(req.user.role)) return true;
@@ -546,9 +538,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
     
     const { v4: uuidv4 } = uuid;
     
-    // ============================================================
     // MULTER ERROR WRAPPER for Invoice Endpoints
-    // ============================================================
     // Custom middleware to catch multer errors from this instance and return JSON
     const handleMulterError = (err, req, res, next) => {
         if (err instanceof multer.MulterError || (err && err.message)) {
@@ -558,10 +548,8 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         next(err);
     };
     
-    // ============================================
     // Helper: Extract location from TOKO column
     // Returns: 'BEKASI' or 'PEMALANG' based on TOKO name
-    // ============================================
     function extractLocationFromToko(tokoName) {
         if (!tokoName) return 'BEKASI'; // Default
         
@@ -577,18 +565,14 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
     // createAuth is already a factory from server.js that returns [authenticateToken, authorizeRole(...roles)]
     // Use it directly - no need to wrap again
     
-    // ============================================
     // GET /api/invoice/health - Test endpoint
-    // ============================================
     app.get('/api/invoice/health', (req, res) => {
         res.json({ status: 'ok', timestamp: new Date().toISOString() });
     });
     
-    // ============================================
     // POST /api/invoice/populate-zona-ids
     // Populate zona_id for invoices that don't have it
     // Admin only - repair migration
-    // ============================================
     app.post('/api/invoice/populate-zona-ids', createAuth(['super_admin', 'moderator']), async (req, res) => {
         try {
             console.log('[Invoice API] Populating zona_id for invoices...');
@@ -618,9 +602,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
             let updated = 0;
             let failed = 0;
             
-            // ============================================================
             // PERBAIKAN (H5): aturan resolusi yang SAMA dengan upload
-            // ============================================================
             // Dulu: 1 query per invoice dengan .eq('nama', inv.toko)
             //       -> case-sensitive & tidak cocok dengan nama toko asli
             //       ->alat perbaikan praktis tidak pernah berhasil.
@@ -699,16 +681,12 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     });
     
-    // ============================================
     // POST /api/invoice/upload-excel-data
     // Upload pre-parsed Excel data (from frontend validation)
     // RESTRICTED: super_admin & moderator only
-    // ============================================
-    // ============================================
     // POST /api/invoice/upload-excel-data
     // Upload pre-parsed Excel data (from frontend validation)
     // RESTRICTED: super_admin & moderator only
-    // ============================================
     // PERBAIKAN (audit upload Excel):
     //  C1 - Tanggal: baris dengan tanggal tidak valid DITOLAK & dilaporkan
     //       (dulu diam-diam jadi tanggal hari ini / string rusak)
@@ -732,9 +710,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                     });
                 }
                 
-                // ============================================================
                 // 1. VALIDASI PER BARIS (tolak & laporkan, jangan insert diam-diam)
-                // ============================================================
                 const validRows = [];
                 const rejected = [];
                 
@@ -765,9 +741,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                     console.warn(`[Invoice API] ${rejected.length} baris ditolak (validasi gagal)`);
                 }
                 
-                // ============================================================
                 // 2. CEK DUPLIKAT (1 query, bukan per baris)
-                // ============================================================
                 const fakturs = validRows.map(r => r.faktur);
                 const existingFakturs = new Set();
                 
@@ -791,9 +765,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                 const newRows = validRows.filter(r => !existingFakturs.has(r.faktur));
                 const duplicateRows = validRows.filter(r => existingFakturs.has(r.faktur));
                 
-                // ============================================================
                 // 3. IDEMPOTENCY (M6): tidak ada data baru -> jangan buat batch
-                // ============================================================
                 if (newRows.length === 0) {
                     console.log(`[Invoice API] Tidak ada faktur baru (${duplicateRows.length} sudah ada) - tidak ada batch dibuat`);
                     return res.json({
@@ -813,9 +785,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                     });
                 }
                 
-                // ============================================================
                 // 4. BUAT RECORD BATCH
-                // ============================================================
                 const batchId = uuidv4();
                 const { error: batchError } = await supabase
                     .from('excel_upload_batches')
@@ -835,9 +805,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                     // Continue anyway, batch is optional
                 }
                 
-                // ============================================================
                 // 5. RESOLUSI ZONA - tabel toko dibaca SEKALI (fix N+1)
-                // ============================================================
                 const { data: allToko } = await supabase
                     .from('toko')
                     .select('id, nama, zona_id');
@@ -849,9 +817,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                     }
                 });
                 
-                // ============================================================
                 // 6. BANGUN RECORD INVOICE
-                // ============================================================
                 const invoiceRecords = newRows.map((row) => {
                     // Cocokkan KONSUMEN dulu (nama toko asli), lalu TOKO
                     const konsumenKey = String(row.konsumen || '').trim().toLowerCase();
@@ -877,9 +843,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                     };
                 });
                 
-                // ============================================================
                 // 7. INSERT PER CHUNK (H7) + fallback per baris (C2)
-                // ============================================================
                 const INSERT_CHUNK = 500;
                 let processedCount = 0;
                 let failedCount = 0;
@@ -924,9 +888,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                     }
                 }
                 
-                // ============================================================
                 // 8. UPDATE BATCH (M4: status mencerminkan hasil sebenarnya)
-                // ============================================================
                 const hasIssues = failedCount > 0 || rejected.length > 0;
                 const batchStatus = processedCount === 0
                     ? 'failed'
@@ -1002,11 +964,9 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     );
 
-    // ============================================
     // POST /api/invoice/check-duplicate-fakturs
     // Check if fakturs already exist in database
     // RESTRICTED: super_admin & moderator only
-    // ============================================
     app.post('/api/invoice/check-duplicate-fakturs',
         ...createAuth(['super_admin', 'moderator']),
         async (req, res) => {
@@ -1089,10 +1049,8 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     );
 
-    // ============================================
     // POST /api/invoice/upload-excel
     // Upload and parse Excel file (REKAP_LABA.xls)
-    // ============================================
     // TEST ENDPOINT - just capture file without parsing (NO AUTH for debugging)
     app.post('/api/invoice/test-upload', 
         upload.single('excel'),
@@ -1304,10 +1262,8 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     );
     
-    // ============================================
     // GET /api/invoice/list
     // Get invoice file list with filters
-    // ============================================
     app.get('/api/invoice/list', createAuth(), async (req, res) => {
         try {
             // SECURITY: Cek zona ownership jika ada zona_id di query
@@ -1363,7 +1319,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
             }
             
             if (search) {
-                // --- SECURITY FIX #9: SQL injection prevention in search ---
+                // SECURITY FIX #9: SQL injection prevention in search
                 // Sanitize search term: remove special characters that could break the ilike query
                 // Supabase ilike is safe against SQL injection (parameterized under the hood)
                 // but we still sanitize to prevent accidental filter bypass
@@ -1437,11 +1393,9 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                 };
             });
             
-            // ============================================
             // Calculate aggregated stats from paginated data (OPTIMIZED)
             // CHANGE: Compute stats from current page only + return estimated totals
             // Frontend caches stats and refreshes on demand (prevents O(n) queries)
-            // ============================================
             let aggregatedStats = null;
             
             // Calculate stats from current page data only (already loaded, no extra query)
@@ -1517,16 +1471,13 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     });
 
-    // ============================================
     // GET /api/invoice/filter-options
-    // ============================================
     // PERF: endpoint ringan untuk mengisi dropdown filter (Tahun/Bulan/Toko/Kategori).
     // Sebelumnya frontend memakai /api/invoice/list?limit=10000 yang menarik
     // SELURUH baris invoice (8.000+ baris, semua kolom) hanya untuk mengisi dropdown.
     // Endpoint ini hanya mengambil 4 kolom (toko, konsumen, keterangan, tanggal)
     // tanpa count, lalu computes distinct di server.
     // Tidak ada perubahan pada data.
-    // ============================================
     app.get('/api/invoice/filter-options', createAuth(), async (req, res) => {
         try {
             const MAX_ROWS = 20000;
@@ -1615,11 +1566,9 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     });
 
-    // ============================================
     // POST /api/invoice/scan-filtered
     // Batch scan R2 for filtered invoices (called from frontend when user applies filters)
     // This is expensive, so only call when needed (not on initial page load)
-    // ============================================
     app.post('/api/invoice/scan-filtered', createAuth(), async (req, res) => {
         try {
             const { 
@@ -1640,9 +1589,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                 }
             }
             
-            // ============================================================
             // PERF: batasi cakupan scan background
-            // ============================================================
             // Default: hanya scan invoice yang files_uploaded_count = 0
             // (file kemungkinan hilang / diunggah langsung ke R2 di luar aplikasi).
             // Invoice yang sudah punya count > 0 tidak perlu di-scan ulang:
@@ -1686,7 +1633,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                 _startedAt: new Date().toISOString()
             });
 
-            // ==== NOW DO THE SCAN IN THE BACKGROUND (don't await) ====
+            // NOW DO THE SCAN IN THE BACKGROUND (don't await)
             (async () => {
                 try {
                     const { data: invoices, error } = await scanQuery;
@@ -1729,10 +1676,8 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     });
     
-    // ============================================
     // GET /api/invoice/zona/:zonaId/summary
     // Get toko summary for a specific zona
-    // ============================================
     app.get('/api/invoice/zona/:zonaId/summary', createAuth(), async (req, res) => {
         try {
             const zonaId = parseInt(req.params.zonaId) || req.params.zonaId;
@@ -1792,9 +1737,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     });
     
-    // ============================================
     // Get invoice statistics
-    // ============================================
     app.get('/api/invoice/stats', createAuth(), async (req, res) => {
         const startTime = performance.now();
         try {
@@ -1823,10 +1766,8 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     });
     
-    // ============================================
     // GET /api/invoice/batches
     // Get list of Excel upload batches
-    // ============================================
     app.get('/api/invoice/batches', 
         ...createAuth(['super_admin', 'moderator']),
         async (req, res) => {
@@ -1864,10 +1805,8 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
     );
     
 
-    // ============================================
     // DELETE /api/invoice/:faktur
     // Delete invoice from list
-    // ============================================
     app.delete('/api/invoice/:faktur', 
         ...createAuth(['super_admin', 'moderator']),
         async (req, res) => {
@@ -1990,9 +1929,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                     return res.status(500).json({ error: 'Failed to delete invoice from database' });
                 }
                 
-                // ============================================================
                 // PERBAIKAN (C5): bersihkan record invoice_files
-                // ============================================================
                 // Kalau dibiarkan, record invoice_files tetap ada sehingga
                 // hitungan file (path ATAU invoice_files) menghitung file yang
                 // sudah dihapus -> status invoice jadi tidak akurat (mis. 3/3
@@ -2075,10 +2012,8 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     );
     
-    // ============================================
     // DELETE /api/invoice/batch/:batchId
     // Delete all invoices from a batch upload
-    // ============================================
     app.delete('/api/invoice/batch/:batchId',
         ...createAuth(['super_admin', 'moderator']),
         async (req, res) => {
@@ -2150,9 +2085,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                     return res.status(500).json({ error: 'Failed to count invoices' });
                 }
                 
-                // ============================================================
                 // PERBAIKAN (C5): hapus invoice_files & file di storage
-                // ============================================================
                 // req.body.delete_files = true -> file PDF di R2 ikut dihapus
                 // (dikonfirmasi user di UI). Tanpa ini, upload ulang Excel yang
                 // sama akan kena "File sudah ada (Duplicate)" untuk semua baris.
@@ -2316,10 +2249,8 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     );
     
-    // ============================================
     // PATCH /api/invoice/:faktur/status
     // Manually update invoice status
-    // ============================================
     app.patch('/api/invoice/:faktur/status',
         ...createAuth(['super_admin', 'moderator']),
         async (req, res) => {
@@ -2361,13 +2292,11 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     );
 
-    // ============================================
     // GET /api/invoice/check-faktur/:faktur
     // Check if faktur exists in daftar invoice
     // SECURITY: admin_zona & user hanya boleh melihat faktur di zonanya
     // sendiri (selaras dengan endpoint download-file). Response TIDAK
     // memuat path internal storage (hanya flag has_*).
-    // ============================================
     app.get('/api/invoice/check-faktur/:faktur',
         createAuth(),
         async (req, res) => {
@@ -2425,9 +2354,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     );
 
-    // ============================================
     // POST /api/invoice/check-fakturs-batch
-    // ============================================
     // PERF (Fase 2): validasi faktur untuk banyak file sekaligus.
     // Sebelumnya frontend memanggil GET /api/invoice/check-faktur/<faktur>
     // untuk SETIAP file -> untuk bulk 200 file = 200 request + 200 query DB.
@@ -2435,7 +2362,6 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
     // Response: { results: { <faktur>: { exists, data } } }
     // SECURITY: admin_zona & user hanya melihat faktur zonanya sendiri.
     // PRIVATE: data yang dikirim tidak memuat path internal storage.
-    // ============================================
     app.post('/api/invoice/check-fakturs-batch',
         createAuth(),
         async (req, res) => {
@@ -2525,7 +2451,6 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     );
 
-    // ============================================
     // GET /api/invoice/check-file/:faktur/:fileType
     // Check if file exists on remote storage
     // fileType: 'invoice', 'bukti_bayar', or 'faktur_pajak'
@@ -2538,7 +2463,6 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
     // 
     // Users MUST upload files through Moderator Dashboard to populate paths
     // Then admin_zona sees them in their dashboard
-    // ============================================
     app.get('/api/invoice/check-file/:faktur/:fileType',
         createAuth(['super_admin', 'moderator', 'user', 'admin_zona']),
         async (req, res) => {
@@ -2711,9 +2635,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                     console.log(`[Check File] File not found in R2 for ${fileType}`);
                 }
 
-                // ============================================================
                 // PERF (fix N+1): hitung jumlah file dari DATABASE
-                // ============================================================
                 // SEBELUMNYA: setiap panggilan check-file menjalankan
                 // updateFilesUploadedCount() = scan R2 (sampai 15x HeadObject)
                 // + UPDATE files_uploaded_count. Endpoint ini dipanggil per file
@@ -2767,12 +2689,10 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     );
 
-    // ============================================
     // POST /api/invoice/verify-file-count/:faktur
     // Manually verify and correct files_uploaded_count
     // Compares DB count vs actual file paths
     // Auto-corrects if mismatch found
-    // ============================================
     app.post('/api/invoice/verify-file-count/:faktur',
         createAuth(['super_admin', 'moderator']),
         async (req, res) => {
@@ -2861,11 +2781,9 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     );
 
-    // ============================================
     // GET /api/invoice/sync-stats
     // Get file count sync job statistics
     // Admin only
-    // ============================================
     app.get('/api/invoice/sync-stats',
         createAuth(['super_admin', 'moderator']),
         async (req, res) => {
@@ -2894,11 +2812,9 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     );
 
-    // ============================================
     // GET /api/invoice/count-discrepancies
     // List invoices with files_uploaded_count mismatches
     // Admin only - for monitoring/debugging
-    // ============================================
     app.get('/api/invoice/count-discrepancies',
         createAuth(['super_admin', 'moderator']),
         async (req, res) => {
@@ -2988,7 +2904,6 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     );
     // Clear all test invoice data (for development/testing only)
-    // ============================================
     app.delete('/api/invoice/clear-test-data',
         createAuth(['super_admin']),
         async (req, res) => {
@@ -3039,15 +2954,11 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     );
     
-    // ============================================
     // POST /api/invoice/upload-pdf
     // Upload PDF and mark invoice as UPLOADED by matching faktur in filename
     // Filename format: 835100310.pdf or similar
-    // ============================================
-    // ============================================
     // POST /api/invoice/upload-pdf
     // Upload Invoice PDF (1 file per request)
-    // ============================================
     // PERBAIKAN (B1/B2 + Fase 1 + Fase 2):
     //  - Upload TIDAK lagi fire-and-forget (setImmediate). Request menunggu
     //    upload selesai => user tahu file benar-benar masuk, dan tidak ada
@@ -3132,9 +3043,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                 const location = extractLocationFromToko(invoice.toko);
                 const target = buildTargetPath('invoice', { invoice, filename, location });
 
-                // ============================================================
                 // Aturan duplikat seragam untuk 3 tipe upload
-                // ============================================================
                 const overwrite = String(req.body?.overwrite || '').toLowerCase() === 'true';
                 const dup = await checkDuplicateState({
                     type: 'invoice',
@@ -3180,9 +3089,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                     });
                 }
 
-                // ============================================================
                 // Upload ke R2 - lewat queue, request MENUNGGU sampai selesai
-                // ============================================================
                 let uploadResult;
                 try {
                     uploadResult = await uploadQueue.run(() => R2Storage.uploadInvoicePDF(
@@ -3211,9 +3118,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                     });
                 }
 
-                // ============================================================
                 // Simpan ke database (tidak pernah menulis NULL ke kolom path)
-                // ============================================================
                 const persist = await persistInvoiceFile({
                     supabase, faktur, type: 'invoice', filePath: uploadResult.storagePath, userId: req.user.id
                 });
@@ -3247,16 +3152,12 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     );
 
-    // ============================================
     // POST /api/invoice/upload-document
     // Unified endpoint for both Bukti Bayar and Faktur Pajak
     // Body: { type: 'bukti_bayar' | 'faktur_pajak' }
-    // ============================================
-    // ============================================
     // POST /api/invoice/upload-document
     // Unified endpoint for both Bukti Bayar and Faktur Pajak
     // Body: { type: 'bukti_bayar' | 'faktur_pajak' }
-    // ============================================
     // PERBAIKAN (B1/B2 + Fase 1 + Fase 2):
     //  - Menunggu upload selesai (tidak fire-and-forget).
     //  - Aturan duplikat seragam + path target identik dengan path di R2.
@@ -3301,7 +3202,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
 
             const typeCfg = getTypeConfig(fileType);
 
-            // ---- Ambil nomor faktur dari nama file ----
+            // Ambil nomor faktur dari nama file
             let fakturNumber;
             let cleanFilename;
 
@@ -3338,7 +3239,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                 cleanFilename = `${fakturNumber}.pdf`;
             }
 
-            // ---- Data invoice (tanggal, toko, path file sebelumnya) ----
+            // Data invoice (tanggal, toko, path file sebelumnya)
             const { data: invoice } = await supabase
                 .from('invoice_file_list')
                 .select('tanggal, toko, keterangan, zona_id, konsumen, total_jumlah_jual, invoice_pdf_path, bukti_bayar_path, faktur_pajak_path')
@@ -3352,9 +3253,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
             const location = extractLocationFromToko(invoice?.toko);
             const target = buildTargetPath(fileType, { invoice, filename: cleanFilename, location });
 
-            // ============================================================
             // Aturan duplikat seragam
-            // ============================================================
             const overwrite = String(req.body?.overwrite || '').toLowerCase() === 'true';
             const dup = await checkDuplicateState({
                 type: fileType,
@@ -3395,9 +3294,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                 });
             }
 
-            // ============================================================
             // Upload ke R2 - lewat queue, request menunggu selesai
-            // ============================================================
             let uploadResult;
             try {
                 uploadResult = await uploadQueue.run(() => R2Storage.uploadDocumentFile(
@@ -3426,9 +3323,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                 });
             }
 
-            // ============================================================
             // Simpan ke database
-            // ============================================================
             const persist = await persistInvoiceFile({
                 supabase, faktur: fakturNumber, type: fileType, filePath: uploadResult.storagePath, userId
             });
@@ -3468,9 +3363,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         (req, res) => handleUploadDocument(req, res, null)
     );
 
-    // ============================================
     // POST /api/invoice/upload-faktur-pajak
-    // ============================================
     // Route lama (belum pernah dipakai UI). Sempat rusak: membaca
     // uploadResult.success / .path padahal R2Storage.uploadDocumentFile
     // return { storagePath } -> selalu dianggap gagal padahal file sudah
@@ -3496,12 +3389,10 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     );
     
-    // ============================================
     // GET /api/invoice/download-file/:faktur/:fileType
     // Download individual file (invoice, bukti_bayar, or faktur_pajak)
     // OPTIMIZED: Caches downloads locally to avoid repeated rclone calls
     // First download: 6-7s (rclone), Subsequent: <100ms (cache hit)
-    // ============================================
     app.get('/api/invoice/download-file/:faktur/:fileType',
         ...createAuth(['super_admin', 'moderator', 'user', 'admin_zona']),
         async (req, res) => {
@@ -3646,12 +3537,10 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                     if (!fileBuffer) {
                         const downloadStartTime = Date.now();
 
-                        // ============================================================
                         // STREAM MODE (percepatan): bila modul storage mendukung,
                         // data dari R2 dialirkan LANGSUNG ke client (tanpa
                         // menumpuk seluruh file di RAM dulu) sambil ikut
                         // disalin ke cache disk. TTFB lebih cepat, RAM hemat.
-                        // ============================================================
                         if (typeof R2Storage.downloadFileStream === 'function') {
                             const filename = filePath.split('/').pop();
                             let streamInfo = null;
@@ -3659,9 +3548,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                             try {
                                 streamInfo = await R2Storage.downloadFileStream(filePath);
                             } catch (downloadErr) {
-                                // ============================================================
                                 // PERBAIKAN (A2/A5): SELF-HEALING (sama dengan mode buffer)
-                                // ============================================================
                                 const isNotFound = /not found|404|NoSuchKey|does not exist/i.test(downloadErr.message || '');
 
                                 if (isNotFound) {
@@ -3810,9 +3697,7 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                         try {
                             fileBuffer = await R2Storage.downloadFile(filePath);
                         } catch (downloadErr) {
-                            // ============================================================
                             // PERBAIKAN (A2/A5): SELF-HEALING
-                            // ============================================================
                             // File tidak ada di storage (mis. dihapus lewat
                             // Storage Handler / dihapus manual di luar aplikasi).
                             // Rapikan record invoice supaya status & tombol
@@ -3929,7 +3814,6 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     );
     
-    // ============================================
     // GET /api/invoice/combine-pdf/:faktur
     // Combine all uploaded files into single PDF
     // Order: BUKTI BAYAR + INVOICE + FAKTUR PAJAK (for PPN)
@@ -3938,7 +3822,6 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
     // OPTIMIZED: Caches combined PDFs locally (TTL = DOWNLOAD_CACHE_TTL_MINUTES, default 1h)
     // First request: 10-15s (download + merge)
     // Repeat requests: <100ms (cache hit)
-    // ============================================
     app.get('/api/invoice/combine-pdf/:faktur',
         ...createAuth(['super_admin', 'moderator', 'user', 'admin_zona']),
         async (req, res) => {
@@ -3968,10 +3851,8 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                 const requiredCount = isPPN ? 3 : 2;
                 
 
-                // ============================================================
                 // Verifikasi file WAJIB yang benar-benar ada
                 // (kolom path ATAU record invoice_files)
-                // ============================================================
                 // Dulu pakai files_uploaded_count (angka cache) -> bisa lolos
                 // padahal ada file wajib yang hilang, lalu PDF "gabungan"
                 // hanya berisi 1 file tanpa memberi tahu user.
@@ -4171,11 +4052,9 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     );
     
-    // ============================================
     // POST /api/invoice/search-existing-files/:faktur
     // Search for existing files in Google Drive using new location-based paths
     // This helps discover files uploaded manually or with old paths
-    // ============================================
     app.post('/api/invoice/search-existing-files/:faktur',
         ...createAuth(['super_admin', 'moderator']),
         async (req, res) => {
@@ -4217,12 +4096,10 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
                     updated: []
                 };
                 
-                // ============================================================
                 // PERBAIKAN (A4): gunakan path builder yang SAMA dengan
                 // saat upload. Versi lama memakai path lama
                 // ('ARSIPINVOICE/...') dan folder yang tidak sesuai
                 // ('BUKTIBAYAR', 'FAKTURPAJAK') -> file tidak pernah ditemukan.
-                // ============================================================
                 try {
                     // Search for invoice PDF
                     const invoiceSearchPath = R2Storage.buildInvoicePath({
@@ -4306,10 +4183,8 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     );
     
-    // ============================================
     // POST /api/invoice/update-file-paths/:faktur
     // Update database with found file paths from search
-    // ============================================
     app.post('/api/invoice/update-file-paths/:faktur',
         ...createAuth(['super_admin', 'moderator']),
         async (req, res) => {
@@ -4361,11 +4236,9 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
         }
     );
     
-    // ============================================
     // POST /api/invoice/scan-all-invoices
     // Scan all invoices and search for existing files in Google Drive
     // Returns summary of found files and allows bulk update
-    // ============================================
     app.post('/api/invoice/scan-all-invoices',
         ...createAuth(['super_admin', 'moderator']),
         async (req, res) => {
@@ -4489,12 +4362,10 @@ function registerInvoiceEndpoints(app, supabase, createAuth, R2Storage) {
     console.log('[Invoice API] Endpoints registered successfully');
 }
 
-// ============================================
 // DELETE /api/invoice/clear-file/:faktur/:fileType
 // Remove/clear a specific file path from an invoice
 // Used when file upload failed but path was saved
 // fileType: 'invoice_pdf' | 'bukti_bayar' | 'faktur_pajak'
-// ============================================
 function addClearFileEndpoint(app, supabase, createAuth) {
     app.delete('/api/invoice/clear-file/:faktur/:fileType',
         createAuth(['super_admin', 'moderator']),
@@ -4666,9 +4537,7 @@ function addClearFileEndpoint(app, supabase, createAuth) {
                     return res.status(500).json({ error: 'Failed to clear file path' });
                 }
                 
-                // ============================================================
                 // PERBAIKAN (A3): hapus record invoice_files juga
-                // ============================================================
                 // Tanpa ini, baris di invoice_files tetap ada sehingga
                 // trigger DB menghitung file yang SUDAH DIHAPUS lagi ->
                 // status naik kembali (mis. 2/3 -> 3/3) begitu file lain
@@ -4756,11 +4625,9 @@ function addClearFileEndpoint(app, supabase, createAuth) {
     );
 }
 
-// ============================================
 // POST /api/invoice/verify-files-in-gdrive/:faktur
 // Verify files actually exist in Google Drive (not just DB paths)
 // Corrects files_uploaded_count based on actual file existence
-// ============================================
 function addFileExistenceVerificationEndpoint(app, supabase, createAuth, R2Storage) {
     app.post('/api/invoice/verify-files-in-gdrive/:faktur',
         createAuth(['super_admin', 'moderator']),
@@ -4940,11 +4807,9 @@ function addBatchSyncEndpoint(app, supabase, createAuth, featureFlags, queryOpti
     );
 }
 
-// ============================================
 // POST /api/invoice/sync-all-file-counts
 // Manual trigger to sync all invoice file counts NOW
 // (normally runs every 5 minutes in background)
-// ============================================
 function addManualSyncEndpoint(app, supabase, createAuth, fileCountSyncJob) {
     app.post('/api/invoice/sync-all-file-counts',
         createAuth(['super_admin', 'moderator']),

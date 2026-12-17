@@ -171,7 +171,7 @@ async function persistInvoiceFile({ supabase, faktur, type, filePath, userId }) 
     const cfg = getTypeConfig(type);
     const result = { ok: false, invoiceFilesOk: false, pathOk: false, error: null };
 
-    // --- 1. Upsert invoice_files (REST API: bypass schema cache + merge-duplicates) ---
+    // 1. Upsert invoice_files (REST API: bypass schema cache + merge-duplicates)
     try {
         const url = `${process.env.SUPABASE_URL}/rest/v1/invoice_files`;
         const res = await fetch(url, {
@@ -203,7 +203,7 @@ async function persistInvoiceFile({ supabase, faktur, type, filePath, userId }) 
         result.error = err.message;
     }
 
-    // --- 2. Update kolom path di invoice_file_list (tidak pernah NULL) ---
+    // 2. Update kolom path di invoice_file_list (tidak pernah NULL)
     if (filePath) {
         try {
             const patchUrl = `${process.env.SUPABASE_URL}/rest/v1/invoice_file_list?faktur=eq.${encodeURIComponent(faktur)}`;

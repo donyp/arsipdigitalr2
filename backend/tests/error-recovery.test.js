@@ -60,9 +60,7 @@ describe('Error Recovery Test - Alist Failure Simulation (Task 5.2)', () => {
     jest.clearAllMocks();
   });
 
-  // =========================================================================
   // TC1: Alist Failure - Connection Refused Classification
-  // =========================================================================
   describe('TC1: Error Classification - ECONNREFUSED classified as TRANSIENT', () => {
     it('should classify ECONNREFUSED as transient error', () => {
       // Arrange
@@ -103,9 +101,7 @@ describe('Error Recovery Test - Alist Failure Simulation (Task 5.2)', () => {
     });
   });
 
-  // =========================================================================
   // TC2: Alist Failure - Upload Attempt with ECONNREFUSED
-  // =========================================================================
   describe('TC2: Upload attempt fails with ECONNREFUSED when Alist down', () => {
     it('should fail first upload attempt when Alist unreachable', async () => {
       // Arrange
@@ -174,9 +170,7 @@ describe('Error Recovery Test - Alist Failure Simulation (Task 5.2)', () => {
     }, 60000);
   });
 
-  // =========================================================================
   // TC3: Retry Logic Activation with Exponential Backoff
-  // =========================================================================
   describe('TC3: Retry logic activates with exponential backoff delays', () => {
     it('should implement exponential backoff delays: 5s, 10s, 20s', () => {
       // Act & Assert - Verify backoff pattern
@@ -211,9 +205,7 @@ describe('Error Recovery Test - Alist Failure Simulation (Task 5.2)', () => {
     });
   });
 
-  // =========================================================================
   // TC4: Database State Transitions - Sync Status
-  // =========================================================================
   describe('TC4: Database state transitions correctly during error recovery', () => {
     it('should mark file synced=false after 3 failed attempts', async () => {
       // Arrange
@@ -282,9 +274,7 @@ describe('Error Recovery Test - Alist Failure Simulation (Task 5.2)', () => {
     }, 60000);
   });
 
-  // =========================================================================
   // TC5: Recovery - Successful Sync After Alist Restart
-  // =========================================================================
   describe('TC5: Recovery after Alist restart - Manual retry endpoint', () => {
     it('should succeed on manual retry after Alist is restarted', async () => {
       // Arrange
@@ -371,9 +361,7 @@ describe('Error Recovery Test - Alist Failure Simulation (Task 5.2)', () => {
     }, 60000);
   });
 
-  // =========================================================================
   // TC6: Comprehensive Error Logging Validation
-  // =========================================================================
   describe('TC6: Error logging captures complete context at each stage', () => {
     it('should log attempt messages with filename and attempt number', async () => {
       // Arrange
@@ -438,9 +426,7 @@ describe('Error Recovery Test - Alist Failure Simulation (Task 5.2)', () => {
     }, 60000);
   });
 
-  // =========================================================================
   // TC7: Integration - Full Error Recovery Flow
-  // =========================================================================
   describe('TC7: Full error recovery workflow', () => {
     it('should handle complete Alist down → retry → recovery flow', async () => {
       // Arrange

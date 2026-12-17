@@ -1,6 +1,4 @@
-// ============================================================
 // Auto Dispatch: kirim pesan notifikasi invoice ke grup WhatsApp zona
-// ============================================================
 // Dipanggil setelah pesan WA per zona dibuat. Syarat terkirim:
 //   1. Auto-send aktif untuk zona tsb (pengaturan dashboard)
 //   2. Grup WA zona tsb sudah dipetakan (whatsapp_zona_groups)
@@ -17,16 +15,13 @@
 //     yang berdekatan digabung jadi 1 pesan (tidak 2 pesan ke grup).
 //   - Kalau pesan sudah ditandai terkirim (mis. admin copy manual lebih
 //     dulu), pengiriman otomatis DIBATALKAN -> grup tidak dapat 2x.
-// ============================================================
 
 const { getWaSettings, isAutoSendEnabledForZone } = require('./wa-notification-settings');
 
 // Jeda sebelum mengirim (ms) - memberi waktu upload berdekatan digabung
 const WA_AUTO_SEND_DELAY_MS = Number(process.env.WA_AUTO_SEND_DELAY_MS || 60000);
 
-// ============================================================
 // GUARD "HANYA PESAN NOTIFIKASI"
-// ============================================================
 // Keamanan utama: bot TIDAK BOLEH mengirim apa pun ke grup zona kecuali
 // pesan notifikasi upload invoice. Guard ini acts as pengaman terakhir:
 // kalau ada bug / data aneh, pesan TIDAK akan keluar ke grup.

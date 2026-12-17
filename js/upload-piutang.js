@@ -1,10 +1,8 @@
-// ============================================================
 // Upload Piutang Logic — Bukti Pembayaran Piutang Upload
-// ============================================================
 
 let selectedFiles = [];
 
-// ---- Init ----
+// Init
 document.addEventListener('DOMContentLoaded', async () => {
     try {
         const user = await initAuth();
@@ -38,7 +36,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 });
 
-// ---- Load Toko List for Autocomplete ----
+// Load Toko List for Autocomplete
 async function loadAllTokos() {
     try {
         const response = await API.get('/api/toko');
@@ -49,7 +47,7 @@ async function loadAllTokos() {
     }
 }
 
-// ---- Setup Drag & Drop ----
+// Setup Drag & Drop
 function setupDragDrop() {
     const dropZone = document.getElementById('drop-zone');
     if (!dropZone) return;
@@ -91,14 +89,14 @@ function setupDragDrop() {
     }
 }
 
-// ---- Handle File Selection ----
+// Handle File Selection
 function handleFileSelect(input) {
     // Handle both input element and FileList
     const files = input.files ? Array.from(input.files) : Array.from(input);
     addFiles(files);
 }
 
-// ---- Add Files to Queue ----
+// Add Files to Queue
 function addFiles(files) {
     // Save existing form data before adding new files
     const formData = saveFormData();
@@ -140,7 +138,7 @@ function addFiles(files) {
     }, 0);
 }
 
-// ---- Save Form Data Before Update ----
+// Save Form Data Before Update
 function saveFormData() {
     const formData = {};
     selectedFiles.forEach((_, index) => {
@@ -156,7 +154,7 @@ function saveFormData() {
     return formData;
 }
 
-// ---- Restore Form Data After Update ----
+// Restore Form Data After Update
 function restoreFormData(formData) {
     selectedFiles.forEach((_, index) => {
         const tokoInput = document.getElementById(`file-toko-${index}`);
@@ -170,7 +168,7 @@ function restoreFormData(formData) {
     });
 }
 
-// ---- Remove File from Queue ----
+// Remove File from Queue
 function removeFile(index, e) {
     e.preventDefault();
     
@@ -197,7 +195,7 @@ function removeFile(index, e) {
     }, 0);
 }
 
-// ---- Get File Metadata ----
+// Get File Metadata
 function getFileMetadata(index) {
     return {
         toko: document.getElementById(`file-toko-${index}`)?.value || '',
@@ -205,7 +203,7 @@ function getFileMetadata(index) {
     };
 }
 
-// ---- Filter Tokos for Autocomplete ----
+// Filter Tokos for Autocomplete
 function filterTokos(index) {
     const input = document.getElementById(`file-toko-${index}`);
     const dropdown = document.getElementById(`toko-dropdown-${index}`);
@@ -242,7 +240,7 @@ function filterTokos(index) {
     dropdown.classList.remove('hidden');
 }
 
-// ---- Update Dropdown Position ----
+// Update Dropdown Position
 function updateDropdownPosition(input, dropdown) {
     const rect = input.getBoundingClientRect();
     dropdown.style.position = 'fixed';
@@ -252,7 +250,7 @@ function updateDropdownPosition(input, dropdown) {
     dropdown.style.zIndex = '99999';
 }
 
-// ---- Update Both Badges ----
+// Update Both Badges
 function updateBadges(index) {
     const tokoInput = document.getElementById(`file-toko-${index}`);
     const dateInput = document.getElementById(`file-date-${index}`);
@@ -283,7 +281,7 @@ function updateBadges(index) {
     }
 }
 
-// ---- Select Toko from Dropdown ----
+// Select Toko from Dropdown
 function selectToko(index, tokoName) {
     const input = document.getElementById(`file-toko-${index}`);
     const dropdown = document.getElementById(`toko-dropdown-${index}`);
@@ -293,7 +291,7 @@ function selectToko(index, tokoName) {
     updateBadges(index);
 }
 
-// ---- Handle Keyboard Navigation in Dropdown ----
+// Handle Keyboard Navigation in Dropdown
 function handleTokoKeydown(event, index) {
     const dropdown = document.getElementById(`toko-dropdown-${index}`);
     if (event.key === 'Escape') {
@@ -301,14 +299,14 @@ function handleTokoKeydown(event, index) {
     }
 }
 
-// ---- Close All Dropdowns ----
+// Close All Dropdowns
 function closeAllDropdowns() {
     document.querySelectorAll('[id^="toko-dropdown-"]').forEach(dropdown => {
         dropdown.classList.add('hidden');
     });
 }
 
-// ---- Update All Dropdowns on Scroll/Resize ----
+// Update All Dropdowns on Scroll/Resize
 function updateAllDropdownsPosition() {
     document.querySelectorAll('[id^="toko-dropdown-"]:not(.hidden)').forEach(dropdown => {
         const index = dropdown.id.replace('toko-dropdown-', '');
@@ -331,7 +329,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('scroll', updateAllDropdownsPosition, true);
 window.addEventListener('resize', updateAllDropdownsPosition);
 
-// ---- Clear All Files ----
+// Clear All Files
 function clearFile(e) {
     e.preventDefault();
     selectedFiles = [];
@@ -347,7 +345,7 @@ function clearFile(e) {
     updateFileUI();
 }
 
-// ---- Format File Size ----
+// Format File Size
 function formatFileSize(bytes) {
     if (bytes === 0) return '0 Bytes';
     const k = 1024;
@@ -356,7 +354,7 @@ function formatFileSize(bytes) {
     return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
 }
 
-// ---- Update File UI ----
+// Update File UI
 function updateFileUI() {
     const dropZoneIntro = document.getElementById('drop-zone-intro');
     const fileInfo = document.getElementById('file-info');
@@ -430,7 +428,7 @@ function updateFileUI() {
     `).join('');
 }
 
-// ---- Setup Form ----
+// Setup Form
 function setupForm() {
     const uploadBtn = document.getElementById('upload-btn');
     if (!uploadBtn) return;
@@ -441,7 +439,7 @@ function setupForm() {
     });
 }
 
-// ---- Upload All Files ----
+// Upload All Files
 async function uploadAllFiles() {
     if (selectedFiles.length === 0) {
         if (window.Toast) {
@@ -524,7 +522,7 @@ async function uploadAllFiles() {
     }
 }
 
-// ---- Load Recent Uploads ----
+// Load Recent Uploads
 async function loadRecentUploads() {
     const recentContainer = document.getElementById('recent-uploads');
     if (!recentContainer) return;

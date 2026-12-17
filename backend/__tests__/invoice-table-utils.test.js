@@ -81,10 +81,8 @@ describe('Invoice Table Utils', () => {
             expect(r.isComplete).toBe(true);
         });
 
-        // ============================================================
         // REGRESI: 2 faktur nyata dari diagnosa (tampil 2/2 padahal
         // file wajibnya hilang) -> harus jadi 1/2
-        // ============================================================
         test('faktus 835100310010126011: tanpa Invoice PDF -> 1/2, bukan 2/2', () => {
             const r = Table.countFiles({
                 faktur: '835100310010126011',
@@ -234,12 +232,10 @@ describe('Invoice Table Utils', () => {
             expect(asc[asc.length - 1].faktur).toBe('lengkap');
         });
 
-        // ============================================================
         // REGRESI: 2/2 (LENGKAP) tidak boleh tercampur dengan 2/3 (belum).
         // Urutan yang diharapkan:
         //   lengkap dulu : 3/3 -> 2/2 -> 2/3 -> 1/2 -> 1/3 -> 0/2 -> 0/3
         //   sebaliknya    : 0/3 -> 0/2 -> 1/3 -> 1/2 -> 2/3 -> 2/2 -> 3/3
-        // ============================================================
         describe('urutan sort status', () => {
             const mix = [
                 { faktur: 'a-2/3', keterangan: 'PPN', invoice_pdf_path: 'x.pdf', bukti_bayar_path: 'y.pdf' },
@@ -295,11 +291,9 @@ describe('Invoice Table Utils', () => {
         });
     });
 
-    // ============================================================
     // REGRESI: badge status & tombol download TIDAK boleh berubah
     // setelah user klik sort. Ini yang dulu rusak (ada copy-paste
     // logika sendiri di dashboard.html).
-    // ============================================================
     describe('konsistensi badge & tombol download setelah sort', () => {
         const dataset = [
             inv({ faktur: 'A', keterangan: 'PPN', bukti_bayar_path: 'b1.pdf', total_jumlah_jual: 500 }),      // 2/3
@@ -352,11 +346,9 @@ describe('Invoice Table Utils', () => {
         });
     });
 
-    // ============================================================
     // REGRESI: server (Supabase) membatasi jumlah baris per request
     // ("max rows" = 500). Kalau kode menganggap semua baris sudah
     // terambil, total invoice jadi salah (contoh: 865 -> 500).
-    // ============================================================
     describe('fetchAllRows', () => {
         test('server memotong 500 baris -> data diambil bertahap sampai habis', async () => {
             const total = 865;

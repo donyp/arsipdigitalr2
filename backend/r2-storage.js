@@ -1,7 +1,5 @@
-// ============================================================
 // Cloudflare R2 Storage Module
 // Direct S3-compatible API integration with Cloudflare R2
-// ============================================================
 
 const { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand, ListObjectsV2Command, HeadObjectCommand } = require('@aws-sdk/client-s3');
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
@@ -98,9 +96,7 @@ const errorLogger = new StorageErrorLogger({
     enableConsoleLogging: true
 });
 
-// ============================================================
 // Helper Functions
-// ============================================================
 
 /**
  * Convert month number to name or keep name if already string
@@ -145,9 +141,7 @@ const syncStatusPath = process.env.SYNC_STATUS_PATH || path.resolve(__dirname, '
 let syncQueueWorkerStarted = false;
 let syncQueueWorkerRunning = false;
 
-// ============================================================
 // Cache Management
-// ============================================================
 
 function getCachedFileExistence(storagePath) {
     const cached = FILE_EXISTENCE_CACHE.get(storagePath);
@@ -177,9 +171,7 @@ function invalidateFileExistenceCache(storagePath) {
     console.log(`[R2Cache] INVALIDATED: ${storagePath}`);
 }
 
-// ============================================================
 // Sync Queue Management
-// ============================================================
 
 function readSyncQueue() {
     try {
@@ -236,9 +228,7 @@ function updateSyncJob(jobId, updates) {
     }
 }
 
-// ============================================================
 // Core Storage Operations
-// ============================================================
 
 /**
  * Check if file exists in R2
@@ -843,9 +833,7 @@ function startSyncQueueWorker() {
 // Start the worker on module load
 startSyncQueueWorker();
 
-// ============================================================
 // Get Bucket Capacity Info
-// ============================================================
 
 /**
  * Get total bucket size by summing all objects
@@ -889,9 +877,7 @@ async function getBucketSize() {
     }
 }
 
-// ============================================================
 // Exports
-// ============================================================
 
 module.exports = {
     // Core operations

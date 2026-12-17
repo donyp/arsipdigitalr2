@@ -313,9 +313,7 @@ describe('File Upload Security', () => {
     });
 });
 
-// ============================================================
 // HELPER FUNCTIONS
-// ============================================================
 
 function generateValidToken() {
     const jwt = require('jsonwebtoken');

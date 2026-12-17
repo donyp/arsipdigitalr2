@@ -19,10 +19,8 @@ async function initPdfParse() {
 }
 
 module.exports = (app, supabase) => {
-    // ============================================
     // GET /api/invoice/rename-faktur/status
     // Check if PDF processing is ready
-    // ============================================
     app.get('/api/invoice/rename-faktur/status', (req, res) => {
         try {
             require('pdf-parse');
@@ -36,10 +34,8 @@ module.exports = (app, supabase) => {
         }
     });
 
-    // ============================================
     // POST /api/invoice/rename-faktur
     // Extract data from PDF and prepare renamed file
-    // ============================================
     app.post('/api/invoice/rename-faktur', async (req, res) => {
         try {
             console.log('[Rename Faktur] POST request received');
@@ -298,9 +294,7 @@ module.exports = (app, supabase) => {
     });
 };
 
-// ============================================
 // Helper Functions
-// ============================================
 
 function cleanNumber(str) {
     // Remove currency formatting: 4.410.720,00 -> 4410720

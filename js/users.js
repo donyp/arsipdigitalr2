@@ -1,6 +1,4 @@
-// ============================================================
 // Users Management Logic — v2.0 (JWT + Backend API)
-// ============================================================
 
 let users = [];
 let editingUserPermissions = [];
@@ -17,7 +15,7 @@ window.deleteUser = deleteUser;
 window.toggleZonaField = toggleZonaField;
 window.loadActivityLogs = loadActivityLogs;
 
-// ---- Initialize Users Page ----
+// Initialize Users Page
 document.addEventListener('DOMContentLoaded', async () => {
     const user = await initAuth('super_admin');
     if (!user) return;
@@ -29,7 +27,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadActivityLogs();
 });
 
-// ---- Tab Navigation ----
+// Tab Navigation
 function switchTab(tabId) {
     currentTab = tabId;
 
@@ -87,7 +85,7 @@ function hideStats() {
     if (el('stat-admin-zona')) el('stat-admin-zona').textContent = '-';
 }
 
-// ---- Populate Modal Zona Dropdown from API ----
+// Populate Modal Zona Dropdown from API
 async function populateModalZonas() {
     try {
         const { zonas } = await API.get('/api/zonas');
@@ -106,7 +104,7 @@ async function populateModalZonas() {
     }
 }
 
-// ---- Load Users from API ----
+// Load Users from API
 async function loadUsers() {
     showLoading('main-content');
 
@@ -122,7 +120,7 @@ async function loadUsers() {
     }
 }
 
-// ---- Update Stats ----
+// Update Stats
 function updateUserStats() {
     const el = (id) => document.getElementById(id);
     if (el('stat-total-users')) el('stat-total-users').textContent = users.length;
@@ -178,7 +176,7 @@ function createRowHtml(u, i) {
     `;
 }
 
-// ---- Edit User by ID (lookup from users array) ----
+// Edit User by ID (lookup from users array)
 function editUserById(userId) {
 
     const user = users.find(u => u.id === userId);
@@ -189,7 +187,7 @@ function editUserById(userId) {
     editUser(user);
 }
 
-// ---- Render Users Table ----
+// Render Users Table
 function renderUsers() {
     const tbody = document.getElementById('users-body');
     const emptyState = document.getElementById('users-empty');
@@ -244,7 +242,7 @@ function renderUsers() {
     tbody.innerHTML = html;
 }
 
-// ---- Open Modal for Add ----
+// Open Modal for Add
 function openUserModal() {
     const modal = document.getElementById('user-modal');
     if (!modal) {
@@ -280,7 +278,7 @@ function openUserModal() {
     }, 10);
 }
 
-// ---- Open Modal for Edit ----
+// Open Modal for Edit
 function editUser(user) {
     const modal = document.getElementById('user-modal');
     if (!modal) {
@@ -339,7 +337,7 @@ function editUser(user) {
     }, 10);
 }
 
-// ---- Close Modal ----
+// Close Modal
 function closeUserModal() {
     const modal = document.getElementById('user-modal');
     if (modal) {
@@ -348,7 +346,7 @@ function closeUserModal() {
     }
 }
 
-// ---- Toggle Zona Field Visibility ----
+// Toggle Zona Field Visibility
 function toggleZonaField() {
     const role = document.getElementById('modal-role').value;
     const zonaField = document.getElementById('zona-field');
@@ -364,7 +362,7 @@ function toggleZonaField() {
     }
 }
 
-// ---- Form Submit (Create or Update via API) ----
+// Form Submit (Create or Update via API)
 function setupUserForm() {
     const form = document.getElementById('user-form');
     if (!form) return;
@@ -437,7 +435,7 @@ function setupUserForm() {
     });
 }
 
-// ---- Delete User ----
+// Delete User
 function deleteUser(id, name) {
     showConfirm(
         'Hapus User Permanen',
@@ -455,9 +453,7 @@ function deleteUser(id, name) {
     );
 }
 
-// ============================================================
 // LOGIN HISTORY LOGIC
-// ============================================================
 
 async function loadLoginHistory() {
     try {
@@ -550,9 +546,7 @@ function parseUserAgent(uaString) {
     return { browser, os, icon };
 }
 
-// ============================================================
 // SYSTEM ACTIVITY LOGS LOGIC
-// ============================================================
 
 async function loadActivityLogs() {
     try {

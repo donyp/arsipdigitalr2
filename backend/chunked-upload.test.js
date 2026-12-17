@@ -15,9 +15,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-// ============================================================
 // Test Configuration
-// ============================================================
 
 const TEST_CONFIG = {
   tempDir: path.join(__dirname, '../temp/test-uploads'),
@@ -27,9 +25,7 @@ const TEST_CONFIG = {
   logger: console
 };
 
-// ============================================================
 // Helper Functions
-// ============================================================
 
 function createTestFile(sizeInBytes) {
   return crypto.randomBytes(sizeInBytes);
@@ -61,9 +57,7 @@ function cleanupTestDirs() {
   }
 }
 
-// ============================================================
 // Test Suite: Upload Session Manager
-// ============================================================
 
 class SessionManagerTests {
   async runAll() {
@@ -266,9 +260,7 @@ class SessionManagerTests {
   }
 }
 
-// ============================================================
 // Test Suite: Chunk Handler
-// ============================================================
 
 class ChunkHandlerTests {
   async runAll() {
@@ -433,9 +425,7 @@ class ChunkHandlerTests {
   }
 }
 
-// ============================================================
 // Test Suite: File Assembler
-// ============================================================
 
 class FileAssemblerTests {
   async runAll() {
@@ -509,9 +499,7 @@ class FileAssemblerTests {
   }
 }
 
-// ============================================================
 // Main Test Runner
-// ============================================================
 
 async function runAllTests() {
   console.log('\n' + '='.repeat(60));

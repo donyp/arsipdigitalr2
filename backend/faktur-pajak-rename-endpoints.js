@@ -9,10 +9,8 @@
 
 function addFakturPajakRenameEndpoints(app, supabase, createAuth) {
     
-    // =====================================================================
     // POST /api/faktur-pajak/log-rename
     // Log a faktur pajak rename action
-    // =====================================================================
     app.post('/api/faktur-pajak/log-rename', createAuth(['super_admin', 'moderator', 'admin_zona']), async (req, res) => {
         try {
             const {
@@ -95,11 +93,9 @@ function addFakturPajakRenameEndpoints(app, supabase, createAuth) {
         }
     });
     
-    // =====================================================================
     // GET /api/faktur-pajak/rename-history/recent
     // Get recent renames (last 24 hours) - only top 10, auto-delete older ones
     // NOTE: Must be BEFORE /:faktur route to match correctly
-    // =====================================================================
     app.get('/api/faktur-pajak/rename-history/recent', createAuth(['super_admin', 'moderator', 'admin_zona']), async (req, res) => {
         try {
             const { limit = 10, offset = 0, hours = 24, auto_cleanup } = req.query;
@@ -177,10 +173,8 @@ function addFakturPajakRenameEndpoints(app, supabase, createAuth) {
         }
     });
     
-    // =====================================================================
     // GET /api/faktur-pajak/rename-history/user/:user_email
     // Get rename history for specific user
-    // =====================================================================
     app.get('/api/faktur-pajak/rename-history/user/:user_email', createAuth(['super_admin', 'moderator']), async (req, res) => {
         try {
             const { user_email } = req.params;
@@ -228,10 +222,8 @@ function addFakturPajakRenameEndpoints(app, supabase, createAuth) {
         }
     });
     
-    // =====================================================================
     // GET /api/faktur-pajak/rename-history/:faktur
     // Get rename history for specific faktur
-    // =====================================================================
     app.get('/api/faktur-pajak/rename-history/:faktur', createAuth(['super_admin', 'moderator', 'admin_zona']), async (req, res) => {
         try {
             const { faktur } = req.params;
@@ -309,10 +301,8 @@ function addFakturPajakRenameEndpoints(app, supabase, createAuth) {
         }
     });
     
-    // =====================================================================
     // GET /api/faktur-pajak/rename-stats
     // Get rename statistics
-    // =====================================================================
     app.get('/api/faktur-pajak/rename-stats', createAuth(['super_admin', 'moderator']), async (req, res) => {
         try {
             const { hours = 24 } = req.query;
@@ -375,11 +365,9 @@ function addFakturPajakRenameEndpoints(app, supabase, createAuth) {
         }
     });
     
-    // =====================================================================
     // POST /api/faktur-pajak/cleanup-old-records
     // Manually trigger cleanup of records older than 1 day (Admin only)
     // In production, call this via cron job or scheduled task
-    // =====================================================================
     app.post('/api/faktur-pajak/cleanup-old-records', createAuth(['super_admin']), async (req, res) => {
         try {
             console.log('[FakturPajak] Triggering cleanup of old rename records...');
@@ -413,10 +401,8 @@ function addFakturPajakRenameEndpoints(app, supabase, createAuth) {
         }
     });
     
-    // =====================================================================
     // DELETE /api/faktur-pajak/rename-history/:history_id
     // Manually delete a specific rename history record (Admin and moderators)
-    // =====================================================================
     app.delete('/api/faktur-pajak/rename-history/:history_id', createAuth(['super_admin', 'moderator', 'admin_zona']), async (req, res) => {
         try {
             const { history_id } = req.params;

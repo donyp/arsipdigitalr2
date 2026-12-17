@@ -1,7 +1,5 @@
-// ============================================================
 // Authentication Module — JWT Email/Password
 // Replaces Google OAuth + Supabase Auth
-// ============================================================
 
 let currentUser = null;
 
@@ -27,12 +25,12 @@ window.formatRoleDisplay = function (rawRole) {
     return map[key] || (key ? key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : 'User');
 };
 
-// ---- Get current user (public function) ----
+// Get current user (public function)
 function getCurrentUser() {
     return currentUser;
 }
 
-// ---- Initialize Auth (check JWT on page load) ----
+// Initialize Auth (check JWT on page load)
 async function initAuth(requiredRole = null) {
     const token = API.getToken();
 
@@ -62,7 +60,7 @@ async function initAuth(requiredRole = null) {
             return null;
         }
 
-        // --- BYPASS CONSTRAINT CHECK: Elevate to moderator dynamically ---
+        // BYPASS CONSTRAINT CHECK: Elevate to moderator dynamically
         if (user.permissions && user.permissions.includes('IS_MODERATOR')) {
             user.role = 'moderator';
         }
@@ -165,7 +163,7 @@ async function initAuth(requiredRole = null) {
     return currentUser;
 }
 
-// ---- Login with Email & Password via Backend JWT ----
+// Login with Email & Password via Backend JWT
 async function loginWithCredentials(email, password) {
     const response = await API.post('/api/auth/login', {
         email,
@@ -224,7 +222,7 @@ async function loginWithCredentials(email, password) {
     return { success: true, token, user };
 }
 
-// ---- Glassmorphism Logout Confirm Modal (self-contained, no Swal dependency) ----
+// Glassmorphism Logout Confirm Modal (self-contained, no Swal dependency)
 function showLogoutConfirmModal() {
     return new Promise((resolve) => {
         const existing = document.getElementById('arka-logout-confirm-overlay');
@@ -377,7 +375,7 @@ function showLogoutConfirmModal() {
 }
 window.showLogoutConfirmModal = showLogoutConfirmModal;
 
-// ---- Logout ----
+// Logout
 async function logout() {
     // Show confirmation dialog
     const result = await showLogoutConfirmModal();
@@ -584,7 +582,7 @@ function updateUserUI() {
         }
     });
 
-    // --- Sidebar & Layout Logic ---
+    // Sidebar & Layout Logic
     const sidebar = document.getElementById('sidebar');
     const mainContent = document.querySelector('main');
     const headerLogout = document.getElementById('header-logout-btn');
@@ -617,7 +615,7 @@ function updateUserUI() {
         }
     }
 
-    // --- RELEASE CLOAK ---
+    // RELEASE CLOAK
     // Use transition for premium feel
     document.documentElement.style.transition = 'opacity 0.5s ease-in-out';
     document.documentElement.style.opacity = '1';
@@ -682,7 +680,7 @@ function closeProfileDetail() {
     document.body.style.overflow = '';
 }
 
-// ---- Check if current user is Super Admin ----
+// Check if current user is Super Admin
 function isSuperAdmin() {
     return window.isAdminOrModeratorRole(currentUser?.role);
 }
@@ -694,7 +692,7 @@ function hasPermission(perm) {
     return currentUser.permissions && currentUser.permissions.includes(perm);
 }
 
-// ---- Helper: Get zone label from currentUser or zona list ----
+// Helper: Get zone label from currentUser or zona list
 function getZoneLabel(zonaId) {
     if (window._zonaCache) {
         const z = window._zonaCache.find(z => z.id === zonaId);
@@ -703,7 +701,7 @@ function getZoneLabel(zonaId) {
     return `Zona ${zonaId}`;
 }
 
-// ---- Global Realtime Presence WebSocket (/ws/chat) ----
+// Global Realtime Presence WebSocket (/ws/chat)
 // Keeps every logged-in user marked "Online" (green dot) across all pages in real-time
 (function initGlobalChatPresence() {
     if (typeof window === 'undefined' || window.__globalChatPresenceInit) return;

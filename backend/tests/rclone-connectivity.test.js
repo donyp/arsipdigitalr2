@@ -1,6 +1,4 @@
-// ============================================================
 // Unit Tests for Rclone Connectivity Verification (Task 2.2)
-// ============================================================
 
 const {
     parseRcloneOutput,
@@ -12,9 +10,7 @@ const {
 
 describe('Rclone Connectivity Verification', () => {
     
-    // ============================================================
     // Test Suite 1: Output Parsing
-    // ============================================================
     describe('parseRcloneOutput', () => {
         test('should parse valid JSON file list from rclone lsjson', () => {
             const stdout = JSON.stringify([
@@ -70,9 +66,7 @@ describe('Rclone Connectivity Verification', () => {
         });
     });
 
-    // ============================================================
     // Test Suite 2: Error Classification
-    // ============================================================
     describe('classifyRcloneError', () => {
         test('should classify 401 Unauthorized as AUTH error', () => {
             const stderr = 'error: 401 Unauthorized';
@@ -160,9 +154,7 @@ describe('Rclone Connectivity Verification', () => {
         });
     });
 
-    // ============================================================
     // Test Suite 3: Connection Status Management
-    // ============================================================
     describe('getConnectionStatus', () => {
         test('should return connection status object', () => {
             const status = getConnectionStatus();
@@ -186,9 +178,7 @@ describe('Rclone Connectivity Verification', () => {
         });
     });
 
-    // ============================================================
     // Test Suite 4: Error Message and Diagnostic Information
-    // ============================================================
     describe('Error Messages and Diagnostics', () => {
         test('AUTH error should suggest checking credentials', () => {
             const stderr = 'error: 401 Unauthorized';
@@ -221,9 +211,7 @@ describe('Rclone Connectivity Verification', () => {
         });
     });
 
-    // ============================================================
     // Test Suite 5: Parsing Edge Cases
-    // ============================================================
     describe('Output Parsing Edge Cases', () => {
         test('should handle newlines in JSON output', () => {
             const stdout = JSON.stringify([
@@ -280,9 +268,7 @@ describe('Rclone Connectivity Verification', () => {
         });
     });
 
-    // ============================================================
     // Test Suite 6: Multiple Error Scenarios
-    // ============================================================
     describe('Error Classification - Multiple Scenarios', () => {
         test('should prioritize 401 error over other messages', () => {
             const stderr = 'Connection timeout: 401 Unauthorized';
@@ -313,9 +299,7 @@ describe('Rclone Connectivity Verification', () => {
         });
     });
 
-    // ============================================================
     // Test Suite 7: Status Persistence
-    // ============================================================
     describe('Connection Status Persistence', () => {
         test('should maintain status across multiple calls', () => {
             const status1 = getConnectionStatus();
@@ -337,9 +321,7 @@ describe('Rclone Connectivity Verification', () => {
         });
     });
 
-    // ============================================================
     // Test Suite 8: Integration Scenarios
-    // ============================================================
     describe('Integration Scenarios', () => {
         test('successful parse should result in verified status indicator', () => {
             const stdout = JSON.stringify([{ Name: 'file.pdf', Size: 1024 }]);
@@ -373,9 +355,7 @@ describe('Rclone Connectivity Verification', () => {
 
 });
 
-// ============================================================
 // Export for integration testing
-// ============================================================
 module.exports = {
     parseRcloneOutput,
     classifyRcloneError,

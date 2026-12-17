@@ -13,7 +13,7 @@
 
 const path = require('path');
 
-// ---- DOM fake (minimal, cukup untuk router) ----
+// DOM fake (minimal, cukup untuk router)
 const listeners = {};
 const sidebarEl = {
     _visible: true,
@@ -145,11 +145,9 @@ describe('SPA Router - keputusan navigasi', () => {
         });
     });
 
-    // ============================================================
     // REGRESI: URL dulu berubah dulu (pushState) lalu loadPage bisa
     // BATAL (isLoading) -> "URL berubah tapi halaman tidak" -> user
     // harus klik dua kali.
-    // ============================================================
     test('navigate() tidak mengubah URL sebelum konten tertukar', () => {
         router.loadPage = jest.fn();
         router.navigate('/toko');
@@ -167,11 +165,9 @@ describe('SPA Router - keputusan navigasi', () => {
         router.pendingPath = null;
     });
 
-    // ============================================================
     // REGRESI: server bisa me-redirect /logs -> /logs/ (karena ada
     // folder 'logs' di root) -> path dengan trailing slash harus
     // tetap dikenali sebagai route yang sama.
-    // ============================================================
     test('normalizePath: trailing slash dianggap route yang sama', () => {
         expect(router.normalizePath('/logs/')).toBe('/logs');
         expect(router.normalizePath('/logs')).toBe('/logs');
@@ -197,13 +193,11 @@ describe('SPA Router - keputusan navigasi', () => {
         global.document.getElementById = origGet;
     });
 
-    // ============================================================
     // REGRESI: script halaman (config.js, utils.js, api.js, auth.js)
     // berada DI DALAM #main-content -> element <script>-nya terhapus
     // saat konten ditukar. Kalau router hanya membaca DOM untuk
     // mengecek "sudah termuat", script yang sama di-inject ulang ->
     // "SyntaxError: Identifier 'X' has already been declared".
-    // ============================================================
     describe('penanganan script yang bentrok global', () => {
 
         test('daftar script termuat disimpan di memori (bukan dari DOM)', () => {
@@ -252,9 +246,7 @@ describe('SPA Router - keputusan navigasi', () => {
     });
 });
 
-// ============================================================
 // ANIMASI PINDAH HALAMAN (SLIDE-UP DARI BAWAH)
-// ============================================================
 describe('Animasi masuk halaman (slide-up)', () => {
 
     const routerSrc = require('fs').readFileSync(
@@ -432,10 +424,8 @@ describe('Animasi masuk halaman (slide-up)', () => {
     });
 });
 
-// ============================================================
 // INIT HALAMAN TIDAK MENUMPUK SAAT NAVIGASI SPA
 // (gejala: tombol pengumuman di header dashboard jadi 1, 2, 3, ...)
-// ============================================================
 describe('Init halaman tidak menumpuk saat SPA', () => {
 
     const fs = require('fs');
@@ -472,9 +462,7 @@ describe('Init halaman tidak menumpuk saat SPA', () => {
     });
 });
 
-// ============================================================
 // ANTRIAN NAVIGASI (klik menu saat halaman masih memuat)
-// ============================================================
 describe('Navigasi yang diantrikan', () => {
 
     const routerSrc = require('fs').readFileSync(
@@ -503,13 +491,11 @@ describe('Navigasi yang diantrikan', () => {
     });
 });
 
-// ============================================================
 // REGRESI: fungsi inline (editZona, editToko, dll.) harus
 // dipublikasikan ke window saat navigasi SPA. Dulu regex-nya
 // double-escape (\\n / \\s) sehingga tidak ada fungsi yang
 // ditemukan -> onclick "editZona is not defined" (baru normal
 // setelah full refresh).
-// ============================================================
 describe('Inline script: fungsi untuk onclick dipublikasikan', () => {
 
     test('fungsi top-level dipublikasikan ke window', async () => {
@@ -551,11 +537,9 @@ describe('Inline script: fungsi untuk onclick dipublikasikan', () => {
     });
 });
 
-// ============================================================
 // REGRESI: modal halaman sering berada di luar #main-content.
 // Saat SPA hanya #main-content yang ditukar, modal tidak ikut ->
 // openUserModal() error "Cannot set properties of null".
-// ============================================================
 describe('Modal di luar #main-content ikut dibawa saat SPA', () => {
 
     const makeEl = (id, className, children = []) => {

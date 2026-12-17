@@ -381,9 +381,7 @@ describe('Error Disclosure Prevention', () => {
     });
 });
 
-// ============================================================
 // HELPER FUNCTIONS
-// ============================================================
 
 function generateJWTForRole(role) {
     const jwt = require('jsonwebtoken');

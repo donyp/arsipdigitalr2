@@ -141,9 +141,7 @@ describe('Preservation: Request Handling and Middleware Behavior', () => {
         });
     });
 
-    // ============================================================
     // Property 1: CORS Middleware Headers
-    // ============================================================
 
     describe('Property 1: CORS Middleware adds correct headers', () => {
         test('PRESERVATION: GET /api/heartbeat should include CORS headers', async () => {
@@ -189,9 +187,7 @@ describe('Preservation: Request Handling and Middleware Behavior', () => {
         });
     });
 
-    // ============================================================
     // Property 2: JSON Parsing Middleware
-    // ============================================================
 
     describe('Property 2: JSON parsing works for valid/invalid bodies', () => {
         test('PRESERVATION: Valid JSON body should be parsed correctly', async () => {
@@ -250,9 +246,7 @@ describe('Preservation: Request Handling and Middleware Behavior', () => {
         });
     });
 
-    // ============================================================
     // Property 3: Static File Serving Content-Type
-    // ============================================================
 
     describe('Property 3: Static file serving returns correct content-type', () => {
         test('PRESERVATION: HTML files should have correct content-type', async () => {
@@ -283,9 +277,7 @@ describe('Preservation: Request Handling and Middleware Behavior', () => {
         });
     });
 
-    // ============================================================
     // Property 4: Authentication Middleware Preserves Token Verification
-    // ============================================================
 
     describe('Property 4: Authentication middleware preserves token verification', () => {
         test('PRESERVATION: Request with valid token should be accepted', async () => {
@@ -339,9 +331,7 @@ describe('Preservation: Request Handling and Middleware Behavior', () => {
         });
     });
 
-    // ============================================================
     // Property 5: Endpoint Responses Maintain Format and Status Codes
-    // ============================================================
 
     describe('Property 5: Endpoint responses maintain format and status codes', () => {
         test('PRESERVATION: /api/heartbeat returns 200 with correct JSON format', async () => {
@@ -400,9 +390,7 @@ describe('Preservation: Request Handling and Middleware Behavior', () => {
         });
     });
 
-    // ============================================================
     // Property 6: Different HTTP Methods Work Correctly
-    // ============================================================
 
     describe('Property 6: Different HTTP methods work (GET, POST, PUT)', () => {
         test('PRESERVATION: GET requests work and return data', async () => {
@@ -453,9 +441,7 @@ describe('Preservation: Request Handling and Middleware Behavior', () => {
         });
     });
 
-    // ============================================================
     // Property 7: Version Header Consistency
-    // ============================================================
 
     describe('Property 7: Version header middleware is active', () => {
         test('PRESERVATION: All responses should include X-Backend-Version header', async () => {
@@ -481,9 +467,7 @@ describe('Preservation: Request Handling and Middleware Behavior', () => {
         });
     });
 
-    // ============================================================
     // Integration: All Middleware Works Together
-    // ============================================================
 
     describe('Integration: All middleware components work together', () => {
         test('PRESERVATION: Complete request/response cycle preserves all behaviors', async () => {

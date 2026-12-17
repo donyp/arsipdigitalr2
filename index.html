@@ -1045,7 +1045,7 @@
             }
         }
 
-        // ===== SIMPLIFIED LOGIN FLOW (Username/Password only) =====
+        // SIMPLIFIED LOGIN FLOW (Username/Password only)
         let isProcessing = false;
 
         // Handle login form (username + password) ? Direct JWT
@@ -1200,9 +1200,7 @@
         `;
         document.head.appendChild(style);
 
-        // =============================================
         // TOKEN VERIFICATION (STEP 2)
-        // =============================================
         let pendingTempToken = null;
         let pendingRole = null;
         let tokenLength = 6;
@@ -1384,9 +1382,7 @@
             }
         });
 
-        // =============================================
         // DARK MODE IMPLEMENTATION
-        // =============================================
         
         function toggleDarkMode() {
             const isDark = localStorage.getItem('dark_mode_enabled') === 'true';
@@ -1443,9 +1439,7 @@
             }
         }
 
-        // =============================================
         // LOGIN VISUAL FX: PARTICLES + MOUSE GLOW + TYPING
-        // =============================================
         (function initLoginVisualEffects() {
             // 1. Typing & Erase Animation for Description
             const typingEl = document.getElementById('login-typing-text');

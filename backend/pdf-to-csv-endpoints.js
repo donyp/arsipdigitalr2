@@ -24,9 +24,7 @@ const upload = multer({
     }
 });
 
-// ============================================================
 // PARSERS
-// ============================================================
 
 function cleanNumber(str) {
     if (!str) return '';
@@ -709,9 +707,7 @@ function parseMuamalat(text) {
 
     return transactions;
 }
-// ============================================================
 // ROUTES - authenticateToken diinjeksi dari server.js
-// ============================================================
 
 module.exports = function registerPdfToCsvEndpoints(app, authenticateToken) {
 

@@ -1,7 +1,5 @@
-﻿// ============================================================
 // Excel Parser for REKAP_LABA.xls
 // Parse and aggregate invoice data by faktur number
-// ============================================================
 
 const XLSX = require('xlsx');
 const path = require('path');

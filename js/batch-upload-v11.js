@@ -1,6 +1,4 @@
-// ============================================================
 // Batch Upload Logic — v11.0 (Smart Hybrid Scan)
-// ============================================================
 
 let batchData = [];
 let zonas = [];
@@ -113,7 +111,7 @@ function processExcelData(json) {
     showTable();
 }
 
-// ---- Metadata Extraction (REMOVED) ----
+// Metadata Extraction (REMOVED)
 
 function parseMoney(val, filename) {
     if (filename) {

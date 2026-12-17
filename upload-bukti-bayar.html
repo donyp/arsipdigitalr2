@@ -615,9 +615,7 @@
                 };
                 const token = getToken();
 
-                // ============================================================
                 // PERF (Fase 2.1): validasi faktur BATCH
-                // ============================================================
                 // Sebelumnya: 2 request per file (check-faktur + check-file)
                 // Sekarang: 1 request per 100 file. Pengecekan duplikat ikut
                 // dari data path di response (tanpa request tambahan), dan
@@ -768,9 +766,7 @@
                     let successCount = 0;
                     let failedFiles = [];
 
-                    // ============================================================
                     // PERF (Fase 0.5): upload dengan batas konkurensi 5
-                    // ============================================================
                     // Sebelumnya satu per satu (sequential) -> 50 file = lama.
                     const UPLOAD_CONCURRENCY = 5;
                     let cursor = 0;

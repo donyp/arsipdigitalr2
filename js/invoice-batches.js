@@ -1,15 +1,11 @@
-// ============================================================
 // Invoice Batches Management
 // View and delete Excel upload batches
-// ============================================================
 
 const tableBody = document.getElementById('batchesTableBody');
 const emptyState = document.getElementById('emptyState');
 const loadingOverlay = document.getElementById('loadingOverlay');
 
-// ============================================
 // Initialize
-// ============================================
 async function init() {
     // Check authentication
     if (!isAuthenticated()) {
@@ -32,9 +28,7 @@ async function init() {
     await loadBatches();
 }
 
-// ============================================
 // Load Batches
-// ============================================
 async function loadBatches() {
     showLoading();
 
@@ -61,9 +55,7 @@ async function loadBatches() {
     }
 }
 
-// ============================================
 // Render Table
-// ============================================
 function renderTable(batches) {
     if (batches.length === 0) {
         tableBody.innerHTML = '';
@@ -109,17 +101,13 @@ function renderTable(batches) {
     }).join('');
 }
 
-// ============================================
 // View Batch Invoices
-// ============================================
 function viewBatchInvoices(batchId) {
     // Redirect to invoice list with batch filter
     window.location.href = `/invoice-list?batch=${batchId}`;
 }
 
-// ============================================
 // Delete Batch
-// ============================================
 async function deleteBatch(batchId, filename, invoiceCount) {
     const confirmation = confirm(
         `⚠️ PERINGATAN!\n\n` +
@@ -192,9 +180,7 @@ async function deleteBatch(batchId, filename, invoiceCount) {
     }
 }
 
-// ============================================
 // Utility Functions
-// ============================================
 function formatDateTime(dateString) {
     const date = new Date(dateString);
     const day = String(date.getDate()).padStart(2, '0');
@@ -213,9 +199,7 @@ function hideLoading() {
     loadingOverlay.classList.remove('visible');
 }
 
-// ============================================
 // Initialize on load
-// ============================================
 document.addEventListener('DOMContentLoaded', init);
 
 // Make functions globally accessible

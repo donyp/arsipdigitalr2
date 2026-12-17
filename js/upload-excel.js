@@ -1,6 +1,4 @@
-// ============================================
 // Upload Excel Flow
-// ============================================
 
 let currentFile = null;
 let parsedData = null;
@@ -134,9 +132,7 @@ async function checkData() {
             throw new Error('File Excel kosong atau tidak memiliki data');
         }
 
-        // ============================================================
         // Transform + agregasi (utilitas BERSAMA dengan server)
-        // ============================================================
         // Memakai ExcelUtils supaya tanggal/nominal/toko/retur TIDAK lagi
         // berbeda antara browser & server (penyebab utama data rusak).
         const mapped = parsed.map(row => ({
@@ -156,9 +152,7 @@ async function checkData() {
         lastSkippedReturs = skippedReturs;
         parsedData = aggregation.data;
         
-        // ============================================================
         // Cek duplikat ke database SEBELUM upload (C3)
-        // ============================================================
         let duplicateFakturs = [];
         try {
             const token = (typeof API !== 'undefined' && API.getToken)
@@ -276,9 +270,7 @@ async function uploadData() {
             headers['Authorization'] = `Bearer ${token}`;
         }
 
-        // ============================================
         // Upload data (duplicate check already done in checkData)
-        // ============================================
         const response = await fetch(`${CONFIG.API_URL}/api/invoice/upload-excel-data`, {
             method: 'POST',
             headers: headers,
@@ -383,9 +375,7 @@ function updateStep(activeStep) {
     }
 }
 
-// ============================================================
 // WhatsApp Notification Functions
-// ============================================================
 
 let currentBatchId = null;
 let whatsappNotifications = [];

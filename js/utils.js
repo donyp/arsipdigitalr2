@@ -1,8 +1,6 @@
-// ============================================================
 // Utility Functions - Toast, Modals, Helpers
-// ============================================================
 
-// ---- Toast Notification System ----
+// Toast Notification System
 const Toast = {
     container: null,
 
@@ -55,7 +53,7 @@ const Toast = {
     info(msg) { this.show(msg, 'info'); }
 };
 
-// ---- Standardized Modals (Replacement for alert/confirm) ----
+// Standardized Modals (Replacement for alert/confirm)
 function showAlert(title, message, onOk) {
     const overlay = document.createElement('div');
     overlay.className = 'fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-gray-950/60 backdrop-blur-md animate-fade-in';
@@ -145,7 +143,7 @@ function showConfirm(title, message, onConfirm, okText = 'Konfirmasi', cancelTex
     });
 }
 
-// ---- Loading Spinner ----
+// Loading Spinner
 function showLoading(targetId = 'main-content') {
     const target = document.getElementById(targetId);
     if (!target) return;
@@ -172,7 +170,7 @@ function hideLoading() {
     if (loader) loader.remove();
 }
 
-// ---- Date Formatting ----
+// Date Formatting
 function normalizeTipePPN(value) {
     const normalized = String(value || '').trim().toUpperCase();
     return normalized === 'NON_PPN' ? 'NON' : normalized;
@@ -197,7 +195,7 @@ function formatDateTime(dateStr) {
     return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
-// ---- Category Label ----
+// Category Label
 function getCategoryLabel(value) {
     const cat = CONFIG.CATEGORIES.find(c => c.value === value);
     return cat ? cat.label : (value === 'NON_PPN' ? 'NON' : value);
@@ -213,13 +211,13 @@ function getCategoryColor(value) {
     return colors[value] || 'bg-gray-500/15 text-gray-400 border-gray-500/30';
 }
 
-// ---- Zone Label ----
+// Zone Label
 function getZoneLabel(value) {
     const zone = CONFIG.ZONES.find(z => z.value === value);
     return zone ? zone.label : value;
 }
 
-// ---- Debounce ----
+// Debounce
 function debounce(fn, delay = 300) {
     let timer;
     return (...args) => {
@@ -228,7 +226,7 @@ function debounce(fn, delay = 300) {
     };
 }
 
-// ---- Truncate Text ----
+// Truncate Text
 function truncate(str, len = 40) {
     if (!str) return '';
     // Strip .pdf extension for display if requested
@@ -236,7 +234,7 @@ function truncate(str, len = 40) {
     return cleanStr.length > len ? cleanStr.substring(0, len) + '...' : cleanStr;
 }
 
-// ---- Currency Formatting ----
+// Currency Formatting
 function formatCurrency(val) {
     return new Intl.NumberFormat('id-ID', {
         style: 'currency',
@@ -245,7 +243,7 @@ function formatCurrency(val) {
     }).format(val);
 }
 
-// ---- Cross-Page Update History Notification ----
+// Cross-Page Update History Notification
 async function initUpdateHistoryNotification() {
     // Only initialize once per page load
     if (window._updateHistoryNotificationInitialized) {

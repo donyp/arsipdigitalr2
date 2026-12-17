@@ -4,9 +4,7 @@
  * untuk mencegah injection, path traversal, dan invalid data
  */
 
-// ============================================================
 // SANITIZE: Hapus karakter berbahaya dari string biasa
-// ============================================================
 function sanitizeString(value, maxLength = 500) {
     if (value === null || value === undefined) return null;
     return String(value)
@@ -20,9 +18,7 @@ function sanitizeString(value, maxLength = 500) {
         .replace(/[<>]/g, '');
 }
 
-// ============================================================
 // VALIDATE: zona_id harus integer positif
-// ============================================================
 function validateZonaId(value) {
     if (value === undefined || value === null || value === '') return null;
     const str = String(value).trim();
@@ -33,9 +29,7 @@ function validateZonaId(value) {
     return parsed;
 }
 
-// ============================================================
 // VALIDATE: tanggal harus format YYYY-MM-DD
-// ============================================================
 function validateDate(value) {
     if (!value) return null;
     const str = String(value).trim();
@@ -55,9 +49,7 @@ function validateDate(value) {
     return str;
 }
 
-// ============================================================
 // VALIDATE: category harus dari whitelist
-// ============================================================
 const VALID_CATEGORIES = [
     'invoice', 'bukti_bayar', 'faktur_pajak', 'piutang',
     'excel', 'document', 'default', 'media', 'image',
@@ -71,9 +63,7 @@ function validateCategory(value) {
     return str;
 }
 
-// ============================================================
 // VALIDATE: faktur nomor (alphanumeric + dash/slash)
-// ============================================================
 function validateFaktur(value) {
     if (!value) return null;
     const str = String(value).trim();
@@ -82,18 +72,14 @@ function validateFaktur(value) {
     return str;
 }
 
-// ============================================================
 // VALIDATE: pagination params
-// ============================================================
 function validatePagination(limitRaw, offsetRaw) {
     const limit = Math.min(Math.max(parseInt(limitRaw, 10) || 100, 1), 500);
     const offset = Math.max(parseInt(offsetRaw, 10) || 0, 0);
     return { limit, offset };
 }
 
-// ============================================================
 // VALIDATE: ID (UUID atau integer)
-// ============================================================
 function validateId(value) {
     if (!value) return null;
     const str = String(value).trim();
@@ -105,9 +91,7 @@ function validateId(value) {
     return null;
 }
 
-// ============================================================
 // SANITIZE: Filename — cegah path traversal
-// ============================================================
 function sanitizeFilename(filename) {
     if (!filename) return 'upload';
     return String(filename)
@@ -126,9 +110,7 @@ function sanitizeFilename(filename) {
         || 'upload';
 }
 
-// ============================================================
 // MIDDLEWARE: Validasi request body untuk invoice list
-// ============================================================
 function validateInvoiceListQuery(req, res, next) {
     // Sanitasi semua query params
     if (req.query.zona_id) {
@@ -174,9 +156,7 @@ function validateInvoiceListQuery(req, res, next) {
     next();
 }
 
-// ============================================================
 // MIDDLEWARE: Validasi upload body
-// ============================================================
 function validateUploadBody(req, res, next) {
     if (req.body.zona_id !== undefined) {
         const zonaId = validateZonaId(req.body.zona_id);

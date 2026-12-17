@@ -1,7 +1,5 @@
-// ============================================================
 // FILE SHARING FUNCTIONALITY
 // Enhanced share feature with expiry links
-// ============================================================
 
 let currentShareLink = null;
 

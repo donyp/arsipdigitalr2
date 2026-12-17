@@ -14,7 +14,7 @@ const {
 
 describe('Retry Logic Module', () => {
     
-    // ==================== getRetryDelay Tests ====================
+    // getRetryDelay Tests
     
     describe('getRetryDelay()', () => {
         it('should calculate exponential backoff delays correctly', () => {
@@ -45,7 +45,7 @@ describe('Retry Logic Module', () => {
         });
     });
     
-    // ==================== shouldRetryError Tests ====================
+    // shouldRetryError Tests
     
     describe('shouldRetryError()', () => {
         it('should identify transient errors as retryable', () => {
@@ -86,7 +86,7 @@ describe('Retry Logic Module', () => {
         });
     });
     
-    // ==================== retryWithBackoff Tests ====================
+    // retryWithBackoff Tests
     
     describe('retryWithBackoff()', () => {
         it('should succeed on first attempt', async () => {
@@ -231,7 +231,7 @@ describe('Retry Logic Module', () => {
         });
     });
     
-    // ==================== getMaxAttemptsForError Tests ====================
+    // getMaxAttemptsForError Tests
     
     describe('getMaxAttemptsForError()', () => {
         it('should return 3 attempts for transient errors', () => {
@@ -247,7 +247,7 @@ describe('Retry Logic Module', () => {
         });
     });
     
-    // ==================== Integration Tests ====================
+    // Integration Tests
     
     describe('Retry Logic Integration', () => {
         it('should handle realistic Rclone-style error (gzip)', async () => {
@@ -312,7 +312,7 @@ describe('Retry Logic Module', () => {
         });
     });
     
-    // ==================== RETRY_CONFIG Tests ====================
+    // RETRY_CONFIG Tests
     
     describe('RETRY_CONFIG', () => {
         it('should have correct configuration values', () => {

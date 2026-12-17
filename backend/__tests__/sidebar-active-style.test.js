@@ -87,11 +87,9 @@ describe('Sidebar - style item aktif', () => {
         expect(internals.isMenuItemActive('/dashboard')).toBe(false);
     });
 
-    // ============================================================
     // REGRESI: highlight menu aktif harus PINDAH SEGERA saat klik,
     // padahal URL baru berubah setelah konten tertukar. Karena itu
     // path tujuan bisa diberikan langsung (pathOverride).
-    // ============================================================
     test('isMenuItemActive: pathOverride dipakai untuk target navigasi', () => {
         global.window.location.pathname = '/dashboard';
         // target navigasi = /toko (URL belum berubah)
@@ -101,11 +99,9 @@ describe('Sidebar - style item aktif', () => {
         expect(internals.isMenuItemActive('/dashboard')).toBe(true);
     });
 
-    // ============================================================
     // REGRESI: saat navigasi SPA, URL masih path LAMA -> highlight
     // sempat balik ke menu lama (glitch). Router menyimpan path tujuan
     // di window.__spaTargetPath -> itu yang jadi acuan.
-    // ============================================================
     test('acuan path aktif memakai __spaTargetPath (bukan pathname lama)', () => {
         global.window.location.pathname = '/dashboard';
         global.window.__spaTargetPath = '/notifikasi';

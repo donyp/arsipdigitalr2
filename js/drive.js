@@ -1,16 +1,14 @@
-// ============================================================
 // Google Drive API Helper Module
-// ============================================================
 
 const DriveAPI = {
-    // ---- Get Session Token ----
+    // Get Session Token
     getToken() {
         const token = sessionStorage.getItem('drive_token');
         if (!token) throw new Error('Google Drive belum diotorisasi. Silakan hubungkan akun.');
         return token;
     },
 
-    // ---- Find or Create Folder ----
+    // Find or Create Folder
     async findOrCreateFolder(name, parentId = null) {
         const token = this.getToken();
 
@@ -50,7 +48,7 @@ const DriveAPI = {
         return folder.id;
     },
 
-    // ---- Build Folder Path: ARSIP_KANTOR/ZONA_X/TOKO_X/CATEGORY ----
+    // Build Folder Path: ARSIP_KANTOR/ZONA_X/TOKO_X/CATEGORY
     async getOrCreateFolderPath(zona, toko, category) {
         const rootId = await this.findOrCreateFolder(CONFIG.GOOGLE_DRIVE_ROOT_FOLDER);
         const zonaId = await this.findOrCreateFolder(zona, rootId);
@@ -60,7 +58,7 @@ const DriveAPI = {
         return catId;
     },
 
-    // ---- Upload File to Drive ----
+    // Upload File to Drive
     async uploadFile(file, zona, toko, category, onProgress) {
         const token = this.getToken();
 
@@ -121,7 +119,7 @@ const DriveAPI = {
         });
     },
 
-    // ---- Set File Permission (anyone with link can view) ----
+    // Set File Permission (anyone with link can view)
     async setFilePermission(fileId) {
         const token = this.getToken();
         await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}/permissions`, {
@@ -137,7 +135,7 @@ const DriveAPI = {
         });
     },
 
-    // ---- Delete File from Drive ----
+    // Delete File from Drive
     async deleteFile(fileId) {
         const token = this.getToken();
 
@@ -151,17 +149,17 @@ const DriveAPI = {
         }
     },
 
-    // ---- Get Preview URL ----
+    // Get Preview URL
     getPreviewUrl(fileId) {
         return `https://drive.google.com/file/d/${fileId}/preview`;
     },
 
-    // ---- Get Download URL ----
+    // Get Download URL
     getDownloadUrl(fileId) {
         return `https://drive.google.com/uc?export=download&id=${fileId}`;
     },
 
-    // ---- Auto Sync Drive to Supabase ----
+    // Auto Sync Drive to Supabase
     async syncWithDatabase(supabaseClient, currentUserStrId) {
         const token = this.getToken();
         try {

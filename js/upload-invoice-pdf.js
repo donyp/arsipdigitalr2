@@ -1,6 +1,4 @@
-// ============================================
 // Bulk Upload Invoice PDF with Validation
-// ============================================
 
 // Prevent redeclaration when script reloads via SPA
 if (typeof selectedFiles === 'undefined') {
@@ -384,9 +382,7 @@ async function validateAllFiles() {
         }
         const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
 
-        // ============================================================
         // PERF (Fase 2.1): validasi faktur BATCH
-        // ============================================================
         // Sebelumnya: 1 request check-faktur per file -> 200 file = 200 request
         // Sekarang: 1 request per 100 faktur -> 200 file = 2 request.
         const fakturMap = new Map();
@@ -529,11 +525,9 @@ function renderValidationResults() {
     if (typeof updateRetryButton === 'function') updateRetryButton();
 }
 
-// ============================================================
 // Anti double-submit: kalau upload sedang berjalan, klik lagi diabaikan.
 // Tanpa ini, satu proses upload bisa jadi 2 batch (dan 2 pesan WA untuk
 // zona yang sama).
-// ============================================================
 let isUploading = false;
 
 async function uploadValidFiles(onlyFailed = false) {
@@ -592,9 +586,7 @@ async function uploadValidFiles(onlyFailed = false) {
         }
         const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
 
-        // ============================================================
         // PERF (Fase 0.5): upload dengan batas konkurensi
-        // ============================================================
         // Sebelumnya semua file diupload tanpa batas (Promise.all 200+ file).
         // Browser sebenarnya hanya membuka 6 koneksi, tapi karena server
         // membalas "processing" duluan, buffer file menumpuk di RAM server
@@ -846,9 +838,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 
-// ============================================================
 // WhatsApp Invoice Notification Display Functions
-// ============================================================
 
 /**
  * Display generated WhatsApp notifications in the upload panel

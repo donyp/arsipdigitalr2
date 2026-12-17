@@ -1,4 +1,3 @@
-// ============================================
 // Retensi pesan WhatsApp: hapus otomatis pesan yang sudah terkirim >= 7 hari.
 //
 // Yang dihapus:
@@ -11,7 +10,6 @@
 //   POST /api/whatsapp/maintenance/cleanup-sent  (opsional dryRun=1)
 //
 // Catatan: pesan yang masih pending/queued/failed TIDAK dihapus.
-// ============================================
 
 const HARI_MS = 24 * 60 * 60 * 1000;
 

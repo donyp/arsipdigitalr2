@@ -3305,9 +3305,7 @@
     <script src="/js/onboarding-tour.js?v=2" defer></script>
 
     <script>
-        // ============================================
         // TOASTR CONFIGURATION
-        // ============================================
         if (typeof toastr !== 'undefined') {
             toastr.options = {
                 closeButton: true,
@@ -3329,9 +3327,7 @@
             };
         }
 
-        // ============================================
         // CUSTOM DROPDOWN FUNCTIONS
-        // ============================================
         function toggleCustomDropdown(event, dropdownId) {
             event.preventDefault();
             event.stopPropagation();
@@ -3465,9 +3461,7 @@
             }
         });
 
-        // ============================================
         // GLOBAL STATE
-        // ============================================
         let currentPage = 1;
         let totalCount = 0;
         let pageSize = 20;
@@ -3485,9 +3479,7 @@
         let allInvoices = [];      // Store all invoices for sorting
         let isLoading = false;     // Prevent multiple simultaneous loads
 
-        // ============================================
         // FILTER STATE MANAGEMENT
-        // ============================================
         function loadAdminZonaFilterState() {
             try {
                 const saved = localStorage.getItem('adminZonaFilterState');
@@ -3508,9 +3500,7 @@
             }
         }
 
-        // ============================================
         // DISPLAY FUNCTIONS
-        // ============================================
         function showEmptyState() {
             const tableBody = document.getElementById('invoiceTableBody');
             tableBody.innerHTML = `
@@ -3541,9 +3531,7 @@
         }
 
 
-        // ============================================
         // AMBIL SEMUA DATA INVOICE (bertahap)
-        // ============================================
         // Server (Supabase "max rows") membatasi jumlah baris per request
         // (mis. 500). Kalau hanya request sekali dengan limit besar,
         // data terpotong -> jumlah invoice & pagination salah.
@@ -3572,9 +3560,7 @@
             return { data: all, count: count || all.length };
         }
 
-        // ============================================
         // LOAD FILTER OPTIONS ONLY (NO STATS UPDATE)
-        // ============================================
         async function loadFilterOptionsOnly() {
             try {
                 // Semua data invoice (diambil bertahap)
@@ -3583,7 +3569,7 @@
                 // Store invoices globally for use in filter and download functions
                 window.allAdminZonaInvoices = invoices;
 
-                // === POPULATE FILTER OPTIONS ONLY (NO STATS UPDATE) ===
+                // POPULATE FILTER OPTIONS ONLY (NO STATS UPDATE)
                 // Extract unique years and months
                 const yearsSet = new Set();
                 const monthsSet = new Set();
@@ -3679,7 +3665,6 @@
         }
 
         // COMBINED: LOAD STATS AND INVOICES DATA
-        // ============================================
         async function loadAllInvoicesAndStats() {
             try {
                 // Semua data invoice (diambil bertahap - server membatasi
@@ -3689,7 +3674,7 @@
                 // Store invoices globally for use in download functions
                 window.allAdminZonaInvoices = invoices;
 
-                // === UPDATE WELCOME STATS ===
+                // UPDATE WELCOME STATS
                 const totalInvoice = invoices.length;
                 
                 let lunas = 0;
@@ -3757,7 +3742,7 @@
                 if (statPembayaranLunas) statPembayaranLunas.textContent = formatter.format(lunasAmount);
                 if (statTotalBelumLunas) statTotalBelumLunas.textContent = formatter.format(belumLunasAmount);
 
-                // === POPULATE FILTER OPTIONS ===
+                // POPULATE FILTER OPTIONS
                 // Extract unique years and months
                 const yearsSet = new Set();
                 const monthsSet = new Set();
@@ -3837,7 +3822,6 @@
         }
 
         // UPDATE WELCOME STATS (kept for backward compatibility)
-        // ============================================
         async function updateWelcomeStats() {
             try {
                 // Semua data invoice (diambil bertahap)
@@ -3911,7 +3895,6 @@
         }
 
         // INVOICE LOADING
-        // ============================================
         async function loadAllInvoices() {
             try {
                 // Semua data invoice (diambil bertahap)
@@ -4151,9 +4134,7 @@
             }
         }
 
-        // ============================================
         // SORTING FUNCTIONS
-        // ============================================
         function enableSortHeaders(enable = true) {
             const tanggalHeader = document.getElementById('th-tanggal');
             const totalHeader = document.getElementById('th-total');
@@ -4241,9 +4222,7 @@
             updatePagination();
         }
 
-        // ============================================
         // RENDER INVOICES
-        // ============================================
         async function renderInvoices(invoices) {
             const tbody = document.getElementById('invoiceTableBody');
 
@@ -4298,9 +4277,7 @@
             tbody.innerHTML = html;
         }
 
-        // ============================================
         // PAGINATION
-        // ============================================
         function updatePagination() {
             const start = (currentPage - 1) * pageSize + 1;
             const end = Math.min(currentPage * pageSize, totalCount);
@@ -4325,9 +4302,7 @@
             }
         }
 
-        // ============================================
         // FILTER STATE MANAGEMENT
-        // ============================================
         function updateFilterState() {
             const monthValue = document.getElementById('filterMonth')?.value;
             const isMonthSelected = monthValue && monthValue.trim() !== '';
@@ -4387,7 +4362,6 @@
         }
 
         // FILTER MANAGEMENT
-        // ============================================
         function applyFilters() {
             const year = document.getElementById('filterYear')?.value;
             const month = document.getElementById('filterMonth')?.value;
@@ -4486,9 +4460,7 @@
             updateFilterState();
         }
 
-        // ============================================
         // ACTION MENU
-        // ============================================
         function showDownloadMenu(faktur) {
             Swal.fire({
                 title: '📥 Download Files',
@@ -4499,9 +4471,7 @@
             });
         }
 
-        // ============================================
         // LOGOUT
-        // ============================================
         async function logout() {
             const confirmPromise = (typeof window.showLogoutConfirmModal === 'function')
                 ? window.showLogoutConfirmModal()
@@ -4581,10 +4551,7 @@
             });
         }
 
-        // ============================================
-        // ============================================
         // DARK MODE TOGGLE
-        // ============================================
         function toggleDarkMode() {
             // Toggle on both body and html elements (keep data-dark-mode in sync)
             const isDarkMode = document.body.classList.toggle('dark-mode');
@@ -4625,9 +4592,7 @@
             updateThemeToggleButton();
         }
 
-        // ============================================
         // BADGE PENGUMUMAN
-        // ============================================
         // Satu tempat untuk menampilkan/menyembunyikan badge pengumuman.
         //
         // PENTING: gunakan setProperty(..., 'important'). Menulis
@@ -4655,7 +4620,6 @@
         window.applyAnnouncementBadge = applyAnnouncementBadge;
 
         // INITIALIZATION
-        // ============================================
         document.addEventListener('DOMContentLoaded', async () => {
             try {
                 initializeDarkMode();
@@ -4883,9 +4847,7 @@
             }
         });
 
-        // ============================================
         // ADMIN ZONA DOWNLOAD FUNCTIONS
-        // ============================================
 
         /**
          * Show download menu with file options
@@ -6240,9 +6202,7 @@
             }
         };
 
-        // ============================================
         // AVATAR CROPPER & UPLOAD
-        // ============================================
         let _cropImg = null;
         let _cropZoom = 1;
         let _cropOffsetX = 0;

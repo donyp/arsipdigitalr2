@@ -1,10 +1,7 @@
-// ============================================================
 // Diagnostik koneksi bot WhatsApp (helper pure, tanpa dependensi)
-// ============================================================
 // Dipisah dari services/whatsapp-baileys.js karena library Baileys
 // hanya bisa di-import sebagai ESM (tidak bisa di-require di unit test).
 // Semua logika "kenapa QR tidak muncul" ada di sini -> bisa diuji.
-// ============================================================
 
 /**
  * Saran berdasarkan kode error dari WhatsApp.

@@ -1,6 +1,4 @@
-// ============================================================
 // Pusat Arsip Anka Backend — JWT Auth + R2 Storage
-// ============================================================
 
 // Load environment variables FIRST (before using them)
 // In local development: loads from .env file
@@ -35,9 +33,7 @@ const {
     expandAllowedRoles
 } = require('./role-utils');
 
-// ============================================================
 // GLOBAL LOGS BUFFER - untuk monitoring real-time
-// ============================================================
 global.backendLogs = [];
 const MAX_LOG_BUFFER = 500; // Keep last 500 logs
 
@@ -179,10 +175,8 @@ function collectFilteredStderr(rcloneProcess) {
 // Initialize Secret Manager client (if on Cloud Run)
 initializeSecretManager();
 
-// ============================================================
 // INFRASTRUCTURE MONITORING & FEATURE FLAGS - IMPORTS ONLY (NEW)
 // Will be initialized after Supabase client is created
-// ============================================================
 
 const QueryOptimizer = require('./query-optimizer');
 const featureFlags = require('./feature-flags');
@@ -254,9 +248,7 @@ try {
     });
 }
 
-// ============================================================
 // CACHE HEADER HALAMAN HTML (via res.sendFile)
-// ============================================================
 // res.sendFile menimpa header Cache-Control dengan 'public, max-age=0',
 // yang MASIH mengizinkan browser memakai salinan HTML lama dari cache
 // (heuristik freshness). Akibatnya user bisa memakai HTML versi lama ->
@@ -280,9 +272,7 @@ try {
     }
 })();
 
-// ============================================================
 // TRUST PROXY (B3)
-// ============================================================
 // Nginx berada di host yang sama dan meneruskan X-Forwarded-For.
 // Tanpa 'trust proxy', req.ip selalu 127.0.0.1 sehingga SEMUA rate limiter
 // ter-skip (tidak ada proteksi) - kebetulan tidak terlihat.
@@ -295,11 +285,9 @@ try {
 // Set TRUST_PROXY=true in cloud deploys (Railway/Render) where proxy is external.
 app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? true : 'loopback');
 
-// ============================================================
 // HTTP Agent Configuration - Increase connection pool limits
 // Default Node.js limit is 6 connections per host, which causes
 // batch operations (25+ files) to timeout around file 10-15
-// ============================================================
 http.globalAgent.maxSockets = 100;
 http.globalAgent.maxFreeSockets = 10;
 http.globalAgent.keepAliveTimeout = 30000;
@@ -324,12 +312,10 @@ console.log(`[CONFIG] SUPABASE_URL: ${process.env.SUPABASE_URL ? 'SET (' + proce
 console.log(`[CONFIG] SUPABASE_SERVICE_ROLE_KEY: ${process.env.SUPABASE_SERVICE_ROLE_KEY ? 'SET' : '❌ NOT SET'}`);
 console.log('[CONFIG] Environment configuration loaded.\n');
 
-// ============================================================
 // SECURITY: CORS Configuration (Non-Breaking)
-// ============================================================
 // Development: Accept localhost and any origin in ALLOWED_ORIGINS
 // Production: Only accept HTTPS origins for security
-// --- SECURITY FIX #15: Enforce HTTPS-only origins in production ---
+// SECURITY FIX #15: Enforce HTTPS-only origins in production
 const getAllowedOrigins = () => {
     const isDev = process.env.NODE_ENV !== 'production';
     let envOrigins = (process.env.ALLOWED_ORIGINS || '').split(',').map(o => o.trim()).filter(Boolean);
@@ -380,9 +366,7 @@ app.use(cors(corsOptions));
 app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 
-// ============================================================
 // REQUEST TIMING MIDDLEWARE (for performance tracking) (NEW)
-// ============================================================
 
 app.use((req, res, next) => {
     const startTime = Date.now();
@@ -414,19 +398,15 @@ app.use((req, res, next) => {
     next();
 });
 
-// ============================================================
 // Phase 3: IDEMPOTENCY MIDDLEWARE (for duplicate prevention) (NEW)
-// ============================================================
 
 // Phase 3-4 middleware will be registered AFTER initialization
 
 
 // Phase 4: Cache already injected in Phase 3-4 middleware section above
 
-// ============================================================
 // Request Timeout Middleware - Prevent hanging requests
 // from monopolizing connections during batch processing
-// ============================================================
 app.use((req, res, next) => {
     // Set timeout to 60 seconds for normal requests, 120 seconds for batch operations
     // Upload: 300 detik (bukan 60) karena request menunggu upload R2 selesai
@@ -446,9 +426,7 @@ app.use((req, res, next) => {
     next();
 });
 
-// ============================================================
 // REGISTER MONITORING ENDPOINTS (NEW)
-// ============================================================
 
 registerMonitoringEndpoints(app, performanceMonitor);
 
@@ -457,9 +435,7 @@ console.log('[BOOT] ✅ Dashboard available at: /monitoring.html');
 
 // Phase 3-4 endpoints will be registered AFTER initialization (see line ~1250)
 
-// ============================================================
 // SECURITY: HTTPS Enforcement (redirect HTTP → HTTPS)
-// ============================================================
 app.use((req, res, next) => {
     if (process.env.NODE_ENV === 'production') {
         // Railway/Cloudflare meneruskan proto asli lewat header ini
@@ -471,9 +447,7 @@ app.use((req, res, next) => {
     next();
 });
 
-// ============================================================
 // SECURITY: Password Change Requirement Middleware
-// ============================================================
 app.use((req, res, next) => {
     // Skip password change requirement for:
     // 1. Login endpoint (where tempToken is generated)
@@ -500,9 +474,7 @@ app.use((req, res, next) => {
     next();
 });
 
-// ============================================================
 // SECURITY: Output Encoding Middleware (prevent information disclosure)
-// ============================================================
 app.use((req, res, next) => {
     // Override res.json to sanitize error messages
     const originalJson = res.json.bind(res);
@@ -538,7 +510,6 @@ app.use((req, res, next) => {
     
     next();
 });
-// ============================================================
 app.use((req, res, next) => {
     // Prevent MIME type sniffing
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -589,9 +560,7 @@ app.use((req, res, next) => {
     next();
 });
 
-// ============================================================
 // SECURITY: Rate Limiting Configuration
-// ============================================================
 // Helper for IPv6-safe rate limit key
 const getClientIp = (req) => {
     // Try different sources for IP
@@ -604,15 +573,12 @@ const getClientIp = (req) => {
     );
 };
 
-// ============================================================
 // Rate limit key per USER (B3)
-// ============================================================
 // Rate limiter global dipasang SEBELUM middleware auth per-route, jadi
 // req.user belum terisi saat keyGenerator dipanggil. Karena itu userId
 // diambil dari payload JWT (HANYA untuk menentukan bucket, bukan untuk
 // otorisasi - otorisasi tetap dilakukan authenticateToken).
 // Fallback ke IP untuk request tanpa token.
-// ============================================================
 const getJwtUserId = (req) => {
     if (req.user && (req.user.userId || req.user.id)) {
         return req.user.userId || req.user.id;
@@ -706,7 +672,7 @@ const shareLimiter = rateLimit({
     }
 });
 
-// --- SECURITY FIX #11: Comprehensive rate limiting for all authenticated endpoints ---
+// SECURITY FIX #11: Comprehensive rate limiting for all authenticated endpoints
 // General API rate limit: 1200 requests per 15 minutes per USER
 // (naik dari 100 - lihat catatan di bawah)
 //
@@ -750,9 +716,7 @@ const apiLimiter = rateLimit({
     }
 });
 
-// ============================================================
 // Rate limit khusus UPLOAD (B3)
-// ============================================================
 // 1000 upload per 15 menit per user -> mendukung bulk 200+ file
 // (200 file + 2 request validasi batch) dengan margin panjang,
 // sekaligus tetap melindungi server dari abuse.
@@ -842,16 +806,11 @@ const sensitiveOpsLimiter = rateLimit({
     }
 });
 
-// ============================================================
-// ============================================================
 // URL Rewriting: Remove .html extension
 // Allow /index instead of /index.html
 // Must be BEFORE express.static() to intercept requests
-// ============================================================
 
-// ============================================================
 // RUTE KHUSUS: path yang sama dengan nama folder
-// ============================================================
 // Ada folder 'logs' dan 'BACKUP' di root -> express.static me-redirect
 // /logs -> /logs/ dan /backup -> /BACKUP/ sehingga URL tidak lagi cocok
 // dengan rute aslinya (SPA router pun jadi gagal). Rute ini ditulis
@@ -866,9 +825,7 @@ Object.keys(folderNameRoutes).forEach((route) => {
     });
 });
 
-// ============================================================
 // CACHE HEADER UNTUK HALAMAN HTML
-// ============================================================
 // Halaman HTML (res.sendFile) sebelumnya memakai 'public, max-age=0'
 // yang MASIH mengizinkan browser memakai salinan lama dari cache
 // (heuristik freshness) -> user bisa memakai versi HTML lama =>
@@ -918,9 +875,7 @@ app.get('/forgot-password', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'forgot-password.html'));
 });
 
-// ============================================================
 // NEW CLEAN ROUTES
-// ============================================================
 
 // Dashboard
 app.get('/dashboard', (req, res) => {
@@ -1107,9 +1062,7 @@ app.get('/pengumuman', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'pengumuman.html'));
 });
 
-// ============================================================
 // LEGACY ROUTES (for backward compatibility)
-// ============================================================
 
 app.get('/upload-invoice', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'upload-invoice-pdf.html'));
@@ -1249,9 +1202,7 @@ app.get('/api/health', async (req, res) => {
     }
 });
 
-// ============================================================
 // Storage Health Check Endpoint (Google Drive via Rclone)
-// ============================================================
 app.get('/api/health/storage', async (req, res) => {
     try {
         console.log('[STORAGE-HEALTH] Checking Google Drive storage status...');
@@ -1288,9 +1239,7 @@ app.get('/api/sync/status', authenticateToken, async (req, res) => {
     });
 });
 
-// ============================================================
 // File Preview Endpoint - Serve PDF from Local Files (for now)
-// ============================================================
 app.get('/api/preview/:filePath(*)', async (req, res) => {
     try {
         const filePath = req.params.filePath || '';
@@ -1368,9 +1317,7 @@ startxref
     }
 });
 
-// ============================================================
 // File Download Endpoint - Download file from Google Drive
-// ============================================================
 app.get('/api/download/:filePath(*)', async (req, res) => {
     try {
         const filePath = '/' + (req.params.filePath || '');
@@ -1409,12 +1356,10 @@ app.get('/api/download/:filePath(*)', async (req, res) => {
     }
 });
 
-// ============================================================
 // REMOVED: Old Terabox file listing endpoint
 // REASON: Endpoint conflicts with /api/files (database endpoint)
 // NOTE: Files are now loaded from database via /api/files
 // Files are now loaded from database via /api/files
-// ============================================================
 // Old endpoint removed - use /api/files instead
 
 // Supabase Admin Client (for DB access, not for auth)
@@ -1427,14 +1372,10 @@ const supabase = createClient(
 // Initialize Audit Logger
 const auditLogger = new AuditLogger(supabase);
 
-// ============================================================
 // Initialize Query Optimizer (after Supabase client ready)
-// ============================================================
 queryOptimizer = new QueryOptimizer(supabase);
 
-// ============================================================
 // Phase 3: Initialize Idempotency Middleware (NEW)
-// ============================================================
 idempotencyMiddleware = new IdempotencyMiddleware(supabase);
 console.log('[BOOT] ✅ Idempotency protection enabled');
 
@@ -1443,9 +1384,7 @@ setInterval(() => {
     idempotencyMiddleware.cleanupExpired();
 }, 24 * 60 * 60 * 1000);
 
-// ============================================================
 // Phase 4: Initialize Redis Cache (NEW)
-// ============================================================
 (async () => {
     try {
         const redis = require('redis');
@@ -1504,9 +1443,7 @@ setInterval(() => {
     }
 })();
 
-// ============================================================
 // REGISTER PHASE 3 MIDDLEWARE (IDEMPOTENCY) - Before async cache init
-// ============================================================
 
 // Register idempotency middleware
 if (idempotencyMiddleware) {
@@ -1539,9 +1476,7 @@ const uploadMediaMulter = multer({
     limits: { fileSize: 500 * 1024 * 1024 }, // 500MB limit for media
 });
 
-// ============================================================
 // Chunked Upload Configuration (Feature-Flagged)
-// ============================================================
 const ENABLE_CHUNKED_UPLOAD = process.env.ENABLE_CHUNKED_UPLOAD === 'true';
 
 // Multer for chunked upload (chunks only, small size)
@@ -1620,9 +1555,7 @@ async function getMaintenanceStatus() {
     return { isMaintenance: false };
 }
 
-// ============================================================
 // AUTH MIDDLEWARE
-// ============================================================
 
 /**
  * Verify JWT token from Authorization header.
@@ -1652,7 +1585,7 @@ function authenticateToken(req, res, next) {
         }
         
         try {
-            // --- SESSION INVALIDATION CHECK (Daily auto-logout at 00:00) ---
+            // SESSION INVALIDATION CHECK (Daily auto-logout at 00:00)
             // Check if token was issued before the last session invalidation time
             const { data: invalidations, error: invError } = await supabase
                 .from('session_invalidations')
@@ -1676,7 +1609,7 @@ function authenticateToken(req, res, next) {
                 }
             }
 
-            // --- SECURITY FIX #2: Verify role from database instead of trusting token ---
+            // SECURITY FIX #2: Verify role from database instead of trusting token
             // Do NOT elevate role based on permissions array in token
             // Always query database for authoritative role
             const { data: user, error } = await supabase
@@ -1717,7 +1650,7 @@ function authenticateToken(req, res, next) {
 
             req.user = decoded;
 
-            // --- MAINTENANCE MODE ENFORCEMENT (Developer only) ---
+            // MAINTENANCE MODE ENFORCEMENT (Developer only)
             const sys = await getMaintenanceStatus();
             if (sys && sys.isMaintenance && !isDeveloperOnly(user.role)) {
                 return res.status(503).json({
@@ -1862,17 +1795,13 @@ async function notifyModerators(title, message, link = null) {
     }
 }
 
-// ============================================================
 // REGISTER FEATURE ENDPOINTS (Phase 1 Features)
-// ============================================================
 // Features: System Health & Monitoring, Data Quality, Comments, FAQ
 console.log('[INIT] Registering Phase 1 feature endpoints...');
 registerFeatureEndpoints(app, supabase, authenticateToken, authorizeRole);
 console.log('[INIT] Phase 1 feature endpoints registered ✅');
 
-// ============================================================
 // AUTHENTICATION SYSTEM (Simplified: username/password only)
-// ============================================================
 
 console.log('[INIT] Initializing Authentication Endpoints...');
 try {
@@ -1895,18 +1824,14 @@ try {
     process.exit(1);
 }
 
-// ============================================================
 // STORAGE HANDLER ENDPOINTS (Cloudflare R2 File Manager)
-// ============================================================
 console.log('[INIT] Registering Storage Handler endpoints...');
 const registerStorageHandlerEndpoints = require('./storage-handler-endpoints');
 registerStorageHandlerEndpoints(app, supabase, authenticateToken, authorizeRole);
 console.log('[INIT] Storage Handler endpoints registered ✅');
 console.log('  📁 R2 File Manager (Browse, Upload, Download, Delete, Rename)');
 
-// ============================================================
 // SESSION MANAGEMENT & FAQ ENDPOINTS (Phase 2 Features)
-// ============================================================
 console.log('[INIT] Registering Phase 2 feature endpoints...');
 const faqEndpoints = require('./faq-endpoints');
 const notificationEndpoints = require('./notification-endpoints');
@@ -1931,18 +1856,14 @@ const pdfToCsvEndpoints = require('./pdf-to-csv-endpoints');
 app.use('/api', faqEndpoints);
 app.use('/api', notificationEndpoints);
 
-// ============================================================
 // Phase 2 Feature Endpoints (FAQ, etc)
-// ============================================================
 renameFakturEndpoints(app, supabase);
 pdfToCsvEndpoints(app, authenticateToken);
 console.log('[INIT] Phase 2 feature endpoints registered ✅');
 
 console.log('  ✓ FAQ Knowledge Base');
 
-// ============================================================
 // DATABASE BACKUP MANAGEMENT ENDPOINTS
-// ============================================================
 console.log('[INIT] Initializing Backup Manager...');
 const backupManager = new BackupManager(supabase, R2Storage);
 console.log('[INIT] Backup Manager initialized ✅');
@@ -1977,9 +1898,7 @@ console.log('  ✓ Ticket CRUD, messaging, attachments, status management');
 console.log('  ? Backup restoration & deletion with audit log');
 console.log('  ? Automatic retention policy enforcement');
 
-// ============================================================
 // LOGGING & MONITORING ENDPOINTS
-// ============================================================
 console.log('[INIT] Registering Logging & Monitoring endpoints...');
 registerLoggingEndpoints(app, supabase, authenticateToken, authorizeRole);
 console.log('[INIT] Logging & Monitoring endpoints registered ✅');
@@ -1987,9 +1906,7 @@ console.log('  ✓ Log retrieval and filtering');
 console.log('  ✓ System health and metrics monitoring');
 console.log('  ✓ Automatic log rotation and cleanup');
 
-// ============================================================
 // AUDIT LOGGING ENDPOINTS (Phase 2 - Moderator Monitoring)
-// ============================================================
 console.log('[INIT] Registering Audit Logging endpoints...');
 registerAuditEndpoints(app, supabase, authenticateToken, authorizeRole);
 console.log('[INIT] Audit Logging endpoints registered ✅');
@@ -1997,9 +1914,7 @@ console.log('  ✓ Audit log retrieval with filtering');
 console.log('  ✓ Suspicious activity detection');
 console.log('  ✓ CSV export for compliance');
 
-// ============================================================
 // ANNOUNCEMENT SYSTEM ENDPOINTS
-// ============================================================
 console.log('[INIT] Registering Announcement System endpoints...');
 registerAnnouncementEndpoints(app, supabase, authenticateToken, authorizeRole);
 console.log('[INIT] Announcement System endpoints registered ✅');
@@ -2007,9 +1922,7 @@ console.log('  ✓ Create & manage announcements');
 console.log('  ✓ Recipient targeting (users, zonas)');
 console.log('  ✓ Unread tracking and notifications');
 
-// ============================================================
 // INVOICE SYSTEM ENDPOINTS (Phase 3 Features)
-// ============================================================
 console.log('[INIT] Registering Invoice System endpoints...');
 // Create auth factory for invoice endpoints
 const createInvoiceAuth = (allowedRoles = null) => {
@@ -2019,22 +1932,16 @@ const createInvoiceAuth = (allowedRoles = null) => {
     return [authenticateToken, authorizeRole(...allowedRoles)];
 };
 
-// ============================================================
 // ZONE ENFORCEMENT MIDDLEWARE (Security Fix #2)
-// ============================================================
 const zoneEnforcement = require('./middleware/zone-enforcement');
 
-// ============================================================
 // UNIVERSAL INPUT VALIDATION MIDDLEWARE (Security Fix #3)
-// ============================================================
 const universalInputValidation = require('./middleware/universal-input-validation');
 
 // Apply universal input validation to ALL API endpoints (before zone enforcement)
 app.use('/api/', universalInputValidation);
 
-// ============================================================
 // RATE LIMITER (B3) - DAFTAR DI SINI (SEBELUM endpoint didaftarkan)
-// ============================================================
 // PENTING: Express memproses middleware & route SESUAI URUTAN PENDAFTARAN.
 // Sebelumnya app.use('/api/', apiLimiter) diletakkan SESUDAH
 // registerInvoiceEndpoints(), sehingga SEMUA route invoice (upload PDF,
@@ -2059,9 +1966,7 @@ addBatchSyncEndpoint(app, supabase, createInvoiceAuth, featureFlags, queryOptimi
 addClearFileEndpoint(app, supabase, createInvoiceAuth);
 addFakturPajakRenameEndpoints(app, supabase, createInvoiceAuth);
 
-// ============================================================
 // ENDPOINT REKONSILIASI STATUS FILE (Fase 4)
-// ============================================================
 // Menyamakan kembali files_uploaded_count, kolom path, dan record
 // invoice_files supaya status (0/3, 1/3, ...) selalu akurat.
 //
@@ -2072,7 +1977,6 @@ addFakturPajakRenameEndpoints(app, supabase, createInvoiceAuth);
 //
 // POST /api/invoice/sync-file-status-now  -> jalankan job berkala sekarang
 // GET  /api/invoice/sync-file-status      -> lihat status job
-// ============================================================
 const { FileStatusReconciler } = require('./file-status-reconciler');
 const {
     initFileStatusSyncJob,
@@ -2142,9 +2046,7 @@ console.log('  ✓ Invoice List & Statistics');
 console.log('  ✓ PDF Upload & Auto-matching');
 console.log('  ✓ Reconcile File Status');
 
-// ============================================================
 // MULTER ERROR HANDLER (Middleware)
-// ============================================================
 // Catches multer errors and returns JSON instead of HTML error page
 app.use((err, req, res, next) => {
     console.error('[ERROR HANDLER] Caught error:', err.code || err.message);
@@ -2170,9 +2072,7 @@ app.use((err, req, res, next) => {
     next(err);
 });
 
-// ============================================================
 // SECURITY: CSRF Protection Middleware
-// ============================================================
 // Karena sistem pakai JWT di Authorization header (bukan cookie),
 // CSRF klasik tidak berlaku untuk API calls dari JS fetch/axios.
 // Tapi kita tetap blokir request yang berasal dari origin asing
@@ -2189,7 +2089,7 @@ const csrfProtection = (req, res, next) => {
     const referer = req.headers['referer'];
     const allowedOrigins = getAllowedOrigins();
 
-    // --- SECURITY FIX #7: Enhanced CSRF Protection ---
+    // SECURITY FIX #7: Enhanced CSRF Protection
     // Check origin/referer against whitelist
     // This prevents form-based CSRF attacks from external sites
     
@@ -2251,25 +2151,19 @@ app.options('/api/maintenance/active-sessions/:sessionId/update-activity', (req,
     res.status(200).end();
 });
 
-// --- SECURITY FIX #11: Apply comprehensive rate limiting ---
+// SECURITY FIX #11: Apply comprehensive rate limiting
 // CATATAN: apiLimiter & uploadLimiter sudah dipasang SEBELUM endpoint
 // didaftarkan (lihat blok "RATE LIMITER (B3)" di atas) supaya route
 // invoice/storage-handler/support juga ikut terlindungi.
 // app.use('/api/', apiLimiter);
 // app.use('/api/', uploadLimiter);
 
-// ============================================================
 // AUTH ENDPOINTS
-// ============================================================
 
 // POST /api/auth/login
-// ============================================================
-// ============================================================
 // POST /api/auth/login is now handled by auth-endpoints.js
 // Supports username/password only (direct JWT return)
-// ============================================================
 
-// ============================================================
 // GET /api/auth/me - get current user info
 
 // POST /api/auth/verify-admin — quick check for admin bypass during maintenance
@@ -2406,9 +2300,7 @@ app.post('/api/logout', authenticateToken, async (req, res) => {
     }
 });
 
-// ============================================================
 // FILES ENDPOINTS
-// ============================================================
 
 // GET /api/files — list files (auto-filtered by zona for admin_zona)
 app.get('/api/files', authenticateToken, authorizeZone, async (req, res) => {
@@ -2494,9 +2386,7 @@ app.get('/api/files', authenticateToken, authorizeZone, async (req, res) => {
             }
         }
 
-        // ============================================================
         // Filter Rentang Tanggal (start_date / end_date)
-        // ============================================================
         // SEBELUMNYA: frontend mengirim start_date & end_date (js/dashboard.js
         // loadArchives) tetapi backend TIDAK pernah membacanya -> filter tanggal
         // tidak pernah diterapkan di server.
@@ -2573,7 +2463,7 @@ app.get('/api/files', authenticateToken, authorizeZone, async (req, res) => {
     }
 });
 
-// ---- Helper: Enrich files with toko data if relationship failed ----
+// Helper: Enrich files with toko data if relationship failed
 async function enrichTokoData(files) {
     const tokoIds = [...new Set(files.filter(f => f.toko_id && !f.toko).map(f => f.toko_id))];
     
@@ -2626,7 +2516,7 @@ async function enrichTokoData(files) {
     return enrichedFiles;
 }
 
-// ---- Diagnostic: Check all toko entries ----
+// Diagnostic: Check all toko entries
 app.get('/api/diagnostic/all-tokos', authenticateToken, async (req, res) => {
     try {
         if (!isAdminOrModerator(req.user.role)) {
@@ -3005,7 +2895,7 @@ app.get('/api/files/:id/view', authenticateToken, async (req, res) => {
 // POST /api/files/:id/share - generate signed link
 app.post('/api/files/:id/share', authenticateToken, async (req, res) => {
     try {
-        // --- RESTRICTION: Block Admin Zona from sharing ---
+        // RESTRICTION: Block Admin Zona from sharing
         if (req.user.role === 'admin_zona') {
             return res.status(403).json({ error: 'Akses ditolak: Admin Zona tidak diizinkan menyalin link file.' });
         }
@@ -3038,9 +2928,7 @@ app.post('/api/files/:id/share', authenticateToken, async (req, res) => {
     }
 });
 
-// ============================================================
 // ENHANCED FILE SHARING WITH EXPIRY LINKS
-// ============================================================
 
 // POST /api/files/:id/share-advanced - Create shareable link with custom expiry
 app.post('/api/files/:id/share-advanced', authenticateToken, async (req, res) => {
@@ -3333,7 +3221,6 @@ app.get('/api/share/:token/download', shareLimiter, async (req, res) => {
     }
 });
 
-// ============================================================
 
 // POST /api/files/:id/acknowledge - mark file as read
 app.post('/api/files/:id/acknowledge', authenticateToken, async (req, res) => {
@@ -3456,7 +3343,7 @@ app.get('/api/files/check-duplicate', authenticateToken, async (req, res) => {
     }
 });
 
-// --- Helper for Filename Scanning (Direct Scan Logic) ---
+// Helper for Filename Scanning (Direct Scan Logic)
 function extractMetadataFromFilename(filename) {
     const name = filename.replace(/\.pdf$/i, '').toUpperCase();
     let meta = { total: 0, tipe_ppn: 'NON', tanggal_dokumen: null };
@@ -3580,15 +3467,13 @@ function normalizeDocumentDate(value) {
     return null;
 }
 
-// ============================================================
 // SECURITY: Magic Bytes Validator Middleware
 // Cek isi file sebenarnya (bukan hanya MIME yang dikirim browser)
-// ============================================================
 const PDF_MAGIC = Buffer.from([0x25, 0x50, 0x44, 0x46]); // %PDF
 const EXCEL_XLSX_MAGIC = Buffer.from([0x50, 0x4B, 0x03, 0x04]); // PK (ZIP-based: .xlsx)
 const EXCEL_XLS_MAGIC = Buffer.from([0xD0, 0xCF, 0x11, 0xE0]); // OLE2 (.xls)
 
-// --- SECURITY FIX #8: Enhanced file upload validation ---
+// SECURITY FIX #8: Enhanced file upload validation
 function validateMagicBytes(buffer, allowedTypes) {
     if (!buffer || buffer.length < 4) return false;
     const header = buffer.slice(0, 4);
@@ -3705,7 +3590,7 @@ app.post('/api/files/upload', authenticateToken, requireUploadPermission, fileOp
             return res.status(400).json({ error: 'zona_id wajib diisi.' });
         }
 
-        // --- SECURITY PATCH: Admin Zona Isolation ---
+        // SECURITY PATCH: Admin Zona Isolation
         if (req.user.role === 'admin_zona' && parseInt(zona_id) !== req.user.zona_id) {
             return res.status(403).json({ error: 'Keamanan: Anda hanya dapat mengunggah ke zona yang menjadi tanggung jawab Anda.' });
         }
@@ -3748,7 +3633,7 @@ app.post('/api/files/upload', authenticateToken, requireUploadPermission, fileOp
         // Validate Date (tanggal_dokumen)
         let normalizedDocumentDate = null;
         
-        // --- FAIL-SAFE: Server-Side Filename Scanning ---
+        // FAIL-SAFE: Server-Side Filename Scanning
         // Commented out due to TDZ error - using request body instead
         // const filenameMeta = extractMetadataFromFilename(req.file.originalname);
         
@@ -3767,7 +3652,7 @@ app.post('/api/files/upload', authenticateToken, requireUploadPermission, fileOp
             console.log(`[Date Extract] Default to today: ${normalizedDocumentDate}`);
         }
 
-        // --- Duplicate Detection (Nama File + Zona) ---
+        // Duplicate Detection (Nama File + Zona)
         // Check if file exists AND verify it on Google Drive
         const { data: existingFile, error: existingError } = await supabase
             .from('files')
@@ -3822,7 +3707,7 @@ app.post('/api/files/upload', authenticateToken, requireUploadPermission, fileOp
         );
         const size = req.file.buffer.length;
 
-        // --- RESILIENCE: Auto-Batching Fallback with In-Memory Mutex ---
+        // RESILIENCE: Auto-Batching Fallback with In-Memory Mutex
         let finalBatchId = req.body.batch_id;
 
         // Skip auto-batching for PIUTANG category
@@ -3888,7 +3773,7 @@ app.post('/api/files/upload', authenticateToken, requireUploadPermission, fileOp
         const requestedTipePPN = String(req.body.tipe_ppn || 'NON').trim().toUpperCase();
         const finalTipePPN = requestedTipePPN === 'NON_PPN' ? 'NON' : requestedTipePPN;
 
-        // --- FRAUD DETECTION: Check for Anomaly (Same Toko, Same Nominal, Same Category, within 24h) ---
+        // FRAUD DETECTION: Check for Anomaly (Same Toko, Same Nominal, Same Category, within 24h)
         let finalStatus = 'Unread';
         if (finalNominal > 0 && toko_id && (category || 'INVOICE') === 'INVOICE') {
             const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
@@ -4054,9 +3939,7 @@ app.post('/api/files/upload', authenticateToken, requireUploadPermission, fileOp
     }
 });
 
-// ============================================================
 // POST /api/files/upload-piutang — Upload PIUTANG files
-// ============================================================
 app.post('/api/files/upload-piutang', authenticateToken, requireUploadPermission, fileOpsLimiter, upload.single('file'), requirePdfMagic, validateUploadBody, async (req, res) => {
     try {
         if (!req.file) {
@@ -4291,9 +4174,7 @@ app.post('/api/files/upload-piutang', authenticateToken, requireUploadPermission
     }
 });
 
-// ============================================================
 // GET /api/admin/missing-files — Get list of files marked as missing
-// ============================================================
 app.get('/api/admin/missing-files', authenticateToken, authorizeRole('super_admin', 'moderator'), async (req, res) => {
     try {
         console.log('[Missing Files] Fetching missing files list...');
@@ -4324,9 +4205,7 @@ app.get('/api/admin/missing-files', authenticateToken, authorizeRole('super_admi
     }
 });
 
-// ============================================================
 // POST /api/admin/scan-missing-files — Manual trigger to scan for missing files
-// ============================================================
 app.post('/api/admin/scan-missing-files', authenticateToken, authorizeRole('super_admin', 'moderator'), async (req, res) => {
     try {
         console.log('[Scan Missing] Starting manual scan...');
@@ -4396,9 +4275,7 @@ app.post('/api/admin/scan-missing-files', authenticateToken, authorizeRole('supe
     }
 });
 
-// ============================================================
 // DELETE /api/admin/missing-files/:id — Delete a missing file from database
-// ============================================================
 app.delete('/api/admin/missing-files/:id', authenticateToken, authorizeRole('super_admin', 'moderator'), async (req, res) => {
     try {
         const { id } = req.params;
@@ -4428,9 +4305,7 @@ app.delete('/api/admin/missing-files/:id', authenticateToken, authorizeRole('sup
     }
 });
 
-// ============================================================
 // Update History Endpoints
-// ============================================================
 
 // GET /api/update-history — Get all published updates
 app.get('/api/update-history', authenticateToken, async (req, res) => {
@@ -4560,9 +4435,7 @@ app.delete('/api/update-history/:id', authenticateToken, authorizeRole('super_ad
     }
 });
 
-// ============================================================
 // UPDATE HISTORY ITEMS API
-// ============================================================
 
 // GET /api/update-history-items/:updateId — Get all items for an update
 app.get('/api/update-history-items/:updateId', authenticateToken, async (req, res) => {
@@ -5025,7 +4898,7 @@ app.all('/api/files/bulk-download', authenticateToken, async (req, res) => {
         const MM = String(now.getMonth() + 1).padStart(2, '0');
         const YY = String(now.getFullYear()).slice(-2);
         const randomBatch = Math.floor(100 + Math.random() * 900);
-        // ✅ IMPROVED: Clean filename format: ARSIP_ANKA_[DD-MM-YY]_[BATCH].zip
+        // IMPROVED: Clean filename format: ARSIP_ANKA_[DD-MM-YY]_[BATCH].zip
         res.attachment(`ARSIP_ANKA_${DD}-${MM}-${YY}_${randomBatch}.zip`);
         archive.pipe(res);
 
@@ -5068,9 +4941,7 @@ app.all('/api/files/bulk-download', authenticateToken, async (req, res) => {
     }
 });
 
-// ============================================================
 // USER MANAGEMENT ENDPOINTS (Super Admin only)
-// ============================================================
 
 // TEST ENDPOINT
 app.get('/api/test-users', async (req, res) => {
@@ -5181,7 +5052,7 @@ app.post('/api/users', authenticateToken, sensitiveOpsLimiter, async (req, res) 
             return res.status(400).json({ error: 'Email, password, nama, dan role wajib diisi.' });
         }
 
-        // ✅ VALIDATION: admin_zona requires zona_id
+        // VALIDATION: admin_zona requires zona_id
         if (role === 'admin_zona' && !zona_id) {
             const { ipAddress } = AuditLogger.extractClientInfo(req);
             await auditLogger.log({
@@ -5207,7 +5078,7 @@ app.post('/api/users', authenticateToken, sensitiveOpsLimiter, async (req, res) 
             return res.status(400).json({ error: 'admin_zona memerlukan zona_id.' });
         }
 
-        // ✅ VALIDATION: zona_id must exist in zonas table if provided
+        // VALIDATION: zona_id must exist in zonas table if provided
         if (zona_id) {
             const { data: zonaExists } = await supabase
                 .from('zonas')
@@ -5387,12 +5258,10 @@ app.post('/api/users', authenticateToken, sensitiveOpsLimiter, async (req, res) 
             throw new Error(`Gagal membuat user di database: ${error.message}`);
         }
 
-        // ============================================================
         // AUTO-SYNC NEW USER TO ANNOUNCEMENTS
         // When a user is created in a zona, automatically create
         // announcement_reads entries for all announcements in that zona
         // so the user gets notification badges immediately
-        // ============================================================
         if (zona_id && role === 'admin_zona') {
             try {
                 // Get all active announcements for this zona
@@ -6066,9 +5935,7 @@ app.delete('/api/users/:id', authenticateToken, requirePermission('manage_users'
     }
 });
 
-// ============================================================
 // OPERATIONAL FEATURES (Broadcast & Stats)
-// ============================================================
 
 // POST /api/broadcasts — Send broadcast (Admin only)
 app.post('/api/broadcasts', authenticateToken, authorizeRole('super_admin', 'moderator'), async (req, res) => {
@@ -6300,9 +6167,7 @@ app.post('/api/system/sync-gdrive', authenticateToken, authorizeRole('super_admi
     }
 });
 
-// ============================================================
 // STORAGE SYNC, SYSTEM HEALTH, AND METADATA BACKUP
-// ============================================================
 
 function isPrivilegedStorageUser(req) {
     return isAdminOrModerator(req.user?.role);
@@ -6488,7 +6353,7 @@ async function handleMaintenanceUpdate(req, res) {
             };
         }
 
-        // --- PERSISTENCE ---
+        // PERSISTENCE
         // 1. Local Fallback
         fs.writeFileSync(MAINTENANCE_FILE, JSON.stringify(status, null, 4));
 
@@ -6718,7 +6583,7 @@ app.get('/api/stats/chart', authenticateToken, async (req, res) => {
             let zName = row.zonas?.nama || 'Unknown Zone';
             let value = parseFloat(row.total_jual) || 0;
 
-            // --- Filename Parser Fallback ---
+            // Filename Parser Fallback
             if (value === 0 && row.nama_file) {
                 const priceMatch = row.nama_file.match(/(\d{1,3}(\.\d{3})+)/);
                 if (priceMatch) {
@@ -6816,13 +6681,9 @@ app.post('/api/files/:id/dispute', authenticateToken, async (req, res) => {
 });
 
 // GET /api/admin/activity-logs
-// ============================================================
 // ZONA & TOKO REFERENCE ENDPOINTS
-// ============================================================
 
-// ============================================================
 // CHUNKED UPLOAD - Masalah 2 Optimization
-// ============================================================
 
 /**
  * POST /api/files/upload-chunked
@@ -6962,9 +6823,7 @@ app.post('/api/files/upload-chunked', authenticateToken, requireUploadPermission
     }
 });
 
-// ============================================================
 // BATCH UPLOAD HISTORY & NOTICE SYSTEM
-// ============================================================
 
 // POST /api/batches — Create a new batch session
 app.post('/api/batches', authenticateToken, requireUploadPermission, async (req, res) => {
@@ -7148,11 +7007,9 @@ app.post('/api/zonas', authenticateToken, requirePermission('manage_zonas'), asy
 
         if (error) throw error;
 
-        // ============================================================
         // AUTO-SYNC NEW ZONA TO ANNOUNCEMENTS
         // When a new zona is created, automatically sync it to all
         // announcements so users in the new zona get announcement badges
-        // ============================================================
         try {
             const newZonaId = data.id;
             
@@ -7273,11 +7130,8 @@ app.delete('/api/toko/:id', authenticateToken, requirePermission('manage_toko'),
     }
 });
 
-// ============================================================
 
-// ============================================================
 // MEDIA CATEGORIES ENDPOINTS (Super Admin only)
-// ============================================================
 
 // GET /api/media-categories — list all categories
 app.get('/api/media-categories', authenticateToken, async (req, res) => {
@@ -7352,7 +7206,7 @@ app.delete('/api/media-categories/:id', authenticateToken, requirePermission('ma
     }
 });
 
-// --- Storage Synchronization Engine (Manual Deletion Detector) ---
+// Storage Synchronization Engine (Manual Deletion Detector)
 app.get('/api/sync/storage', authenticateToken, async (req, res) => {
     try {
         console.log('[Sync Engine] Starting storage reconciliation...');
@@ -7445,7 +7299,7 @@ setInterval(async () => {
     }
 }, 6 * 60 * 60 * 1000);
 
-// --- Smart Cleanup & Storage Optimizer Engine (Optimized for Large Volumes) ---
+// Smart Cleanup & Storage Optimizer Engine (Optimized for Large Volumes)
 app.get('/api/files/cleanup-scan', authenticateToken, async (req, res) => {
     try {
         console.log('[Cleanup Scan] Starting optimized storage audit...');
@@ -7548,9 +7402,7 @@ app.post('/api/files/cleanup-bulk', authenticateToken, async (req, res) => {
     }
 });
 
-// ============================================================
 // SYSTEM AUDIT
-// ============================================================
 app.get('/api/audit-logs', authenticateToken, async (req, res) => {
     try {
         if (!isAdminOrModerator(req.user.role)) {
@@ -7583,9 +7435,7 @@ app.get('/api/audit-logs', authenticateToken, async (req, res) => {
     }
 });
 
-// ============================================================
 // UPLOAD REQUEST TICKETS
-// ============================================================
 
 // POST /api/requests
 app.post('/api/requests', authenticateToken, async (req, res) => {
@@ -7728,9 +7578,7 @@ app.delete('/api/requests/:id', authenticateToken, async (req, res) => {
     }
 });
 
-// ============================================================
 // BUG REPORT SYSTEM
-// ============================================================
 
 // POST /api/bugs
 app.post('/api/bugs', authenticateToken, async (req, res) => {
@@ -7865,16 +7713,12 @@ app.get('/api/bugs/view', authenticateToken, async (req, res) => {
     }
 });
 
-// ============================================================
 // HEALTH CHECK
-// ============================================================
 app.get('/health', (req, res) => {
     res.json({ status: 'OK', message: 'Pusat Arsip Anka Backend v2.3 running (JWT + Rclone)' });
 });
 
-// ============================================================
 // NOTIFICATION SYSTEM
-// ============================================================
 
 /**
  * Helper to create notifications
@@ -7968,11 +7812,9 @@ app.put('/api/notifications/:id/read', authenticateToken, async (req, res) => {
     }
 });
 
-// ============================================================
 // START & CLEANUP
-// ============================================================
 
-// ---- Session Cleanup (Every 1 hour, remove sessions older than 24h) ----
+// Session Cleanup (Every 1 hour, remove sessions older than 24h)
 setInterval(async () => {
     try {
         const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
@@ -7988,9 +7830,7 @@ setInterval(async () => {
 }, 60 * 60 * 1000);
 
 
-// ============================================================
 // FLEET MANAGEMENT SYSTEM
-// ============================================================
 
 // GET /api/fleet
 app.get('/api/fleet', authenticateToken, async (req, res) => {
@@ -8091,9 +7931,7 @@ app.delete('/api/fleet/:id', authenticateToken, async (req, res) => {
     }
 });
 
-// ============================================================
 // SERVER STARTUP WITH COMPREHENSIVE ERROR HANDLING
-// ============================================================
 
 // CRITICAL: Listen on 0.0.0.0 for Docker/Hugging Face compatibility
 // Listening on 'localhost' or '127.0.0.1' only works inside container
@@ -8138,9 +7976,7 @@ console.log(`🚀 Backend starting on port ${PORT}`);
 //         const server = app.listen(port, HOST, () => {
 
 
-// ============================================================
 // WhatsApp Notification Endpoints
-// ============================================================
 const { createWANotifications, getPendingNotifications, markAsSent, markBatchAsSent } = require('./whatsapp-notification-handler');
 const { createInvoiceNotifications, getPendingInvoiceNotifications, getAllInvoiceNotifications, markInvoiceAsSent, markInvoiceBatchAsSent, markInvoiceZonaAsSent, deleteInvoiceNotification } = require('./whatsapp-invoice-notifications');
 
@@ -8269,10 +8105,8 @@ app.post('/api/whatsapp/mark-batch-sent', authenticateToken, async (req, res) =>
     }
 });
 
-// ============================================================
 // WhatsApp Invoice Notification Endpoints
 // For individual PDF invoice uploads
-// ============================================================
 
 // POST /api/whatsapp/generate-invoice-messages
 // Generate WhatsApp messages after individual invoice upload
@@ -8435,9 +8269,7 @@ app.post('/api/whatsapp/mark-invoice-zona-sent', authenticateToken, async (req, 
     }
 });
 
-// ============================================================
 // PENGATURAN NOTIFIKASI WHATSAPP
-// ============================================================
 // Dipakai dashboard setup bot WA: toggle pengumuman otomatis, toggle kirim
 // otomatis per zona, dan pengaturan anti-ban nomor bot.
 const { getWaSettings, saveWaSettings, isBotEnabled, isSystemEnabled } = require('./wa-notification-settings');
@@ -8824,9 +8656,7 @@ app.post('/api/whatsapp/delete-invoice-message', authenticateToken, async (req, 
 
 (async () => {
     try {
-        // ================================================================
         // Validate Cloudflare R2 configuration
-        // ================================================================
         console.log('[Startup] Validating Cloudflare R2 configuration...');
         
         try {
@@ -8842,9 +8672,7 @@ app.post('/api/whatsapp/delete-invoice-message', authenticateToken, async (req, 
         
         console.log('[Express] ✅ Storage: Cloudflare R2 with local filesystem fallback');
         
-        // ================================================================
         // Register Chunked Upload Endpoints (Feature-Flagged)
-        // ================================================================
         if (ENABLE_CHUNKED_UPLOAD && uploadSessionManager && chunkHandler && fileAssembler) {
             const { createChunkedUploadEndpoints } = require('./chunked-upload-endpoints');
             const chunkedRouter = createChunkedUploadEndpoints({
@@ -8916,9 +8744,7 @@ app.post('/api/whatsapp/delete-invoice-message', authenticateToken, async (req, 
             }
         });
 
-        // ============================================================
         // Maintenance Mode Routes
-        // ============================================================
         try {
             const maintenanceRoutes = require('./maintenance-endpoints');
             maintenanceRoutes.initializeSupabase(supabase, JWT_SECRET);
@@ -8928,16 +8754,12 @@ app.post('/api/whatsapp/delete-invoice-message', authenticateToken, async (req, 
             console.error('[Routes] Failed to register maintenance endpoints:', err.message);
         }
 
-        // ============================================================
         // Fleet Management Routes
-        // ============================================================
         const fleetRoutes = require('./fleet-management-endpoints');
         fleetRoutes.initializeSupabase(supabase, JWT_SECRET);
         app.use('/api/fleet', fleetRoutes.router);
 
-        // ============================================================
         // WhatsApp Service & Endpoints
-        // ============================================================
         console.log('[INIT] Initializing WhatsApp Baileys service...');
         try {
             // Hormati switch "Koneksi Bot" dari dashboard: kalau dimatikan, bot
@@ -8967,9 +8789,7 @@ app.post('/api/whatsapp/delete-invoice-message', authenticateToken, async (req, 
             console.log('================================================\n');
         });
 
-        // ============================================================
         // JOB SINKRONISASI STATUS FILE (Fase 4)
-        // ============================================================
         // Menjalankan rekonsiliasi status file invoice secara berkala
         // (default 6 jam, mode DB-only) supaya files_uploaded_count &
         // kolom path tidak pernah meleset dari data sebenarnya.
@@ -8980,7 +8800,6 @@ app.post('/api/whatsapp/delete-invoice-message', authenticateToken, async (req, 
         }
 
         // Initialize WebSocket server for maintenance mode notifications
-        // ============================================================
         try {
             const MaintenanceWebSocketServer = require('./websocket-maintenance');
             const maintenanceWs = new MaintenanceWebSocketServer(server, JWT_SECRET, { noServer: true });
@@ -9112,9 +8931,7 @@ app.post('/api/whatsapp/delete-invoice-message', authenticateToken, async (req, 
     }
 })();
 
-// ============================================================
 // PROCESS-LEVEL ERROR HANDLERS (Task 3.3)
-// ============================================================
 
 // Handle uncaught synchronous errors
 process.on('uncaughtException', (err) => {
@@ -9142,9 +8959,7 @@ process.on('unhandledRejection', (reason, promise) => {
 
 
 
-// ============================================================
 // AUTO-LOGOUT SYSTEM
-// ============================================================
 
 // POST /api/auth/force-logout - Force logout all active sessions (for scheduled auto-logout)
 app.post('/api/auth/force-logout', authenticateToken, authorizeRole('super_admin'), async (req, res) => {
@@ -9177,9 +8992,7 @@ app.post('/api/auth/force-logout', authenticateToken, authorizeRole('super_admin
     }
 });
 
-// ============================================================
 // ADMIN: Manual Cleanup Stale Sessions
-// ============================================================
 
 // POST /api/admin/cleanup-stale-sessions - Force cleanup all expired sessions (admin only)
 app.post('/api/admin/cleanup-stale-sessions', authenticateToken, requirePermission('manage_users'), async (req, res) => {
@@ -9457,10 +9270,8 @@ app.get('/api/auth/check-logout-time', authenticateToken, async (req, res) => {
 // The actual registration happens in the code flow above
 
 
-// ============================================================
 // SECURITY FIX #1: POST /api/auth/change-password
 // Change password (required on first login)
-// ============================================================
 app.post('/api/auth/change-password', authenticateToken, async (req, res) => {
     try {
         const { newPassword, confirmPassword } = req.body;
@@ -9568,10 +9379,8 @@ app.post('/api/auth/change-password', authenticateToken, async (req, res) => {
 
 
 
-// ============================================================
 // 404 HANDLER - serve custom 404 page for unmatched GET routes
 // (must be registered BEFORE error handler, AFTER all routes)
-// ============================================================
 app.use((req, res, next) => {
     // Only handle GET requests for HTML pages (not API, not static assets)
     if (req.method !== 'GET') return next();
@@ -9583,9 +9392,7 @@ app.use((req, res, next) => {
     res.status(404).sendFile(path.join(__dirname, '..', '404.html'));
 });
 
-// ============================================================
 // ERROR HANDLER MIDDLEWARE (must be last)
-// ============================================================
 // This should be registered AFTER all other middleware and routes
 // to catch all errors in the application
 const errorHandler = require('./middleware/error-handler');

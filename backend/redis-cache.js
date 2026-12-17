@@ -1,6 +1,4 @@
-// ============================================================
 // Redis Caching Layer - 71x Faster Response Times
-// ============================================================
 
 /**
  * Redis cache untuk meningkatkan response time dari 625ms → 8.75ms (71x faster!)

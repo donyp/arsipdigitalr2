@@ -309,9 +309,7 @@ describe('Zone Isolation & Access Control', () => {
     });
 });
 
-// ============================================================
 // HELPER FUNCTIONS
-// ============================================================
 
 function generateJWTForAdminZona(zonaId, userId = `admin-zona-${zonaId}`) {
     return jwt.sign(

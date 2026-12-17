@@ -1,6 +1,4 @@
-// ============================================================
 // Task 3.5: Async Middleware Error Handling Test
-// ============================================================
 // Tests verify that async operations in middleware never block
 // request processing and have proper error handling
 

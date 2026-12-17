@@ -16,11 +16,11 @@ const { getRetryDelay, shouldRetryError, retryWithBackoff } = require('../retryL
 
 describe('Retry Logic - Property-Based Tests', () => {
     
-    // ==================== Property 1: Exponential Backoff Formula ====================
+    // Property 1: Exponential Backoff Formula
     
     describe('Property 1: Exponential Backoff Increases as Expected', () => {
         it('should follow exponential backoff formula: delay = baseDelay * 2^(attempt-1)', () => {
-            // **Validates: Requirements R3**
+            // Validates: Requirements R3
             const property = fc.property(
                 fc.integer({ min: 1, max: 10 }),  // Attempt number 1-10
                 fc.integer({ min: 1000, max: 10000 })  // Base delay 1s - 10s
@@ -35,7 +35,7 @@ describe('Retry Logic - Property-Based Tests', () => {
         });
         
         it('should always increase with each attempt number', () => {
-            // **Validates: Requirements R3**
+            // Validates: Requirements R3
             const property = fc.property(
                 fc.integer({ min: 1, max: 8 }),  // Attempt 1-8
                 fc.integer({ min: 1000, max: 10000 })  // Base delay
@@ -50,7 +50,7 @@ describe('Retry Logic - Property-Based Tests', () => {
         });
         
         it('should handle edge cases: attempt 1 always equals baseDelay', () => {
-            // **Validates: Requirements R3**
+            // Validates: Requirements R3
             const property = fc.property(
                 fc.integer({ min: 100, max: 100000 })  // Any base delay
             , (baseDelay) => {
@@ -62,11 +62,11 @@ describe('Retry Logic - Property-Based Tests', () => {
         });
     });
     
-    // ==================== Property 2: Error Classification Consistency ====================
+    // Property 2: Error Classification Consistency
     
     describe('Property 2: Error Classification is Consistent and Stable', () => {
         it('should consistently classify the same error the same way', () => {
-            // **Validates: Requirements R3**
+            // Validates: Requirements R3
             const property = fc.property(
                 fc.oneof(
                     fc.constant({ code: 'ETIMEDOUT' }),
@@ -89,7 +89,7 @@ describe('Retry Logic - Property-Based Tests', () => {
         });
         
         it('should classify transient errors consistently', () => {
-            // **Validates: Requirements R3**
+            // Validates: Requirements R3
             const transientErrorPatterns = fc.oneof(
                 fc.constant({ code: 'ETIMEDOUT' }),
                 fc.constant({ code: 'ECONNREFUSED' }),
@@ -107,7 +107,7 @@ describe('Retry Logic - Property-Based Tests', () => {
         });
         
         it('should classify permanent errors consistently', () => {
-            // **Validates: Requirements R3**
+            // Validates: Requirements R3
             const permanentErrorPatterns = fc.oneof(
                 fc.constant({ code: 'EACCES' }),
                 fc.constant({ type: 'AUTH' }),
@@ -122,11 +122,11 @@ describe('Retry Logic - Property-Based Tests', () => {
         });
     });
     
-    // ==================== Property 3: Retry Logic Respects Max Attempts ====================
+    // Property 3: Retry Logic Respects Max Attempts
     
     describe('Property 3: Retry Logic Never Exceeds Max Attempts', () => {
         it('should never exceed maxAttempts regardless of failures', async () => {
-            // **Validates: Requirements R3**
+            // Validates: Requirements R3
             const property = fc.asyncProperty(
                 fc.integer({ min: 1, max: 5 }),  // Max attempts 1-5
                 async (maxAttempts) => {
@@ -154,7 +154,7 @@ describe('Retry Logic - Property-Based Tests', () => {
         });
         
         it('should respect maxAttempts with mixed success/failure patterns', async () => {
-            // **Validates: Requirements R3**
+            // Validates: Requirements R3
             const property = fc.asyncProperty(
                 fc.integer({ min: 1, max: 5 }),  // Max attempts
                 fc.array(fc.boolean(), { minLength: 1, maxLength: 5 }),  // Failure pattern
@@ -183,11 +183,11 @@ describe('Retry Logic - Property-Based Tests', () => {
         });
     });
     
-    // ==================== Property 4: Successful Attempts Zero Total Delay ====================
+    // Property 4: Successful Attempts Zero Total Delay
     
     describe('Property 4: Success on First Attempt Has Zero Total Delay', () => {
         it('should have zero total delay when succeeding on first attempt', async () => {
-            // **Validates: Requirements R3**
+            // Validates: Requirements R3
             const property = fc.asyncProperty(
                 fc.anything(),  // Any successful result
                 async (successResult) => {
@@ -203,11 +203,11 @@ describe('Retry Logic - Property-Based Tests', () => {
         });
     });
     
-    // ==================== Property 5: Total Delay Matches Attempt Count ====================
+    // Property 5: Total Delay Matches Attempt Count
     
     describe('Property 5: Total Delay Pattern Matches Exponential Formula', () => {
         it('should accumulate delays correctly through retry attempts', async () => {
-            // **Validates: Requirements R3**
+            // Validates: Requirements R3
             const property = fc.asyncProperty(
                 fc.integer({ min: 2, max: 4 }),  // Number of successful attempt (after N failures)
                 async (successAfterAttempt) => {
@@ -242,11 +242,11 @@ describe('Retry Logic - Property-Based Tests', () => {
         }, 30000);  // 30 second timeout for this property test
     });
     
-    // ==================== Property 6: Permanent Errors Don't Accumulate Delays ====================
+    // Property 6: Permanent Errors Don't Accumulate Delays
     
     describe('Property 6: Permanent Errors Produce No Retry Delays', () => {
         it('should have zero delay when permanent error occurs on first attempt', async () => {
-            // **Validates: Requirements R3**
+            // Validates: Requirements R3
             const permanentErrors = fc.oneof(
                 fc.constant({ type: 'AUTH' }),
                 fc.constant({ code: 'EACCES' })
@@ -269,11 +269,11 @@ describe('Retry Logic - Property-Based Tests', () => {
         });
     });
     
-    // ==================== Property 7: onRetry Callback Called Correctly ====================
+    // Property 7: onRetry Callback Called Correctly
     
     describe('Property 7: onRetry Callback Called Only During Retries', () => {
         it('should call onRetry exactly (attempts - 1) times', async () => {
-            // **Validates: Requirements R3**
+            // Validates: Requirements R3
             const property = fc.asyncProperty(
                 fc.integer({ min: 1, max: 4 }),  // Success after N attempts
                 async (successAfterAttempt) => {
@@ -309,11 +309,11 @@ describe('Retry Logic - Property-Based Tests', () => {
         });
     });
     
-    // ==================== Property 8: Result Object Structure Consistency ====================
+    // Property 8: Result Object Structure Consistency
     
     describe('Property 8: Return Value Structure is Always Complete', () => {
         it('should always return object with required properties', async () => {
-            // **Validates: Requirements R3**
+            // Validates: Requirements R3
             const property = fc.asyncProperty(
                 fc.boolean(),  // Success or failure
                 async (shouldSucceed) => {
@@ -341,7 +341,7 @@ describe('Retry Logic - Property-Based Tests', () => {
         });
         
         it('should have null lastError on success, non-null on failure', async () => {
-            // **Validates: Requirements R3**
+            // Validates: Requirements R3
             const property = fc.asyncProperty(
                 fc.boolean(),  // Success or failure
                 async (shouldSucceed) => {
@@ -364,11 +364,11 @@ describe('Retry Logic - Property-Based Tests', () => {
         });
     });
     
-    // ==================== Property 9: No Negative or Infinite Delays ====================
+    // Property 9: No Negative or Infinite Delays
     
     describe('Property 9: Delays are Always Positive and Finite', () => {
         it('should never produce negative or infinite delays', () => {
-            // **Validates: Requirements R3**
+            // Validates: Requirements R3
             const property = fc.property(
                 fc.integer({ min: 1, max: 20 }),
                 fc.integer({ min: 100, max: 100000 }),
@@ -385,11 +385,11 @@ describe('Retry Logic - Property-Based Tests', () => {
         });
     });
     
-    // ==================== Property 10: Deterministic and Repeatable ====================
+    // Property 10: Deterministic and Repeatable
     
     describe('Property 10: Retry Logic is Deterministic', () => {
         it('should produce identical results for identical inputs', async () => {
-            // **Validates: Requirements R3**
+            // Validates: Requirements R3
             const property = fc.asyncProperty(
                 fc.integer({ min: 1, max: 3 }),
                 async (maxAttempts) => {

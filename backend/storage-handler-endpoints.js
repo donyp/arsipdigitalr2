@@ -43,7 +43,7 @@ function invalidateDownloadCache(filePath) {
 }
 
 module.exports = function registerStorageHandlerEndpoints(app, supabase, authenticateToken, authorizeRole) {
-    // ✅ Add cache for stats to avoid repeated expensive ListObjectsV2 calls
+    // Add cache for stats to avoid repeated expensive ListObjectsV2 calls
     let statsCache = {
         data: null,
         timestamp: 0,
@@ -512,14 +512,14 @@ module.exports = function registerStorageHandlerEndpoints(app, supabase, authent
 
             console.log(`[StorageHandler] ZIP buffer size: ${zipBuffer.length} bytes`);
 
-            // ✅ FIXED: Stream ZIP directly to user WITHOUT uploading to R2
+            // FIXED: Stream ZIP directly to user WITHOUT uploading to R2
             // Generate filename with timestamp for uniqueness
             const now = new Date();
             const DD = String(now.getDate()).padStart(2, '0');
             const MM = String(now.getMonth() + 1).padStart(2, '0');
             const YY = String(now.getFullYear()).slice(-2);
             const randomBatch = Math.floor(100 + Math.random() * 900);
-            // ✅ IMPROVED: Clean filename format: ARSIP_ANKA_[DD-MM-YY]_[BATCH].zip
+            // IMPROVED: Clean filename format: ARSIP_ANKA_[DD-MM-YY]_[BATCH].zip
             const zipFileName = `ARSIP_ANKA_${DD}-${MM}-${YY}_${randomBatch}.zip`;
 
             // Set headers for file download
@@ -947,7 +947,7 @@ module.exports = function registerStorageHandlerEndpoints(app, supabase, authent
 
             console.log(`[StorageHandler] Stats request for prefix: ${prefix || 'root'}`);
 
-            // ✅ Check cache first (instant response for root)
+            // Check cache first (instant response for root)
             if (!prefix) {
                 const cached = getCachedStats();
                 if (cached && Date.now() - cached.timestamp < 60000) { // 60s cache
@@ -1185,7 +1185,7 @@ module.exports = function registerStorageHandlerEndpoints(app, supabase, authent
                 }
             };
 
-            // ✅ Cache for root prefix
+            // Cache for root prefix
             if (!prefix) {
                 setCachedStats(responseData);
             }

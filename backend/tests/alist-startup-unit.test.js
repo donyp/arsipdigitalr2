@@ -40,9 +40,7 @@ describe('Alist Startup Handler - Task 2.1', () => {
         console.error = originalError;
     });
 
-    // ================================================================
     // Test 1: Binary Path Resolution
-    // ================================================================
     describe('getAlistBinaryPath', () => {
         test('should return a valid path containing "alist"', () => {
             const binaryPath = getAlistBinaryPath();
@@ -62,9 +60,7 @@ describe('Alist Startup Handler - Task 2.1', () => {
         });
     });
 
-    // ================================================================
     // Test 2: Successful Health Check on First Attempt
-    // ================================================================
     describe('performHealthCheck - Success on First Attempt', () => {
         test('should succeed when server responds with 200', async () => {
             // Mock http.get to return immediate success
@@ -115,9 +111,7 @@ describe('Alist Startup Handler - Task 2.1', () => {
         });
     });
 
-    // ================================================================
     // Test 3: Health Check Retry Logic with Exponential Backoff
-    // ================================================================
     describe('performHealthCheck - Retry Logic', () => {
         test('should retry after transient failures', async () => {
             let callCount = 0;
@@ -166,9 +160,7 @@ describe('Alist Startup Handler - Task 2.1', () => {
         }, 10000);
     });
 
-    // ================================================================
     // Test 4: Error Handling - EADDRINUSE (Port already in use)
-    // ================================================================
     describe('startAlistService - EADDRINUSE Error', () => {
         test('should handle EADDRINUSE error (port already in use)', async () => {
             const mockProcess = new EventEmitter();
@@ -191,9 +183,7 @@ describe('Alist Startup Handler - Task 2.1', () => {
         });
     });
 
-    // ================================================================
     // Test 5: Error Handling - EACCES (Permission Denied)
-    // ================================================================
     describe('startAlistService - EACCES Error', () => {
         test('should handle EACCES error (permission denied)', async () => {
             const mockProcess = new EventEmitter();
@@ -215,9 +205,7 @@ describe('Alist Startup Handler - Task 2.1', () => {
         });
     });
 
-    // ================================================================
     // Test 6: Error Handling - ENOENT (Binary Not Found)
-    // ================================================================
     describe('startAlistService - ENOENT Error', () => {
         test('should handle ENOENT error (binary not found)', async () => {
             const mockProcess = new EventEmitter();
@@ -239,9 +227,7 @@ describe('Alist Startup Handler - Task 2.1', () => {
         });
     });
 
-    // ================================================================
     // Test 7: Timeout Handling
-    // ================================================================
     describe('startAlistService - Timeout', () => {
         test('should timeout after specified duration with no response', async () => {
             const mockProcess = new EventEmitter();
@@ -269,9 +255,7 @@ describe('Alist Startup Handler - Task 2.1', () => {
         }, 3000);
     });
 
-    // ================================================================
     // Test 8: Health Check Timeout During Startup
-    // ================================================================
     describe('startAlistService - Health Check Timeout', () => {
         test('should timeout if health check never responds', async () => {
             const mockProcess = new EventEmitter();
@@ -297,9 +281,7 @@ describe('Alist Startup Handler - Task 2.1', () => {
         }, 3000);
     });
 
-    // ================================================================
     // Test 9: Process Cleanup on Failure
-    // ================================================================
     describe('startAlistService - Process Cleanup', () => {
         test('should kill process when health check fails', async () => {
             const mockProcess = new EventEmitter();
@@ -341,9 +323,7 @@ describe('Alist Startup Handler - Task 2.1', () => {
         }, 3000);
     });
 
-    // ================================================================
     // Test 10: initializeAlist Success Path
-    // ================================================================
     describe('initializeAlist', () => {
         test('should return success object when startup succeeds', async () => {
             const mockProcess = new EventEmitter();
@@ -406,9 +386,7 @@ describe('Alist Startup Handler - Task 2.1', () => {
         }, 2000);
     });
 
-    // ================================================================
     // Test 11: Alist Output Logging
-    // ================================================================
     describe('startAlistService - Output Logging', () => {
         test('should log Alist stdout output', async () => {
             const mockProcess = new EventEmitter();

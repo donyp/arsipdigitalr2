@@ -9,9 +9,7 @@
 
 module.exports = function registerFeatureEndpoints(app, supabase, authenticateToken, authorizeRole) {
 
-// ============================================================
 // 1. SYSTEM HEALTH & MONITORING ENDPOINTS
-// ============================================================
 
 /**
  * POST /api/system/alerts
@@ -81,9 +79,7 @@ app.get('/api/system/alerts', authenticateToken, authorizeRole('super_admin', 'm
     }
 });
 
-// ============================================================
 // 2. DATA QUALITY ASSURANCE ENDPOINTS
-// ============================================================
 
 /**
  * POST /api/validation/check-file
@@ -217,9 +213,7 @@ app.get('/api/data-quality/issues', authenticateToken, authorizeRole('super_admi
     }
 });
 
-// ============================================================
 // 3. COMMENTS & ANNOTATIONS ENDPOINTS
-// ============================================================
 
 /**
  * GET /api/files/mentions/users
@@ -456,9 +450,7 @@ app.post('/api/files/:fileId/comments/:commentId/resolve', authenticateToken, as
     }
 });
 
-// ============================================================
 // 4. FAQ KNOWLEDGE BASE ENDPOINTS
-// ============================================================
 
 /**
  * GET /api/faq/categories
@@ -667,9 +659,7 @@ app.patch('/api/faq/articles/:articleId', authenticateToken, authorizeRole('supe
 
 }; // End of module.exports
 
-// ============================================================
 // Helper Functions
-// ============================================================
 
 function generateHealthRecommendations(dbHealth, apiHealth, syncHealth) {
     const recommendations = [];

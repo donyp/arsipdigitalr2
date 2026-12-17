@@ -63,9 +63,7 @@ describe('Terabox RcloneStorage Integration', () => {
     }
   });
 
-  // ============================================================================
   // TC1: Successful Alist Login with Valid Credentials
-  // ============================================================================
   it('TC1: Should successfully login to Alist with valid credentials', async () => {
     // Mock Alist login
     global.fetch.mockResolvedValueOnce({
@@ -100,9 +98,7 @@ describe('Terabox RcloneStorage Integration', () => {
     expect(global.fetch.mock.calls[0][1].method).toBe('POST');
   });
 
-  // ============================================================================
   // TC5: File Listing Operations
-  // ============================================================================
   it('TC5: Should list files from Alist with correct metadata', async () => {
     // Mock login
     global.fetch.mockResolvedValueOnce({
@@ -142,9 +138,7 @@ describe('Terabox RcloneStorage Integration', () => {
     expect(global.fetch.mock.calls[1][0]).toContain('/api/fs/list');
   });
 
-  // ============================================================================
   // TC6: Credentials from Secret Manager
-  // ============================================================================
   it('TC6: Should handle credential sourcing when GCP_PROJECT_ID is set', async () => {
     // When GCP_PROJECT_ID is set, module tries to use Secret Manager
     // For this test, we just verify the login attempt is made
@@ -174,9 +168,7 @@ describe('Terabox RcloneStorage Integration', () => {
     expect(result).toBe('https://example.com/gcp-file');
   });
 
-  // ============================================================================
   // TC7: Fallback to Environment Variable
-  // ============================================================================
   it('TC7: Should use environment variable password when set', async () => {
     // Just verify we can successfully login with fallback credentials
     global.fetch.mockResolvedValueOnce({
@@ -210,9 +202,7 @@ describe('Terabox RcloneStorage Integration', () => {
     expect(body.password).toBeDefined();
   });
 
-  // ============================================================================
   // TC8: Fallback to Hardcoded Default
-  // ============================================================================
   it('TC8: Should use hardcoded default credentials as fallback', async () => {
     // Verify we can login with fallback credentials
     global.fetch.mockResolvedValueOnce({
@@ -241,9 +231,7 @@ describe('Terabox RcloneStorage Integration', () => {
     expect(result).toBe('https://example.com/default-file');
   });
 
-  // ============================================================================
   // TC2: Alist Login Failure + Retry Logic
-  // ============================================================================
   it('TC2: Should retry Alist login on failure and succeed on retry', async () => {
     jest.useRealTimers();
     global.fetch.mockReset();
@@ -292,9 +280,7 @@ describe('Terabox RcloneStorage Integration', () => {
     jest.useFakeTimers();
   }, 10000);
 
-  // ============================================================================
   // TC3: Token Caching
-  // ============================================================================
   it('TC3: Should cache token and reuse without second login', async () => {
     jest.useRealTimers();
     global.fetch.mockReset();
@@ -349,9 +335,7 @@ describe('Terabox RcloneStorage Integration', () => {
     jest.useFakeTimers();
   });
 
-  // ============================================================================
   // TC4: Token Expiry and Refresh
-  // ============================================================================
   it('TC4: Should refresh token when expired (24h TTL)', async () => {
     // Use real timers for this test to avoid fake timer issues
     jest.useRealTimers();
@@ -426,9 +410,7 @@ describe('Terabox RcloneStorage Integration', () => {
     jest.useFakeTimers();
   });
 
-  // ============================================================================
   // Additional Verification Tests
-  // ============================================================================
 
   it('Should verify login request format and headers', async () => {
     // Clear everything to avoid leftover mocks

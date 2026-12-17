@@ -1,7 +1,5 @@
-// ============================================================
 // API Client — JWT-based HTTP wrapper
 // Replaces the old supabase.js (Supabase client init)
-// ============================================================
 
 const API = {
     /**
@@ -123,7 +121,7 @@ const API = {
         return res.json();
     },
 
-    // ---- Shorthand Methods ----
+    // Shorthand Methods
     get(endpoint) {
         return this.request(endpoint, { method: 'GET' });
     },

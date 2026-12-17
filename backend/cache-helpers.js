@@ -1,6 +1,4 @@
-// ============================================================
 // Cache Helper Module - Simplify cache usage in endpoints
-// ============================================================
 
 /**
  * Helper functions untuk cache operations

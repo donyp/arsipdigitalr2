@@ -328,9 +328,7 @@ describe('Authentication', () => {
     });
 });
 
-// ============================================================
 // HELPER FUNCTIONS
-// ============================================================
 
 function generateValidJWT(role = 'user', userId = 'user123') {
     return jwt.sign(

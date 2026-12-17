@@ -16,9 +16,7 @@ const {
 
 module.exports = function universalInputValidation(req, res, next) {
     try {
-        // ============================================================
         // SANITIZE QUERY PARAMETERS
-        // ============================================================
         if (req.query && Object.keys(req.query).length > 0) {
             Object.keys(req.query).forEach(key => {
                 const value = req.query[key];
@@ -83,9 +81,7 @@ module.exports = function universalInputValidation(req, res, next) {
             }
         }
         
-        // ============================================================
         // SANITIZE REQUEST BODY
-        // ============================================================
         if (req.body && typeof req.body === 'object') {
             Object.keys(req.body).forEach(key => {
                 const value = req.body[key];
@@ -144,9 +140,7 @@ module.exports = function universalInputValidation(req, res, next) {
             }
         }
         
-        // ============================================================
         // SANITIZE PATH PARAMETERS
-        // ============================================================
         if (req.params && Object.keys(req.params).length > 0) {
             Object.keys(req.params).forEach(key => {
                 const value = req.params[key];
@@ -164,9 +158,7 @@ module.exports = function universalInputValidation(req, res, next) {
             });
         }
         
-        // ============================================================
         // CHECK FOR SUSPICIOUS PATTERNS
-        // ============================================================
         const allInput = JSON.stringify({
             query: req.query,
             body: req.body,

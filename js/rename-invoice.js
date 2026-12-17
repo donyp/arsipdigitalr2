@@ -69,9 +69,7 @@
         notice._t = setTimeout(function () { box.classList.remove('show'); }, 4500);
     }
 
-    // ------------------------------------------------------------
     // Library & OCR worker
-    // ------------------------------------------------------------
     function setEngineStatus(text) {
         var el = $('riEngineStatus');
         if (el) el.textContent = text || '';
@@ -116,9 +114,7 @@
         }
     }
 
-    // ------------------------------------------------------------
     // Render & preprocess
-    // ------------------------------------------------------------
     async function renderPage(pdf, pageNumber, targetWidth) {
         var page = await pdf.getPage(pageNumber);
         var base = page.getViewport({ scale: 1 });
@@ -231,9 +227,7 @@
         };
     }
 
-    // ------------------------------------------------------------
     // Scan satu file
-    // ------------------------------------------------------------
     function pagesToScan(totalPages) {
         var max = state.mode === 'hijau'
             ? (totalPages >= 4 ? Math.min(totalPages, 6) : Math.min(totalPages, 2))
@@ -325,9 +319,7 @@
         }
     }
 
-    // ------------------------------------------------------------
     // Proses batch
-    // ------------------------------------------------------------
     async function startScan() {
         if (state.running) return;
         var queue = state.items.filter(function (it) { return it.status === 'queued' || it.status === 'error'; });
@@ -377,9 +369,7 @@
             'Periksa baris "Cek manual" bila ada.', state.cancel ? 'info' : 'success');
     }
 
-    // ------------------------------------------------------------
     // Duplikat & kesiapan
-    // ------------------------------------------------------------
     function validNumber(item) {
         return Rules.validateManualNumber(item.input);
     }
@@ -408,9 +398,7 @@
         state.items.forEach(renderRow);
     }
 
-    // ------------------------------------------------------------
     // Render UI
-    // ------------------------------------------------------------
     var CHIP = {
         queued: ['ri-chip-idle', 'Antre'],
         scanning: ['ri-chip-scan', 'Memindai…'],
@@ -591,9 +579,7 @@
         $('riProgressText').textContent = finished ? ('Selesai · ' + done + '/' + total + ' file') : (done + '/' + total + ' file dipindai');
     }
 
-    // ------------------------------------------------------------
     // Tambah file
-    // ------------------------------------------------------------
     function addFiles(fileList) {
         var files = Array.prototype.slice.call(fileList || []);
         var skipped = { type: 0, size: 0, dup: 0, limit: 0 };
@@ -627,9 +613,7 @@
         renderAll();
     }
 
-    // ------------------------------------------------------------
     // Download
-    // ------------------------------------------------------------
     function triggerDownload(blob, filename) {
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
@@ -667,9 +651,7 @@
         }
     }
 
-    // ------------------------------------------------------------
     // Event
-    // ------------------------------------------------------------
     function findItem(el) {
         var row = el.closest('.ri-row');
         if (!row) return null;

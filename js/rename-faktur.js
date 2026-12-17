@@ -6,9 +6,7 @@ if (typeof selectedFiles === 'undefined') {
     var selectedFiles = [];
 }
 
-// ============================================
 // Setup Drag & Drop (wrapped in init function)
-// ============================================
 function initRenameFakturPage() {
     // Clear selectedFiles setiap kali halaman di-init (prevent stale data from SPA)
     selectedFiles = [];
@@ -162,9 +160,7 @@ function handleFiles(files) {
     processButtonContainer.classList.remove('hidden');
 }
 
-// ============================================
 // Remove File
-// ============================================
 function removeFile(index) {
     selectedFiles.splice(index, 1);
     
@@ -215,9 +211,7 @@ function removeFile(index) {
     }
 }
 
-// ============================================
 // Process Files
-// ============================================
 async function processFiles() {
     if (selectedFiles.length === 0) {
         Toast.error('Tidak ada file untuk diproses');
@@ -300,9 +294,7 @@ async function processFiles() {
     }
 }
 
-// ============================================
 // Process Single File
-// ============================================
 async function processFile(file) {
     try {
         const formData = new FormData();
@@ -389,9 +381,7 @@ async function processFile(file) {
     }
 }
 
-// ============================================
 // Download File
-// ============================================
 function downloadFile(filename, fileData) {
     // Create blob from base64
     const byteCharacters = atob(fileData);
@@ -413,9 +403,7 @@ function downloadFile(filename, fileData) {
     URL.revokeObjectURL(url);
 }
 
-// ============================================
 // Initialize
-// ============================================
 document.addEventListener('DOMContentLoaded', async () => {
     // Wait for auth to initialize
     let retries = 0;
@@ -503,14 +491,10 @@ function displayEmptyHistoryState() {
     `;
 }
 
-// ============================================
 // History Modal Functions - REMOVED
 // Using section instead of modal
-// ============================================
 
-// ============================================
 // Loading Modal Functions
-// ============================================
 let loadingStartTime = null;
 let fileStartTime = null;
 

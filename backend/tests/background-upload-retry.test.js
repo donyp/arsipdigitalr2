@@ -41,9 +41,7 @@ describe('Background Upload Retry Logic - Optimized Test Suite', () => {
         jest.clearAllMocks();
     });
 
-    // ============================================================
     // TEST 1: Successful upload on first attempt
-    // ============================================================
     describe('Test 1: Successful upload on first attempt', () => {
         it('should complete upload without retry on first attempt', async () => {
             // Arrange
@@ -81,9 +79,7 @@ describe('Background Upload Retry Logic - Optimized Test Suite', () => {
         });
     });
 
-    // ============================================================
     // TEST 2: Success after transient error on attempt 2
-    // ============================================================
     describe('Test 2: Success after transient error on attempt 2', () => {
         it('should retry after connection timeout and succeed', async () => {
             // Arrange
@@ -125,9 +121,7 @@ describe('Background Upload Retry Logic - Optimized Test Suite', () => {
         }, 20000); // Allow for retry delay
     });
 
-    // ============================================================
     // TEST 3: Failure after 3 transient errors
-    // ============================================================
     describe('Test 3: Failure after 3 transient errors', () => {
         it('should exhaust retries after max attempts on persistent transient error', async () => {
             // Arrange
@@ -165,9 +159,7 @@ describe('Background Upload Retry Logic - Optimized Test Suite', () => {
         }, 60000); // Allow for multiple retry delays
     });
 
-    // ============================================================
     // TEST 4: Permanent error no retry (single attempt)
-    // ============================================================
     describe('Test 4: Permanent error no retry (single attempt)', () => {
         it('should fail immediately on auth error without retry', async () => {
             // Arrange
@@ -204,9 +196,7 @@ describe('Background Upload Retry Logic - Optimized Test Suite', () => {
         });
     });
 
-    // ============================================================
     // TEST 5: Database fields updated correctly
-    // ============================================================
     describe('Test 5: Database fields updated correctly', () => {
         it('should return fields matching database schema expectations', async () => {
             // Arrange
@@ -275,9 +265,7 @@ describe('Background Upload Retry Logic - Optimized Test Suite', () => {
         }, 60000);
     });
 
-    // ============================================================
     // TEST 6: Logging messages match expected format
-    // ============================================================
     describe('Test 6: Logging messages match expected format', () => {
         it('should log [Background Upload] ATTEMPT messages for each retry', async () => {
             // Arrange
@@ -376,9 +364,7 @@ describe('Background Upload Retry Logic - Optimized Test Suite', () => {
         }, 60000);
     });
 
-    // ============================================================
     // TEST 7: Retry metadata captured
-    // ============================================================
     describe('Test 7: Retry metadata captured', () => {
         it('should track retry attempts metadata for successful recovery', async () => {
             // Arrange
@@ -448,9 +434,7 @@ describe('Background Upload Retry Logic - Optimized Test Suite', () => {
         }, 60000);
     });
 
-    // ============================================================
     // TEST 8: Concurrent upload handling
-    // ============================================================
     describe('Test 8: Concurrent upload handling', () => {
         it('should handle multiple concurrent uploads independently', async () => {
             // Arrange

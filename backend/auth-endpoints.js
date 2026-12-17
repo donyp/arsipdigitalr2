@@ -13,7 +13,7 @@ const { isAdminOrModerator, isDeveloperOnly } = require('./role-utils');
 
 const MAINTENANCE_FILE = path.join(__dirname, '../data/maintenance-status.json');
 
-// ===== Login rate limit (Redis-backed if available, else in-memory) =====
+// Login rate limit (Redis-backed if available, else in-memory)
 const LOGIN_MAX_ATTEMPTS = 3;
 const LOGIN_LOCK_MINUTES = 15;
 const loginAttempts = new Map();
@@ -128,7 +128,7 @@ module.exports = function registerAuthEndpoints(app, supabase) {
 
             console.log(`[Auth] Login attempt for user: ${username}`);
 
-            // ===== MAINTENANCE MODE CHECK =====
+            // MAINTENANCE MODE CHECK
             const maintenance = getMaintenanceStatus();
             
             if (maintenance.isActive) {
@@ -191,7 +191,7 @@ module.exports = function registerAuthEndpoints(app, supabase) {
                 
                 console.log(`[Auth] Maintenance: Access GRANTED for moderator: ${username}`);
             }
-            // ===== END MAINTENANCE CHECK =====
+            // END MAINTENANCE CHECK
 
             // Get user by username
             const { data: users, error: fetchError } = await supabase
@@ -226,9 +226,7 @@ module.exports = function registerAuthEndpoints(app, supabase) {
 
             console.log(`[Auth] ✅ Password verified for user: ${username}`);
 
-            // ============================================================
             // TOKEN LOGIN HARIAN (2FA email) — gate setelah password valid
-            // ============================================================
             const settings = await tokenAuth.getSettings(supabase);
             const scope = tokenAuth.scopeForUser(users);
 

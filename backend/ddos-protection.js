@@ -12,9 +12,7 @@
 const Redis = require('ioredis');
 const redis = new Redis(process.env.REDIS_URL || 'redis://localhost:6379');
 
-// ============================================================
 // BOT DETECTION
-// ============================================================
 
 class BotDetector {
     constructor() {
@@ -125,9 +123,7 @@ class BotDetector {
     }
 }
 
-// ============================================================
 // IP BLACKLIST/WHITELIST MANAGER
-// ============================================================
 
 class IPBlocker {
     constructor() {
@@ -219,9 +215,7 @@ class IPBlocker {
     }
 }
 
-// ============================================================
 // CIRCUIT BREAKER (Stop on server overload)
-// ============================================================
 
 class CircuitBreaker {
     constructor(options = {}) {
@@ -283,9 +277,7 @@ class CircuitBreaker {
     }
 }
 
-// ============================================================
 // DDOS DETECTOR (Real-time attack detection)
-// ============================================================
 
 class DDoSDetector {
     constructor(options = {}) {
@@ -394,9 +386,7 @@ class DDoSDetector {
     }
 }
 
-// ============================================================
 // REQUEST DEDUPLICATION
-// ============================================================
 
 class RequestDeduplicator {
     constructor(options = {}) {
@@ -447,9 +437,7 @@ class RequestDeduplicator {
     }
 }
 
-// ============================================================
 // MIDDLEWARE FACTORY
-// ============================================================
 
 const botDetector = new BotDetector();
 const ipBlocker = new IPBlocker();

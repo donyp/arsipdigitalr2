@@ -1,7 +1,5 @@
-// ============================================================
 // MOBILE UTILITIES
 // Helper functions for mobile-specific features
-// ============================================================
 
 (function() {
     'use strict';

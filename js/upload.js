@@ -1,7 +1,5 @@
-// ============================================================
 // Upload Logic — v2.0 (JWT + Backend API + Rclone Storage)
 // Replaces direct Google Drive uploads
-// ============================================================
 
 let selectedFiles = [];
 
@@ -15,7 +13,7 @@ function toLocalYYYYMMDD(date) {
     return `${y}-${m}-${d}`;
 }
 
-// ---- Init ----
+// Init
 document.addEventListener('DOMContentLoaded', async () => {
     const user = await initAuth();
     if (!user) return;
@@ -35,7 +33,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadRecentUploads();
 });
 
-// ---- Load Toko List (for dropdown selection) ----
+// Load Toko List (for dropdown selection)
 async function loadAllTokos() {
     try {
         const response = await API.get('/api/toko');
@@ -77,7 +75,7 @@ async function loadAllTokos() {
     }
 }
 
-// ---- Drag & Drop Setup ----
+// Drag & Drop Setup
 function setupDragDrop() {
     const dropZone = document.getElementById('drop-zone');
     if (!dropZone) return;
@@ -99,7 +97,7 @@ function setupDragDrop() {
     });
 }
 
-// ---- File Selection ----
+// File Selection
 function handleFileSelect(input) {
     if (input.files.length > 0) {
         addFiles(input.files);
@@ -426,7 +424,7 @@ function formatFileSize(bytes) {
     return (bytes / 1024 / 1024).toFixed(1) + ' MB';
 }
 
-// ---- Form Submit (Bulk Upload via Backend API) ----
+// Form Submit (Bulk Upload via Backend API)
 function setupForm() {
     const form = document.getElementById('upload-form');
     if (!form) return;
@@ -523,7 +521,7 @@ function setupForm() {
     });
 }
 
-// ---- Load Recent Uploads ----
+// Load Recent Uploads
 async function loadRecentUploads() {
     const container = document.getElementById('recent-uploads');
     if (!container) return;

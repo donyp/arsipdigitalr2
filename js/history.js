@@ -1,6 +1,4 @@
-// ============================================================
 // Batch History & WA Notice Logic — v1.0
-// ============================================================
 
 document.addEventListener('DOMContentLoaded', async () => {
     const user = await initAuth();
@@ -80,7 +78,7 @@ function renderBatches(batches) {
     }).join('');
 }
 
-// ---- Notice Panel (Modal) ----
+// Notice Panel (Modal)
 async function openNoticePanel(batchId) {
     const modal = document.getElementById('notice-modal');
     const container = document.getElementById('notice-panels');

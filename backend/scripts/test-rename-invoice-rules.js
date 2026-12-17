@@ -8,7 +8,7 @@ function t(name, fn) {
     catch (e) { console.error('  ✗', name, '\n   ', e.message); process.exitCode = 1; }
 }
 
-// ---- Teks OCR dari scan contoh ----
+// Teks OCR dari scan contoh
 const PAGE1_SPPB = `PT GARUDA GEMILANG INDONESIA
 Bekasi, 31 Jan 2026
 Hal : Perintah Pengiriman Barang (SPPB)

@@ -1,6 +1,4 @@
-// ============================================================
 // Pengaturan Notifikasi WhatsApp (WA Notification Settings)
-// ============================================================
 // Disimpan di tabel `system_config` (key = 'wa_notification_settings')
 // sebagai JSON -> tidak perlu menambah kolom/tabel baru.
 //
@@ -8,7 +6,6 @@
 //   - toggle pengumuman otomatis per zona (Fase 2)
 //   - toggle kirim otomatis ke grup WA per zona (Fase 3)
 //   - pengaturan anti-ban nomor bot (Fase 3)
-// ============================================================
 
 const SETTINGS_KEY = 'wa_notification_settings';
 
@@ -17,9 +14,7 @@ const SETTINGS_KEY = 'wa_notification_settings';
  * pernah disimpan, jadi harus aman (tidak mengirim apa pun tanpa sengaja).
  */
 const DEFAULT_SETTINGS = {
-    // ============================================================
     // MASTER SWITCH
-    // ============================================================
     // system_enabled = false ->
     //   * tidak ada pesan yang dikirim otomatis ke grup WA
     //   * tidak ada pengumuman otomatis ke user zona
@@ -29,16 +24,14 @@ const DEFAULT_SETTINGS = {
     // system_enabled = true -> semua kanal aktif (sesuai zonanya)
     system_enabled: true,
 
-    // ============================================================
     // SWITCH KONEKSI BOT
-    // ============================================================
     // bot_enabled = false -> bot WhatsApp DISPUTUS (tidak ada koneksi
     // ke WhatsApp sama sekali). Aman kalau bot tidak dipakai sementara
     // (mengurangi jejak & risiko banned). Sesi yang sudah pair tetap
     // tersimpan, jadi tinggal dinyalakan lagi.
     bot_enabled: true,
 
-    // --- Pengumuman otomatis ke user zona (Fase 2) ---
+    // Pengumuman otomatis ke user zona (Fase 2)
     // true  -> setiap upload invoice PDF membuat pengumuman untuk zonanya
     // false -> tidak ada pengumuman otomatis (hanya pesan WA manual)
     announce_enabled: true,
@@ -46,7 +39,7 @@ const DEFAULT_SETTINGS = {
     // pengumuman otomatis. Key = zona_id (string).
     announce_zonas: {},
 
-    // --- Kirim otomatis ke grup WhatsApp (Fase 3) ---
+    // Kirim otomatis ke grup WhatsApp (Fase 3)
     // default false: harus dinyalakan manual per zona lewat dashboard
     auto_send_enabled: false,
     auto_send_zonas: {},
@@ -55,7 +48,7 @@ const DEFAULT_SETTINGS = {
     // 0 = langsung kirim (tidak disarankan).
     auto_send_delay_ms: 60000,
 
-    // --- Guard anti-ban nomor bot ---
+    // Guard anti-ban nomor bot
     antiban: {
         enabled: true,
         // Jeda acak antar pesan (ms)

@@ -1173,9 +1173,7 @@
     </div>
 
     <script>
-        // ============================================================
         // NAVIGATION FUNCTIONS
-        // ============================================================
         function goBack() {
             // Try to go back to previous page, otherwise go to dashboard
             if (document.referrer && document.referrer.includes(window.location.origin)) {
@@ -1185,9 +1183,7 @@
             }
         }
 
-        // ============================================================
         // DARK MODE TOGGLE
-        // ============================================================
         function toggleDarkMode() {
             const isDarkMode = localStorage.getItem('dark_mode_enabled') === 'true';
             const newState = !isDarkMode;
@@ -1214,9 +1210,7 @@
             loadStats();
         });
 
-        // ============================================================
         // AUDIT LOGS FUNCTIONALITY
-        // ============================================================
         // Configuration
         const API_BASE = '/api';
         let currentPage = 1;

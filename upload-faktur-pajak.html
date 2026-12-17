@@ -626,9 +626,7 @@
             validating.style.display = 'block';
             filesList.style.display = 'none';
 
-            // ============================================================
             // PERF (Fase 2.1): validasi faktur BATCH
-            // ============================================================
             // Sebelumnya: 2 request per file (check-faktur + check-file)
             // Sekarang: 1 request per 100 file. Data path sudah ikut di
             // response sehingga cek duplikat tidak butuh request tambahan.
@@ -844,9 +842,7 @@
                 return;
             }
 
-            // ============================================================
             // NOTICE: Faktur Pajak untuk invoice NON PPN
-            // ============================================================
             // Faktur pajak hanya file wajib untuk invoice PPN. Kalau invoice
             // NON PPN ikut di-upload, catatan faktur pajak tidak termasuk
             // file wajib -> sebelumnya membuat invoice terlihat "lengkap"
@@ -870,9 +866,7 @@
             let successCount = 0;
             let failedFiles = [];
 
-            // ============================================================
             // PERF (Fase 0.5): upload dengan batas konkurensi 5
-            // ============================================================
             const UPLOAD_CONCURRENCY = 5;
             let cursor = 0;
 

@@ -17,9 +17,7 @@ function initializeSupabase(supabaseClient, jwtSecret) {
     JWT_SECRET = jwtSecret;
 }
 
-// ============================================================
 // MIDDLEWARE (Local definitions to avoid circular dependency)
-// ============================================================
 
 /**
  * Authentication Middleware
@@ -94,9 +92,7 @@ function authorizeRole(...allowedRoles) {
     };
 }
 
-// ============================================================
 // VEHICLES ENDPOINTS
-// ============================================================
 
 /**
  * GET /api/fleet/vehicles - List all vehicles
@@ -282,9 +278,7 @@ router.put('/vehicles/:id', authenticateToken, authorizeRole('super_admin', 'mod
     }
 });
 
-// ============================================================
 // VEHICLE DOCUMENTS ENDPOINTS
-// ============================================================
 
 /**
  * GET /api/fleet/documents/expiring - Get documents expiring within X days
@@ -484,9 +478,7 @@ router.delete('/documents/:id', authenticateToken, authorizeRole('super_admin', 
     }
 });
 
-// ============================================================
 // VEHICLE MAINTENANCE ENDPOINTS
-// ============================================================
 
 /**
  * GET /api/fleet/maintenance/:vehicleId - Get maintenance history for vehicle
@@ -640,9 +632,7 @@ router.delete('/maintenance/:id', authenticateToken, authorizeRole('super_admin'
     }
 });
 
-// ============================================================
 // HELPER FUNCTIONS
-// ============================================================
 
 function calculateDocumentStatus(documents) {
     return (documents || []).map(doc => {

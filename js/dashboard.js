@@ -1,7 +1,5 @@
-// ============================================================
 // Dashboard Logic — v2.0 (JWT + Backend API)
 // Replaces direct Supabase/Drive calls
-// ============================================================
 
 // Global HTML escape helper (XSS mitigation) - idempotent
 window.escapeHtml = window.escapeHtml || function (str) {
@@ -61,7 +59,7 @@ function normalizeNoticeDetails(details) {
     return items;
 }
 
-// ---- Show Notification Detail Modal ----
+// Show Notification Detail Modal
 function showNotifDetail(event, header, details, id = null) {
     if (event) event.stopPropagation(); // Prevent marking notification as read
 
@@ -123,7 +121,7 @@ function showNotifDetail(event, header, details, id = null) {
     });
 }
 
-// ---- Toggle Inline Notification Detail Box ----
+// Toggle Inline Notification Detail Box
 function toggleInlineDetail(event, id) {
     if (event) event.stopPropagation();
     const box = document.getElementById(`detail-box-${id}`);
@@ -132,11 +130,11 @@ function toggleInlineDetail(event, id) {
     }
 }
 
-// ---- Initial Dashboard Loading State ----
+// Initial Dashboard Loading State
 // Keep one loader over the dashboard while the archive list, cards, and chart
 // are all being prepared. The archive list has its own loader for refreshes,
 // so this one uses a separate ID and is only removed after initial rendering.
-// ---- Initialize Dashboard ----
+// Initialize Dashboard
 document.addEventListener('DOMContentLoaded', async () => {
     
     const user = await initAuth();
@@ -177,7 +175,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     try {
     
-    // ===== PERFORMANCE TIMING FOR DASHBOARD INIT =====
+    // PERFORMANCE TIMING FOR DASHBOARD INIT
     const initStart = performance.now();
     const timers = {};
     
@@ -365,7 +363,7 @@ window.readUpdateNotice = function (id) {
 };
 
 
-// ---- Set Current Date & Time-based Greeting ----
+// Set Current Date & Time-based Greeting
 function setCurrentDate() {
     const now = new Date();
 
@@ -440,7 +438,7 @@ function setCurrentDate() {
     }
 }
 
-// ---- Load Zonas from API ----
+// Load Zonas from API
 async function loadZonas() {
     try {
         const { zonas } = await API.get('/api/zonas');
@@ -452,7 +450,7 @@ async function loadZonas() {
     }
 }
 
-// ---- Populate Filter Dropdowns ----
+// Populate Filter Dropdowns
 function populateFilters() {
     // Zona dropdown (only for super admin)
     const zonaSelect = document.getElementById('filter-zona');
@@ -527,7 +525,7 @@ function populateFilters() {
     }
 }
 
-// ---- Load Archives from Backend API ----
+// Load Archives from Backend API
 async function loadArchives(append = false) {
     if (isFetching || (append && !hasMoreData)) return;
 
@@ -662,7 +660,7 @@ async function loadSyncStatuses() {
     }
 }
 
-// ---- Populate Toko Filter based on selected Zona ----
+// Populate Toko Filter based on selected Zona
 async function populateTokoFilter() {
     const tokoSelect = document.getElementById('filter-toko');
     const zonaSelect = document.getElementById('filter-zona');
@@ -708,7 +706,7 @@ async function populateTokoFilter() {
     }
 }
 
-// ---- Update Stats ----
+// Update Stats
 // Flag: apakah stat-invoice sudah diset dari Alist (sumber otoritatif)
 let _alistInvoiceLoaded = false;
 
@@ -730,12 +728,12 @@ async function updateStats(res = {}) {
     }
 }
 
-// ---- Apply Filters ----
+// Apply Filters
 function applyFilters() {
     loadArchives(false);
 }
 
-// ---- Scan Missing Files (Admin Only) ----
+// Scan Missing Files (Admin Only)
 async function scanMissingFiles() {
     if (!isSuperAdmin() && !(currentUser?.role === 'moderator')) {
         Toast.error('Akses ditolak');
@@ -768,7 +766,7 @@ async function scanMissingFiles() {
     }
 }
 
-// ---- Export CSV ----
+// Export CSV
 function exportCSV() {
     if (filteredArchives.length === 0) {
         Toast.warning('Tidak ada data untuk diexport.');
@@ -798,7 +796,7 @@ function exportCSV() {
     document.body.removeChild(link);
 }
 
-// ---- Toggle Recycle Bin ----
+// Toggle Recycle Bin
 function toggleRecycleBin() {
     const btn = document.getElementById('btn-recycle-bin');
     if (viewMode === 'active') {
@@ -815,7 +813,7 @@ function toggleRecycleBin() {
     loadArchives();
 }
 
-// ---- Setup Infinite Scroll ----
+// Setup Infinite Scroll
 function setupIntersectionObserver() {
     const observer = new IntersectionObserver((entries) => {
         if (entries[0].isIntersecting && hasMoreData && !isFetching) {
@@ -831,7 +829,7 @@ function setupIntersectionObserver() {
     if (sentinel) observer.observe(sentinel);
 }
 
-// ---- Notification System ----
+// Notification System
 let notifData = [];
 
 window.toggleNotifMenu = function () {
@@ -883,7 +881,7 @@ function renderNotifications() {
         if (n.type === 'success') iconColor = 'text-emerald-500';
         if (n.type === 'warning') iconColor = 'text-amber-500';
 
-        // --- SPECIAL UI: Maintenance Completion ---
+        // SPECIAL UI: Maintenance Completion
         if (n.title.includes('Perbaikan Selesai')) {
             const lines = String(n.message || '').split('\n').map(line => line.trim()).filter(Boolean);
             const header = lines.shift() || 'Sistem kembali online';
@@ -914,7 +912,7 @@ function renderNotifications() {
             `;
         }
 
-        // --- Standard UI ---
+        // Standard UI
         return `
             <div class="flex items-start gap-3 px-4 py-3 rounded-xl ${unreadClass} hover:bg-gray-50 transition-all group cursor-default">
                 <div class="mt-0.5 w-2 h-2 rounded-full ${iconColor} bg-current shrink-0 ${dotClass}"></div>
@@ -979,7 +977,7 @@ setInterval(() => {
     loadNotifications();
 }, 60000);
 
-// ---- Render Table ----
+// Render Table
 function renderTable() {
     
     
@@ -1266,7 +1264,7 @@ function syncStatusBadge(storagePath) {
     return `<span title="Primary: ${primaryOk ? 'terverifikasi' : 'belum'} | Cadangan: ${backupOk ? 'terverifikasi' : 'belum'}${status.lastError ? ` | ${status.lastError}` : ''}" class="inline-block mt-1 px-1.5 py-0.5 rounded-md border ${color} text-[8px] font-black uppercase tracking-wider">${label}</span>`;
 }
 
-// ---- Pagination ----
+// Pagination
 function nextPage() {
     if (currentPage < totalPages) {
         currentPage++;
@@ -1281,7 +1279,7 @@ function prevPage() {
     }
 }
 
-// ---- Reset Filters ----
+// Reset Filters
 function resetFilters() {
     const searchMobile = document.getElementById('search-input-mobile');
     if (searchMobile) searchMobile.value = '';
@@ -1314,7 +1312,7 @@ function resetFilters() {
     loadArchives();
 }
 
-// ---- Quick Date Filters ----
+// Quick Date Filters
 function applyQuickFilter(filterType, event) {
     const today = new Date();
     const dateStart = document.getElementById('filter-date-start');
@@ -1410,7 +1408,7 @@ function acknowledgeFile(fileId) {
     }
 }
 
-// ---- Dispute (Sanggah) System ----
+// Dispute (Sanggah) System
 let _disputeFileId = null;
 let _disputeFileName = null;
 
@@ -1471,7 +1469,7 @@ async function submitDispute() {
     }
 }
 
-// ---- Bug Report System ----
+// Bug Report System
 let _bugFile = null;
 
 function openBugModal() {
@@ -1491,7 +1489,7 @@ function closeBugModal() {
     if (modal) modal.classList.add('hidden');
 }
 
-// ---- Bug History for Admin Zona ----
+// Bug History for Admin Zona
 function openBugHistoryModal() {
     const modal = document.getElementById('bug-history-modal');
     if (modal) {
@@ -1644,7 +1642,7 @@ async function submitBugReport() {
     }
 }
 
-// ---- Preview via PDF.js ----
+// Preview via PDF.js
 let previewFileId = null;
 
 function handlePreviewLoaded() {
@@ -1753,7 +1751,7 @@ async function sendBroadcast() {
     }
 }
 
-// ---- Broadcast Management (Super Admin) ----
+// Broadcast Management (Super Admin)
 async function openManageBroadcasts() {
     const modal = document.getElementById('broadcast-manage-modal');
     const list = document.getElementById('broadcast-list');
@@ -1813,7 +1811,7 @@ async function deleteBroadcast(id) {
     );
 }
 
-// ---- Storage Stats ----
+// Storage Stats
 async function loadStorageStats() {
     try {
         // OPTIMIZATION: Parallelize all 3 API calls instead of sequential
@@ -1907,7 +1905,7 @@ async function loadStorageStats() {
 
 
 
-// ---- Soft Delete / Hard Delete (Super Admin) ----
+// Soft Delete / Hard Delete (Super Admin)
 async function deleteArchive(id, fileName, isHardDelete = false) {
     const msg = isHardDelete
         ? `Apakah Anda yakin ingin MENGHAPUS PERMANEN "${fileName}"? Tindakan ini tidak dapat dibatalkan.`
@@ -1933,7 +1931,7 @@ async function deleteArchive(id, fileName, isHardDelete = false) {
     );
 }
 
-// ---- Restore Archive ----
+// Restore Archive
 function toggleAnomalyFilter() {
     isAnomalyFilterActive = !isAnomalyFilterActive;
     const btn = document.getElementById('btn-filter-anomaly');
@@ -1964,7 +1962,7 @@ async function restoreArchive(id, fileName) {
     );
 }
 
-// ---- Event Listeners ----
+// Event Listeners
 function setupEventListeners() {
     // Filters
     ['filter-category', 'filter-tipe', 'filter-zona', 'filter-toko', 'filter-date-start', 'filter-date-end'].forEach(id => {
@@ -2036,7 +2034,7 @@ function setupEventListeners() {
 
 document.addEventListener('DOMContentLoaded', setupEventListeners);
 
-// ---- Back to Top Button ----
+// Back to Top Button
 function initBackToTopButton() {
     // Create button
     const backToTopBtn = document.createElement('button');
@@ -2334,9 +2332,7 @@ async function bulkDeleteSelected() {
     );
 }
 
-// ============================================================
 // REQUEST TIKET (MODAL LOGIC)
-// ============================================================
 
 function openRequestModal() {
     const modal = document.getElementById('request-modal');
@@ -2445,7 +2441,7 @@ function closeRequestHistoryModal() {
     if (modal) modal.classList.add('hidden');
 }
 
-// ---- Maintenance Mode ----
+// Maintenance Mode
 async function loadMaintenanceStatus() {
     try {
         const sys = await API.get('/api/system/maintenance');
@@ -2551,7 +2547,7 @@ async function toggleMaintenance() {
     }
 }
 
-// ---- Search Synchronization ----
+// Search Synchronization
 function syncSearch(value) {
     const dashboardSearch = document.getElementById('dashboard-search-input');
 
@@ -2563,9 +2559,7 @@ function syncSearch(value) {
     loadArchives();
 }
 
-// ============================================================
 // HELPER FUNCTIONS - Labels & Metadata
-// ============================================================
 
 /**
  * Get combined display labels for file category + PPN type
@@ -2681,25 +2675,19 @@ function extractNominalFromFilename(filename) {
     return null;
 }
 
-// ============================================================
 // File Detail View Function
-// ============================================================
 function openFileDetail(fileId) {
     window.location.href = `/file-detail?id=${fileId}`;
 }
 
 
-// ============================================
 // INVOICE LIST FUNCTIONS - Migrated from invoice-list.js
-// ============================================
 
 const INVOICE_PAGE_SIZE = 20;
 let invoiceCurrentPage = 1;
 let invoiceTotalCount = 0;
 
-// ============================================
 // SUMBER TUNGGU: hitung status file, filter, & sort
-// ============================================
 // Modul bersama js/invoice-table-utils.js (juga dipakai unit test).
 // Fallback kecil di bawah hanya dipakai bila file util belum ter-deploy
 // (mis. sebagian user masih cache lama) - agar halaman tidak pernah error.
@@ -2725,9 +2713,7 @@ function countInvoiceFiles(inv) {
     };
 }
 
-// ============================================
 // MODE LOKAL: dataset lengkap di memory -> sort & paginate tanpa server
-// ============================================
 // Setelah user menekan "Terapkan", dataset hasil filter disimpan di
 // memory. Klik sort lalu diurutkan di browser (INSTANT, tanpa request),
 // seperti halaman admin zona.
@@ -2780,9 +2766,7 @@ async function fetchAllRowsCompat(fetchPage, totalCount) {
     return rows;
 }
 
-// ============================================
 // Track currently active filters for pagination
-// ============================================
 let activeInvoiceFilters = {
     status: '',
     toko: '',
@@ -2794,9 +2778,7 @@ let activeInvoiceFilters = {
     sort_order: 'desc'          // NEW: Track sort direction
 };
 
-// ============================================
 // NEW FLOW: Filter State & Background Scanning
-// ============================================
 let invoiceFilterState = {
     hasFiltered: false, // Whether user has applied filter
     year: '',
@@ -2899,10 +2881,8 @@ async function loadMonitoringStats() {
 
 async function loadInvoicesInDashboard(page = 1) {
     try {
-        // ============================================================
         // MODE LOKAL: dataset sudah lengkap di memory (setelah "Terapkan")
         // -> sort & paginate di browser, TANPA request ke server (INSTANT)
-        // ============================================================
         if (dashboardDataset && dashboardRows) {
             const rows = getSortedDashboardRows();
             const pageRows = InvoiceTable
@@ -3024,9 +3004,7 @@ async function renderInvoiceTable(invoices) {
         return;
     }
     
-    // ============================================================
     // PERF (fix N+1): render langsung dari data list
-    // ============================================================
     // SEBELUMNYA: setiap baris memicu 2-3 request /api/invoice/check-file
     // (40-60 request + scan R2 + update DB per halaman) sehingga tabel
     // lama muncul ("Memeriksa ketersediaan file...").
@@ -3035,12 +3013,10 @@ async function renderInvoiceTable(invoices) {
     // Sumber kebenaran tetap sama: invoice_file_list (path) + files_uploaded_count.
     
     const allInvoicesWithStatus = invoices.map((inv) => {
-        // ============================================================
         // Status file dihitung dari kolom path - SUMBER YANG SAMA dengan
         // tombol download. Sebelumnya badge x/y memakai files_uploaded_count
         // (kolom cache) sementara tombol memakai kolom path -> keduanya
         // bisa berbeda sehingga user melihat "3/3" tapi tombolnya cuma 2.
-        // ============================================================
         // Hitungan kini memakai modul bersama (js/invoice-table-utils.js)
         // yang sama dipakai filter status & sort - satu sumber, tidak
         // bisa lagi berbeda antar tempat.
@@ -3572,9 +3548,7 @@ async function combinePDF(faktur) {
     }
 }
 
-// ============================================================
 // PERF: cache opsi filter di browser (30 menit)
-// ============================================================
 const INVOICE_FILTER_OPTIONS_CACHE_TTL = 30 * 60 * 1000;
 
 /**
@@ -3884,9 +3858,7 @@ function resetInvoiceStatsToZero() {
 }
 
 // Initialize dashboard stats and empty state (but DON'T auto-load data)
-// ============================================
 // DELETE INVOICE
-// ============================================
 function toggleActionMenu(event, faktur, invoiceId) {
     event.stopPropagation();
     
@@ -4300,9 +4272,7 @@ async function deleteInvoice(faktur, invoiceId) {
     });
 }
 
-// ============================================
 // CUSTOM CONFIRMATION MODAL
-// ============================================
 let confirmationCallback = null;
 
 function showConfirmation(title, message, callback) {
@@ -4325,9 +4295,7 @@ function executeConfirmation() {
     closeConfirmation();
 }
 
-// ============================================
 // INVOICE FILTER FUNCTIONS
-// ============================================
 
 async function applyInvoiceFilters() {
     try {
@@ -4412,7 +4380,6 @@ async function applyInvoiceFilters() {
             sort_order: 'desc'
         };
         
-        // ============================================================
         // Ambil dataset LENGKAP hasil filter (bukan hanya 1 halaman).
         // Dataset ini disimpan di memory -> sort & navigasi halaman
         // berikutnya berjalan di browser (INSTANT, tanpa request),
@@ -4423,7 +4390,6 @@ async function applyInvoiceFilters() {
         // LANGKAH 2: kalau jumlahnya wajar (<= LOCAL_DATASET_LIMIT) ambil
         //            seluruhnya (mode lokal). Kalau terlalu banyak, tetap
         //            pakai mode server (1 halaman, sort di backend).
-        // ============================================================
         params.append('limit', 1);
         params.append('offset', 0);
         invoiceCurrentPage = 1;  // Reset to page 1 when applying filters
@@ -4582,9 +4548,7 @@ async function applyInvoiceFilters() {
     }
 }
 
-// ============================================
 // Update Total Nominal Display
-// ============================================
 function updateTotalNominalDisplay(invoices) {
     const totalDisplay = document.getElementById('totalNominalDisplay');
     if (!totalDisplay) return;
@@ -5179,9 +5143,7 @@ window.resetInvoiceDashboardState = function () {
     dashboardSort = { field: 'tanggal', direction: 'desc' };
 };
 
-// ============================================
 // SORT TABEL INVOICE
-// ============================================
 // Pengganti window.sortTable lama yang ada di dashboard.html.
 // Versi lama melakukan REQUEST KE SERVER setiap klik sort (lambat) dan
 // punya copy-paste logika badge sendiri (badge bisa berubah setelah sort,
@@ -5317,9 +5279,7 @@ function previousInvoicePage() {
 
 
 
-// ========================================
 // MONTH-FIRST FILTER LOGIC
-// ========================================
 
 // Disable all filter dropdowns except month
 function disableFiltersExceptMonth() {

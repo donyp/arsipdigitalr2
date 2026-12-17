@@ -644,9 +644,7 @@ window.addEventListener('pageshow', function (event) {
     }
 });
 
-// ============================================================
 // HEADER PROFILE PILL + DROPDOWN + VIEW PROFILE MODAL (MODERATOR & SUPER ADMIN)
-// ============================================================
 function initHeaderProfileWidget() {
     const wrap = document.getElementById('header-profile-wrap');
     const pill = document.getElementById('header-profile-pill');

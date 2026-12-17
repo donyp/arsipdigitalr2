@@ -1,6 +1,4 @@
-// ============================================================
 // SPA Router - Single Page App Navigation System
-// ============================================================
 
 class SPARouter {
     constructor() {
@@ -11,16 +9,12 @@ class SPARouter {
         this.pageLoadStart = Date.now(); // Track page load start time
         this.pendingPath = null;   // Navigasi yang diantrikan (klik saat halaman memuat)
 
-        // ============================================================
         // KILL SWITCH
-        // ============================================================
         // Set false -> semua navigasi kembali ke full page reload
         // (sidebar & konten di-load ulang seperti biasa)
         this.spaEnabled = true;
 
-        // ============================================================
         // DAFTAR HALAMAN SPA (whitelist)
-        // ============================================================
         // Hanya halaman yang:
         //   - punya sidebar yang SAMA (sidebar terlihat / tidak terlihat)
         //     -> kalau berbeda, pindah halaman = full reload (sidebar
@@ -112,9 +106,7 @@ class SPARouter {
         // sendiri -> akan membuat handler klik dobel)
         this.neverReloadScripts = ['spa-router.js'];
 
-        // ============================================================
         // SCRIPT YANG MENYATAKAN GLOBAL SAMA
-        // ============================================================
         // js/api.js & js/supabase.js sama-sama mendeklarasikan `const API`
         // (begitu juga CONFIG di config.js, Toast di utils.js).
         // Kalau script yang(global-nya sudah ada) dieksekusi lagi ->
@@ -131,9 +123,7 @@ class SPARouter {
             'auth.js': 'currentUser'
         };
 
-        // ============================================================
         // DAFTAR SCRIPT YANG SUDAH TERMUAT
-        // ============================================================
         // Disimpan di memori (bukan dibaca dari DOM) karena tag <script>
         // milik halaman berada DI DALAM #main-content -> element-nya
         // terhapus setiap kali konten ditukar, padahal global yang
@@ -145,9 +135,7 @@ class SPARouter {
         this.pageInitCallbacks = {};     // callback DOMContentLoaded per halaman (untuk re-run)
         this.executedInlinePaths = new Set(); // halaman yang inline-script-nya sudah pernah dijalankan
 
-        // ============================================================
         // ANIMASI PINDAH HALAMAN (SLIDE-UP)
-        // ============================================================
         // enabled:false -> animasi mati (kembali ke perilaku lama)
         // routes     : daftar route yang dianimasikan. null / kosong =
         //              SEMUA halaman menu di sidebar dianimasikan.
@@ -300,9 +288,7 @@ class SPARouter {
         this.isFirstLoad = false;
     }
 
-    // ============================================================
     // ANIMASI TRANSISI HALAMAN
-    // ============================================================
 
     /**
      * Inject CSS animasi sekali saja.
@@ -544,9 +530,7 @@ class SPARouter {
             return;
         }
 
-        // ============================================================
         // ACUAN PATH AKTIF + HIGHLIGHT PINDAH SEGERA
-        // ============================================================
         // window.__spaTargetPath = path tujuan navigasi. Semua pihak
         // (router, init halaman yang memanggil loadSidebar, dropdown)
         // memakai acuan yang sama -> highlight tidak pernah semphit
@@ -642,9 +626,7 @@ class SPARouter {
             // di css/color-vars.css tidak ikut jalan (tidak dobel).
             mainContent.setAttribute('data-spa-nav', '1');
 
-            // ============================================================
             // Terapkan LAYOUT halaman tujuan
-            // ============================================================
             // Tiap halaman punya gaya shell sendiri (mis. halaman flex
             // vs halaman dengan margin-left 16rem). Tanpa ini, konten
             // halaman baru tampil dengan gaya halaman SEBELUMNYA ->
@@ -693,9 +675,7 @@ class SPARouter {
                 }
             }
 
-            // ============================================================
             // NETRALKAN UTILITY TAILWIND MILIK SHELL DASHBOARD
-            // ============================================================
             // dashboard.html memuat Tailwind CDN. Style-nya tetap hidup di
             // <head> saat navigasi SPA, padahal halaman tujuan TIDAK memuat
             // Tailwind pada full page load. Utility `.container{width:100%}`
@@ -742,9 +722,7 @@ class SPARouter {
             // supaya halaman tidak terlihat "melompat" setelah animasi.
             try { window.scrollTo(0, 0); } catch (e) { /* abaikan */ }
 
-            // ============================================================
             // URL BARU DIUBAH SEGERA SETELAH KONTEN TERTUKAR
-            // ============================================================
             // URL (address bar) diperbarui seketika setelah konten ditukar,
             // BUKAN di akhir loadPage. Sebelumnya pushState dipanggil paling
             // akhir (setelah semua init + jeda 200ms/400ms) sehingga URL
@@ -775,9 +753,7 @@ class SPARouter {
                 this.resetPageTransition(mainContent);
             }
 
-            // ============================================================
             // HEADER UNIFIED
-            // ============================================================
             // Header dibuat sebagai sibling #app di body (DI LUAR
             // #main-content) -> tidak ikut tertukar saat konten
             // ditukar, sehingga header greeting dashboard tetap nongket
@@ -851,9 +827,7 @@ class SPARouter {
                 }
             });
 
-            // ============================================================
             // SIDEBAR TIDAK BOLEH DI-RENDER ULANG SAAT NAVIGASI SPA
-            // ============================================================
             // Sidebar milik dokumen ini (menetap). Kalau script halaman
             // tujuan memanggil initSidebar()/loadSidebar(), sidebar akan
             // dibangun ulang -> elemen <a> yang SEDANG diklik diganti ->
@@ -869,9 +843,7 @@ class SPARouter {
             window.initSidebar = sidebarStub;
             window.loadSidebar = sidebarStub;
 
-            // ============================================================
             // CAPTURE DOMContentLoaded LISTENER (untuk page init)
-            // ============================================================
             // Banyak halaman (users, tokos, zonas, upload-excel, kendaraan,
             // dll) menjalankan init-nya di dalam
             // document.addEventListener('DOMContentLoaded', ...). Saat
@@ -1048,10 +1020,8 @@ class SPARouter {
                 window.updateSidebarActiveState(path);
             }
 
-            // ============================================================
             // (URL + currentPage sudah diperbarui tepat setelah konten
             //  ditukar di atas — tidak perlu pushState di sini lagi)
-            // ============================================================
 
             // Acuan path aktif: kalau ada navigasi yang diantrikan, tunggu
             // tujuan berikutnya (biar highlight tidak semphit balik ke
@@ -1112,9 +1082,7 @@ class SPARouter {
                 this.isFirstLoad = false;
             }
         } catch (error) {
-            // ============================================================
             // FALLBACK AMAN
-            // ============================================================
             // Kalau navigasi SPA gagal (mis. script halaman error),
             // jangan tampilkan halaman kosong/error - muat ulang halaman
             // secara penuh supaya user selalu dapat halaman yang utuh.
@@ -1141,9 +1109,7 @@ class SPARouter {
         } finally {
             this.isLoading = false;
 
-            // ============================================================
             // JALANKAN NAVIGASI YANG DIANTRIKAN (klik terakhir yang menang)
-            // ============================================================
             // Dijalankan SETELAH isLoading=false. Kalau dijalankan lebih
             // awal, navigate() masih melihat isLoading=true -> diantrikan
             // ulang -> klik terakhir hilang (halaman tidak pindah).
@@ -1412,9 +1378,7 @@ class SPARouter {
             });
         }
 
-        // ============================================================
         // SIDEBAR: JANGAN render ulang saat pindah route
-        // ============================================================
         // Sidebar tetap persis sama (tidak berkedip). Yang berubah hanya
         // item aktifnya. Kalau sidebar belum pernah dirender (mis. halaman
         // tanpa sidebar), skip.

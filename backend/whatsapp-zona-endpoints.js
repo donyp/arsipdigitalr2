@@ -56,9 +56,7 @@ function applyAntiBanConfig(antibanCfg) {
 function registerZonaEndpoints(app, supabase, createAuth) {
     initializeZonaEndpoints(supabase);
 
-    // ====================================================================
     // GET: Zona WhatsApp Group - Get all zona groups or specific zona
-    // ====================================================================
     app.get('/api/whatsapp/zona-groups', createAuth(), async (req, res) => {
         try {
             // Admin only
@@ -88,9 +86,7 @@ function registerZonaEndpoints(app, supabase, createAuth) {
         }
     });
 
-    // ====================================================================
     // POST: Set Zona WhatsApp Group - Configure group for zona
-    // ====================================================================
     app.post('/api/whatsapp/zona-groups', createAuth(), async (req, res) => {
         try {
             // Admin only
@@ -142,9 +138,7 @@ function registerZonaEndpoints(app, supabase, createAuth) {
         }
     });
 
-    // ====================================================================
     // DELETE: Remove Zona WhatsApp Group
-    // ====================================================================
     app.delete('/api/whatsapp/zona-groups/:zona_id', createAuth(), async (req, res) => {
         try {
             if (req.user?.role !== 'super_admin') {
@@ -169,9 +163,7 @@ function registerZonaEndpoints(app, supabase, createAuth) {
         }
     });
 
-    // ====================================================================
     // POST: Send Message to Zona Group - Manual send with optional zona selection
-    // ====================================================================
     app.post('/api/whatsapp/send-to-zona', createAuth(), async (req, res) => {
         try {
             if (!waService?.isReady()) {
@@ -227,9 +219,7 @@ function registerZonaEndpoints(app, supabase, createAuth) {
         }
     });
 
-    // ====================================================================
     // POST: Auto-Send on Invoice Upload
-    // ====================================================================
     // DINONAKTIFKAN: endpoint lama ini mengirim pesan "Invoice Baru" (bukan
     // format notifikasi upload) ke grup zona. sekarang alurnya:
     //   upload -> createInvoiceNotifications() -> wa-auto-dispatch (pesan
@@ -244,9 +234,7 @@ function registerZonaEndpoints(app, supabase, createAuth) {
         });
     });
 
-    // ====================================================================
     // GET: Zona Message History - Get sent messages for zona
-    // ====================================================================
     app.get('/api/whatsapp/zona-messages/:zona_id', createAuth(), async (req, res) => {
         try {
             const { zona_id } = req.params;
@@ -279,9 +267,7 @@ function registerZonaEndpoints(app, supabase, createAuth) {
         }
     });
 
-    // ====================================================================
     // POST: Get Pending Notifications (for whatsapp-messages.html)
-    // ====================================================================
     app.get('/api/whatsapp/pending-zona-messages', createAuth(), async (req, res) => {
         try {
             let query = supabase
@@ -317,9 +303,7 @@ function registerZonaEndpoints(app, supabase, createAuth) {
         }
     });
 
-    // ====================================================================
     // POST: Mark Message as Sent
-    // ====================================================================
     app.post('/api/whatsapp/mark-sent', createAuth(), async (req, res) => {
         try {
             const { message_id } = req.body;
@@ -344,9 +328,7 @@ function registerZonaEndpoints(app, supabase, createAuth) {
         }
     });
 
-    // ====================================================================
     // DELETE: Delete Pending Message
-    // ====================================================================
     app.delete('/api/whatsapp/zona-message/:message_id', createAuth(), async (req, res) => {
         try {
             const { message_id } = req.params;

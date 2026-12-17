@@ -254,9 +254,7 @@ window.uploadExcelFile = async function() {
     }
 };
 
-// ============================================
 // Load Invoices Function
-// ============================================
 let currentPage = 1;
 const PAGE_SIZE = 20;
 const ITEMS_PER_PAGE = 25; // client-side page size for filtered list (fix: previously undefined)
@@ -452,9 +450,7 @@ function viewInvoiceDetail(invoiceId) {
     alert('Detail invoice akan ditampilkan di modal (soon)');
 }
 
-// ============================================
 // PDF Upload Modal Functions
-// ============================================
 function openPdfUploadModal(faktur) {
     const modal = document.getElementById('pdfUploadModal');
     if (!modal) {
@@ -632,9 +628,7 @@ if (document.readyState === 'loading') {
     })();
 }
 
-// ============================================
 // Success Popup Function
-// ============================================
 function showSuccessPopup(processed, duplicates) {
     // Create popup overlay
     const overlay = document.createElement('div');
@@ -797,9 +791,7 @@ function showSuccessPopup(processed, duplicates) {
     }, 5000);
 }
 
-// ============================================
 // Clear Test Data Function
-// ============================================
 window.clearTestData = async function() {
     if (!confirm('⚠️ PERINGATAN!\n\nIni akan menghapus SEMUA data test invoice.\nAksi tidak bisa diundo!\n\nLanjutkan?')) {
         return;
@@ -853,9 +845,7 @@ setTimeout(() => {
 }, 200);
 
 
-// ============================================
 // Loading Overlay Functions
-// ============================================
 window.showLoadingOverlay = function(message = 'Sedang Upload PDF') {
     const overlay = document.getElementById('loadingOverlay');
     if (overlay) {
@@ -871,9 +861,7 @@ window.hideLoadingOverlay = function() {
     }
 };
 
-// ============================================
 // Format Rupiah Currency
-// ============================================
 function formatRupiah(amount) {
     if (!amount || isNaN(amount)) return 'Rp 0';
     return new Intl.NumberFormat('id-ID', {
@@ -884,9 +872,7 @@ function formatRupiah(amount) {
     }).format(amount);
 }
 
-// ============================================
 // Populate Toko Dropdown from Zone or Database
-// ============================================
 async function populateTokoDropdown() {
     const tokoSelect = document.getElementById('filterToko');
     if (!tokoSelect) {
@@ -967,9 +953,7 @@ async function populateTokoDropdown() {
     }
 }
 
-// ============================================
 // Populate Year and Month Dropdowns from Database
-// ============================================
 async function populateYearDropdown() {
     const yearSelect = document.getElementById('filterYear');
     if (!yearSelect) {
@@ -1077,9 +1061,7 @@ async function populateMonthDropdown() {
     }
 }
 
-// ============================================
 // Update Filter Total
-// ============================================
 async function updateFilterTotal() {
     try {
         // Get all visible rows
@@ -1105,9 +1087,7 @@ async function updateFilterTotal() {
     }
 }
 
-// ============================================
 // Setup Filter Event Listeners
-// ============================================
 document.addEventListener('DOMContentLoaded', async () => {
 
     // Wait a bit for currentUser to be available
@@ -1286,9 +1266,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 });
 
-// ============================================
 // Pagination with Fade Animation
-// ============================================
 window.goToNextPage = async function() {
     const maxPage = Math.ceil(allInvoices.length / ITEMS_PER_PAGE) - 1;
     if (invoiceCurrentPage < maxPage) {
@@ -1342,9 +1320,7 @@ setTimeout(() => {
 }, 500);
 
 
-// ============================================
 // Auto-scroll table to show full text on truncation
-// ============================================
 window.autoScrollTableForTruncation = function() {
     const tableContainer = document.querySelector('.table-container');
     const rows = document.querySelectorAll('#invoiceTableBody tr');
@@ -1405,9 +1381,7 @@ window.renderInvoiceTable = function(...args) {
 };
 
 
-// ============================================
 // NEW: Download and Combine Functions
-// ============================================
 
 /**
  * Download individual file (invoice, bukti_bayar, or faktur_pajak)

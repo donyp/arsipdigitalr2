@@ -1,8 +1,6 @@
-// ============================================================
 // WhatsApp Invoice Notifications Handler
 // Generates per-invoice WhatsApp messages for zona groups
 // Format: [PPN/Pajak] [Konsumen] - Nominal
-// ============================================================
 
 const { createClient } = require('@supabase/supabase-js');
 
@@ -208,9 +206,7 @@ async function createInvoiceNotifications(invoices, moderatorId, batchId) {
             const zonaName = zonaMap[zId] || `Zona ${zId}`;
             const zonaKode = zonaKodeMap[zId] || zId; // Use zona kode (e.g., "01") or ID as fallback
 
-            // ============================================================
             // GABUNG dengan pesan pending zona ini (anti pesan ganda)
-            // ============================================================
             // Kalau zona ini masih punya pesan yang BELUM dikirim, invoice
             // baru untuk zona yang sama DIGABUNG ke pesan tsb (pesan di-
             // update), bukan membuat baris baru. Hasinya: selalu 1 pesan
@@ -310,9 +306,7 @@ async function createInvoiceNotifications(invoices, moderatorId, batchId) {
             }
         }
 
-        // ============================================================
         // PENGUMUMAN OTOMATIS per zona (Fase 2)
-        // ============================================================
         // Setelah pesan WA per zona siap, buat 1 pengumuman untuk zona tsb
         // supaya muncul di tombol "Pengumuman" dashboard admin zona.
         // Pengumuman scoped ke 1 zona (specific_zonas) -> tidak ada kebocoran
@@ -361,9 +355,7 @@ async function createInvoiceNotifications(invoices, moderatorId, batchId) {
             console.error('[WA-Invoice] Gagal membuat pengumuman otomatis:', annError.message);
         }
 
-        // ============================================================
         // KIRIM OTOMATIS ke grup WhatsApp zona (Fase 3)
-        // ============================================================
         // Kalau auto-send aktif untuk zona tsb + grupnya sudah dipetakan +
         // bot terhubung -> pesan langsung dikirim ke grup (lewat antrean
         // anti-ban). Kalau tidak, pesan tetap ada di halaman WA Messages
@@ -501,9 +493,7 @@ async function getAllInvoiceNotifications(moderatorId = null, status = null, vie
         // dibatasi ke zonanya saja (lihat filter di bawah) supaya tidak ada
         // kebocoran data antar zona.
 
-        // ============================================================
         // ISOLASI ZONA (anti kebocoran data antar zona)
-        // ============================================================
         // Admin Zona hanya boleh melihat pesan milik zonanya sendiri.
         // Moderator / Super Admin tetap melihat semua (operasional upload
         // memang lintas zona).

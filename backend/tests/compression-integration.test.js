@@ -82,9 +82,7 @@ console.log('\n' + '='.repeat(70));
 console.log('🧪 Compression Integration Test Suite - Realistic File Types');
 console.log('='.repeat(70));
 
-// ============================================
 // Test Suite: PDF-like files
-// ============================================
 console.log('\n📋 Test Group: PDF-like Files (Text-based, highly compressible)');
 console.log('-'.repeat(70));
 
@@ -115,9 +113,7 @@ asyncTest('PDF 10MB - Should compress with streaming', async () => {
     console.log(`   → Original: 10.00MB | Compressed: ${(result.compressed.length / 1024 / 1024).toFixed(2)}MB | Method: ${result.metadata.compressionMethod}`);
 });
 
-// ============================================
 // Test Suite: PNG-like files
-// ============================================
 console.log('\n📋 Test Group: PNG-like Files (Image data, moderately compressible)');
 console.log('-'.repeat(70));
 
@@ -138,9 +134,7 @@ asyncTest('PNG 10MB - Should compress', async () => {
     console.log(`   → Original: 10.00MB | Compressed: ${(result.compressed.length / 1024 / 1024).toFixed(2)}MB | Savings: ${result.metadata.spaceSavingsPercent}%`);
 });
 
-// ============================================
 // Test Suite: JPEG-like files
-// ============================================
 console.log('\n📋 Test Group: JPEG-like Files (Already compressed, low compressibility)');
 console.log('-'.repeat(70));
 
@@ -161,9 +155,7 @@ asyncTest('JPEG 10MB - Should compress (size threshold)', async () => {
     console.log(`   → Original: 10.00MB | Compressed: ${(result.compressed.length / 1024 / 1024).toFixed(2)}MB | Ratio: ${result.metadata.compressionRatio}%`);
 });
 
-// ============================================
 // Test Suite: Text files
-// ============================================
 console.log('\n📋 Test Group: Text Files (Highly compressible)');
 console.log('-'.repeat(70));
 
@@ -176,9 +168,7 @@ asyncTest('Text 1MB - Should compress (Type: ALWAYS)', async () => {
     console.log(`   → Original: 1.00MB | Compressed: ${(result.compressed.length / 1024 / 1024).toFixed(2)}MB | Ratio: ${result.metadata.compressionRatio}%`);
 });
 
-// ============================================
 // Test Suite: Compression + Decompression Cycle
-// ============================================
 console.log('\n📋 Test Group: Compression ↔ Decompression Cycle');
 console.log('-'.repeat(70));
 
@@ -211,9 +201,7 @@ asyncTest('Text Round-trip: Compress then decompress', async () => {
     console.log(`   → Integrity: ✓ | Hash Match: ${crypto.createHash('sha256').update(decompressResult.decompressed).digest('hex').substring(0, 8)} = ${crypto.createHash('sha256').update(originalData).digest('hex').substring(0, 8)}`);
 });
 
-// ============================================
 // Test Suite: Performance Metrics
-// ============================================
 console.log('\n📋 Test Group: Performance Metrics');
 console.log('-'.repeat(70));
 
@@ -241,9 +229,7 @@ asyncTest('Decompression Speed - PDF 5MB (measure time)', async () => {
     console.log(`   → 5MB PDF decompressed in ${elapsed}ms | Speed: ${speed}MB/s`);
 });
 
-// ============================================
 // Test Suite: Edge Cases
-// ============================================
 console.log('\n📋 Test Group: Edge Cases');
 console.log('-'.repeat(70));
 
@@ -271,9 +257,7 @@ asyncTest('ZIP Archive - Should not compress', async () => {
     console.log(`   → 20MB ZIP file: Skipped (TYPE_EXEMPT)`);
 });
 
-// ============================================
 // Summary Report
-// ============================================
 console.log('\n' + '='.repeat(70));
 console.log('📊 Test Summary');
 console.log('='.repeat(70));

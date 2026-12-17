@@ -130,7 +130,6 @@
         } else if (field === 'status') {
             const ai = countFiles(a);
             const bi = countFiles(b);
-            // ============================================================
             // Urutan kelengkapan file (penting: 2/2 LENGKAP harus tidak
             // tercampur dengan 2/3 yang BELUM lengkap)
             //
@@ -138,7 +137,6 @@
             //   3/3 -> 2/2 -> 2/3 -> 1/2 -> 1/3 -> 0/2 -> 0/3
             // Arah sebaliknya (asc) = kebalikannya:
             //   0/3 -> 0/2 -> 1/3 -> 1/2 -> 2/3 -> 2/2 -> 3/3
-            // ============================================================
             if (ai.isComplete !== bi.isComplete) {
                 // Belum lengkap di atas (untuk asc); dibalik otomatis di desc
                 result = ai.isComplete ? 1 : -1;

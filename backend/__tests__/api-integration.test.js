@@ -349,9 +349,7 @@ describe('API Integration Workflows', () => {
     });
 });
 
-// ============================================================
 // HELPER FUNCTIONS
-// ============================================================
 
 function generateValidToken(userId = 'test-user-123') {
     const jwt = require('jsonwebtoken');

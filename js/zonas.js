@@ -1,10 +1,8 @@
-// ============================================================
 // Zona Management Logic — v1.0 (JWT + Backend API)
-// ============================================================
 
 let zonas = [];
 
-// ---- Initialize Page ----
+// Initialize Page
 document.addEventListener('DOMContentLoaded', async () => {
     const user = await initAuth('super_admin');
     if (!user) return;
@@ -13,7 +11,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadZonas();
 });
 
-// ---- Load Zonas from API ----
+// Load Zonas from API
 async function loadZonas() {
     showLoading('main-content');
 
@@ -29,13 +27,13 @@ async function loadZonas() {
     }
 }
 
-// ---- Update Global Stats ----
+// Update Global Stats
 function updateStats() {
     const el = document.getElementById('stat-total-zonas');
     if (el) el.textContent = zonas.length;
 }
 
-// ---- Render Zonas Table ----
+// Render Zonas Table
 function renderZonas() {
     const tbody = document.getElementById('zonas-body');
     const emptyState = document.getElementById('zonas-empty');
@@ -89,7 +87,7 @@ function renderZonas() {
     }).join('');
 }
 
-// ---- Modal Operations ----
+// Modal Operations
 function openAddZonaModal() {
     document.getElementById('edit-zona-id').value = '';
     document.getElementById('modal-title').textContent = 'Tambah Zona Baru';
@@ -106,12 +104,12 @@ function editZona(zona) {
     document.getElementById('zona-modal').classList.remove('hidden');
 }
 
-// ---- Close Modal ----
+// Close Modal
 function closeZonaModal() {
     document.getElementById('zona-modal').classList.add('hidden');
 }
 
-// ---- Form Submit (CRUD via API) ----
+// Form Submit (CRUD via API)
 function setupZonaForm() {
     const form = document.getElementById('zona-form');
     if (!form) return;

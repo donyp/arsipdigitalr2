@@ -79,7 +79,7 @@ class FileStatusReconciler {
         };
 
         try {
-            // ---- 1. Ambil semua invoice ----
+            // 1. Ambil semua invoice
             const { data: invoices, error: invErr } = await this.supabase
                 .from('invoice_file_list')
                 .select('faktur, keterangan, invoice_pdf_path, bukti_bayar_path, faktur_pajak_path, files_uploaded_count, files_required_count, updated_at');
@@ -90,7 +90,7 @@ class FileStatusReconciler {
 
             stats.total = (invoices || []).length;
 
-            // ---- 2. Ambil semua record invoice_files (1 query) ----
+            // 2. Ambil semua record invoice_files (1 query)
             const { data: allFiles } = await this.supabase
                 .from('invoice_files')
                 .select('faktur, file_type, file_path');
@@ -104,7 +104,7 @@ class FileStatusReconciler {
 
             if (onProgress) onProgress({ phase: 'scan', total: stats.total });
 
-            // ---- 3. Proses per invoice ----
+            // 3. Proses per invoice
             for (const inv of invoices || []) {
                 stats.checked++;
 
@@ -121,7 +121,7 @@ class FileStatusReconciler {
                     const files = filesByFaktur[inv.faktur] || [];
                     const types = files.map(f => f.file_type);
 
-                    // --- Backfill kolom path yang kosong dari invoice_files ---
+                    // Backfill kolom path yang kosong dari invoice_files
                     const pathPatch = {};
                     if (backfillPaths) {
                         for (const [type, column] of Object.entries(PATH_COLUMN_BY_TYPE)) {
@@ -135,7 +135,7 @@ class FileStatusReconciler {
                         }
                     }
 
-                    // --- Verifikasi keberadaan di R2 (opsional) ---
+                    // Verifikasi keberadaan di R2 (opsional)
                     let r2MissingTypes = [];
                     if (verifyR2 && this.r2Storage) {
                         const merged = { ...inv, ...pathPatch };
@@ -157,7 +157,7 @@ class FileStatusReconciler {
                         }
                     }
 
-                    // --- Terapkan perubahan ---
+                    // Terapkan perubahan
                     const updateData = {};
 
                     // Path yang kosong di R2 -> kosongkan juga di DB
@@ -202,7 +202,7 @@ class FileStatusReconciler {
                         stats.countFixed++;
                     }
 
-                    // --- Normalisasi keterangan (kapitalisasi saja) ---
+                    // Normalisasi keterangan (kapitalisasi saja)
                     if (doNormalize && inv.keterangan) {
                         const raw = String(inv.keterangan).trim();
                         const upper = raw.toUpperCase();

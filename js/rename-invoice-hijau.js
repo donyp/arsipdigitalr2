@@ -3,9 +3,7 @@
 
 let selectedFiles = [];
 
-// ============================================
 // Setup Drag & Drop
-// ============================================
 const dropzone = document.getElementById('dropzone');
 
 dropzone.addEventListener('click', () => {
@@ -27,9 +25,7 @@ dropzone.addEventListener('drop', (e) => {
     handleFiles(e.dataTransfer.files);
 });
 
-// ============================================
 // Handle Files
-// ============================================
 function handleFiles(files) {
     let fileArray = Array.from(files).filter(f => f.type === 'application/pdf');
     
@@ -83,9 +79,7 @@ function handleFiles(files) {
     processButtonContainer.classList.remove('hidden');
 }
 
-// ============================================
 // Remove File
-// ============================================
 function removeFile(index) {
     selectedFiles.splice(index, 1);
     
@@ -98,9 +92,7 @@ function removeFile(index) {
     }
 }
 
-// ============================================
 // Process Files
-// ============================================
 async function processFiles() {
     if (selectedFiles.length === 0) {
         Toast.error('Tidak ada file untuk diproses');
@@ -175,9 +167,7 @@ async function processFiles() {
     }
 }
 
-// ============================================
 // Process Single File
-// ============================================
 async function processFile(file) {
     try {
         const formData = new FormData();
@@ -262,9 +252,7 @@ async function processFile(file) {
     }
 }
 
-// ============================================
 // Download File
-// ============================================
 function downloadFile(filename, fileData) {
     // Create blob from base64
     const byteCharacters = atob(fileData);
@@ -286,9 +274,7 @@ function downloadFile(filename, fileData) {
     URL.revokeObjectURL(url);
 }
 
-// ============================================
 // Initialize
-// ============================================
 document.addEventListener('DOMContentLoaded', async () => {
     // Wait for auth to initialize
     let retries = 0;
@@ -343,9 +329,7 @@ async function loadLatestHistory() {
     }
 }
 
-// ============================================
 // Loading Modal Functions
-// ============================================
 function showLoadingModal(totalFiles) {
     const modal = document.getElementById('loadingModal');
     document.getElementById('loadingTotalFiles').textContent = totalFiles;

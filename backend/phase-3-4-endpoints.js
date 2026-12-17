@@ -1,15 +1,11 @@
-// ============================================================
 // Phase 3-4 Monitoring Endpoints
 // Add these to server.js after registerMonitoringEndpoints
-// ============================================================
 
 /**
  * Register Phase 3-4 specific endpoints
  */
 function registerPhase34Endpoints(app, idempotencyMiddleware, cacheLayer) {
-    // ============================================================
     // PHASE 3: Idempotency Endpoints
-    // ============================================================
 
     // Get idempotency statistics
     app.get('/api/idempotency/stats', async (req, res) => {
@@ -41,9 +37,7 @@ function registerPhase34Endpoints(app, idempotencyMiddleware, cacheLayer) {
         }
     });
 
-    // ============================================================
     // PHASE 4: Cache Endpoints
-    // ============================================================
 
     // Get cache statistics
     app.get('/api/cache/stats', async (req, res) => {

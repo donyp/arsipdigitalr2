@@ -1,10 +1,8 @@
-// ============================================================
 // Toko (Shop) Management Logic — v2.0 (JWT + Backend API)
-// ============================================================
 
 let tokos = [];
 
-// ---- Initialize Tokos Page ----
+// Initialize Tokos Page
 document.addEventListener('DOMContentLoaded', async () => {
     const user = await initAuth('super_admin');
     if (!user) return;
@@ -14,7 +12,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadTokos();
 });
 
-// ---- Populate Modal Zona Dropdown from API ----
+// Populate Modal Zona Dropdown from API
 async function populateModalZonas() {
     try {
         const { zonas } = await API.get('/api/zonas');
@@ -44,7 +42,7 @@ async function populateModalZonas() {
     }
 }
 
-// ---- Load Tokos from API ----
+// Load Tokos from API
 async function loadTokos() {
     showLoading('main-content');
 
@@ -60,7 +58,7 @@ async function loadTokos() {
     }
 }
 
-// ---- Apply Filter ----
+// Apply Filter
 function applyTokoFilter() {
     const filterZonaId = document.getElementById('filter-zona')?.value;
     let filtered = tokos;
@@ -72,7 +70,7 @@ function applyTokoFilter() {
     renderTokos(filtered);
 }
 
-// ---- Update Stats ----
+// Update Stats
 function updateTokoStats() {
     const el = (id) => document.getElementById(id);
     if (el('stat-total-tokos')) el('stat-total-tokos').textContent = tokos.length;
@@ -82,7 +80,7 @@ function updateTokoStats() {
     if (el('stat-total-zonas')) el('stat-total-zonas').textContent = uniqueZonas;
 }
 
-// ---- Render Tokos Table ----
+// Render Tokos Table
 function renderTokos(dataToRender = tokos) {
     const tbody = document.getElementById('tokos-body');
     const emptyState = document.getElementById('tokos-empty');
@@ -132,7 +130,7 @@ function renderTokos(dataToRender = tokos) {
     }).join('');
 }
 
-// ---- Open Modal for Add ----
+// Open Modal for Add
 function openTokoModal() {
     document.getElementById('modal-title').textContent = 'Tambah Toko Baru';
     document.getElementById('edit-toko-id').value = '';
@@ -140,7 +138,7 @@ function openTokoModal() {
     document.getElementById('toko-modal').classList.remove('hidden');
 }
 
-// ---- Open Modal for Edit ----
+// Open Modal for Edit
 function editToko(toko) {
     document.getElementById('modal-title').textContent = 'Edit Toko';
     document.getElementById('edit-toko-id').value = toko.id;
@@ -150,12 +148,12 @@ function editToko(toko) {
     document.getElementById('toko-modal').classList.remove('hidden');
 }
 
-// ---- Close Modal ----
+// Close Modal
 function closeTokoModal() {
     document.getElementById('toko-modal').classList.add('hidden');
 }
 
-// ---- Form Submit (Create or Update via API) ----
+// Form Submit (Create or Update via API)
 function setupTokoForm() {
     const form = document.getElementById('toko-form');
     if (!form) return;
@@ -196,7 +194,7 @@ function setupTokoForm() {
     });
 }
 
-// ---- Delete Toko ----
+// Delete Toko
 function deleteToko(id, name) {
     showConfirm(
         'Hapus Toko',
