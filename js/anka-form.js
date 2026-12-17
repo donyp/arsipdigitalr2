@@ -81,9 +81,9 @@
         saving: false,
         saveVersion: 0,
         saveTimer: null,
-        slugEdited: false,
         search: '',
-        sse: null
+        sse: null,
+        pendingTemplate: null
     };
 
     function $(id) { return document.getElementById(id); }
@@ -189,27 +189,15 @@
                 confirmation_message: f.confirmation_message,
                 fields: f.fields
             };
-            if (state.slugEdited) bodyPayload.slug = f.slug;
             var res = await apiFetch('/api/anka-forms/' + encodeURIComponent(f.id), {
                 method: 'PUT',
                 body: JSON.stringify(bodyPayload)
             });
             if (res && res.form && state.currentForm && state.currentForm.id === res.form.id) {
                 state.currentForm.updated_at = res.form.updated_at || state.currentForm.updated_at;
-                if (res.form.slug) {
-                    state.currentForm.slug = res.form.slug;
-                    var fullEl = $('afSetFullUrl');
-                    var openEl = $('afSetOpenLink');
-                    var slugEl = $('afSetSlug');
-                    var url = formPublicUrl(res.form.slug);
-                    if (slugEl && document.activeElement !== slugEl) slugEl.value = res.form.slug;
-                    if (fullEl) fullEl.value = url;
-                    if (openEl) openEl.href = url;
-                }
             }
             if (state.saveVersion === ver) {
                 state.dirty = false;
-                state.slugEdited = false;
                 setSaveStatus('Semua perubahan tersimpan');
             }
             if (!silent) toast('Formulir disimpan', 'success');
@@ -287,8 +275,48 @@
         }).join('');
     }
 
-    async function createFromTemplate(key) {
+    function toSlug(text) {
+        return String(text || '')
+            .toLowerCase()
+            .replace(/[^a-z0-9\s-]/g, '')
+            .trim()
+            .replace(/\s+/g, '-')
+            .replace(/-+/g, '-')
+            .replace(/^-|-$/g, '')
+            .slice(0, 60);
+    }
+
+    function openCreateModal(key) {
         var tpl = TEMPLATES[key] || TEMPLATES.blank;
+        state.pendingTemplate = key;
+        var modal = $('afCreateModal');
+        var titleIn = $('afNewTitle');
+        var slugIn = $('afNewSlug');
+        var previewEl = $('afNewUrlPreview');
+        var initialTitle = key === 'blank' ? '' : tpl.title;
+        var initialSlug = toSlug(initialTitle);
+        titleIn.value = initialTitle;
+        slugIn.value = initialSlug;
+        slugIn.setAttribute('data-manual', '0');
+        previewEl.textContent = formPublicUrl(initialSlug || 'judul-form');
+        modal.style.display = 'flex';
+        setTimeout(function () { titleIn.focus(); }, 30);
+    }
+
+    function closeCreateModal() {
+        var modal = $('afCreateModal');
+        if (modal) modal.style.display = 'none';
+        state.pendingTemplate = null;
+    }
+
+    async function submitCreateModal() {
+        var key = state.pendingTemplate || 'blank';
+        var tpl = TEMPLATES[key] || TEMPLATES.blank;
+        var title = ($('afNewTitle').value || '').trim() || tpl.title;
+        var slug = toSlug($('afNewSlug').value || '') || toSlug(title) || 'formulir';
+        var btn = $('afCreateSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Membuat…';
         try {
             var fields = tpl.fields.map(function (f) {
                 return Object.assign({}, f, { id: genId('q') });
@@ -296,16 +324,21 @@
             var res = await apiFetch('/api/anka-forms', {
                 method: 'POST',
                 body: JSON.stringify({
-                    title: tpl.title,
+                    title: title,
+                    slug: slug,
                     description: tpl.description,
                     theme_color: tpl.theme_color,
                     fields: fields
                 })
             });
+            closeCreateModal();
             toast('Formulir dibuat', 'success');
             openEditor(res.form.id, 'questions');
         } catch (err) {
             toast(err.message || 'Gagal membuat formulir', 'error');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Buat Formulir';
         }
     }
 
@@ -318,7 +351,6 @@
             state.view = 'editor';
             state.tab = initialTab || 'questions';
             state.dirty = false;
-            state.slugEdited = false;
             setSaveStatus('Semua perubahan tersimpan');
             renderView();
             if (state.tab === 'responses') await loadResponses();
@@ -648,14 +680,8 @@
             '</div>' +
         '</div>' +
         '<div class="af-settings-card">' +
-            '<h3>Link Formulir</h3>' +
-            '<div class="af-setting-row">' +
-                '<div><div class="af-setting-lbl">Alamat URL Formulir</div><div class="af-setting-sub">Ubah akhiran link sesuai judul form (huruf kecil &amp; tanda hubung)</div></div>' +
-                '<div class="af-link-box" style="flex:1;min-width:260px">' +
-                    '<span class="af-muted">https://ankaform.my.id/</span>' +
-                    '<input id="afSetSlug" class="af-setting-input" style="min-width:140px" value="' + esc(f.slug || '') + '">' +
-                '</div>' +
-            '</div>' +
+            '<h3>Link Formulir <span class="af-badge af-badge-locked"><i class="fas fa-lock"></i> Permanen</span></h3>' +
+            '<div class="af-setting-sub" style="margin-bottom:10px">URL formulir bersifat permanen dan tidak dapat diubah setelah formulir dibuat.</div>' +
             '<div class="af-link-box">' +
                 '<input id="afSetFullUrl" class="af-setting-input" readonly value="' + esc(pubUrl) + '">' +
                 '<button type="button" class="af-btn af-btn-primary" id="afSetCopyLink"><i class="fas fa-copy"></i> Salin Link</button>' +
@@ -754,8 +780,31 @@
     function bindEvents() {
         document.querySelectorAll('[data-template]').forEach(function (btn) {
             btn.addEventListener('click', function () {
-                createFromTemplate(btn.getAttribute('data-template'));
+                openCreateModal(btn.getAttribute('data-template'));
             });
+        });
+
+        $('afCreateCancelBtn').addEventListener('click', closeCreateModal);
+        $('afCreateModal').addEventListener('click', function (e) {
+            if (e.target.id === 'afCreateModal') closeCreateModal();
+        });
+        $('afNewTitle').addEventListener('input', function (e) {
+            var slugIn = $('afNewSlug');
+            if (slugIn.getAttribute('data-manual') !== '1') {
+                var s = toSlug(e.target.value);
+                slugIn.value = s;
+                $('afNewUrlPreview').textContent = formPublicUrl(s || 'judul-form');
+            }
+        });
+        $('afNewSlug').addEventListener('input', function (e) {
+            e.target.setAttribute('data-manual', '1');
+            var s = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-');
+            e.target.value = s;
+            $('afNewUrlPreview').textContent = formPublicUrl(s.replace(/^-|-$/g, '') || 'judul-form');
+        });
+        $('afCreateForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            submitCreateModal();
         });
 
         var search = $('afSearchInput');
@@ -1001,19 +1050,8 @@
         });
 
         sHost.addEventListener('input', function (e) {
-            if (!state.currentForm) return;
-            if (e.target.id === 'afSetConfirmMsg') {
+            if (e.target.id === 'afSetConfirmMsg' && state.currentForm) {
                 state.currentForm.confirmation_message = e.target.value;
-                scheduleAutoSave();
-            } else if (e.target.id === 'afSetSlug') {
-                var clean = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-');
-                state.currentForm.slug = clean;
-                state.slugEdited = true;
-                var fullEl = $('afSetFullUrl');
-                var openEl = $('afSetOpenLink');
-                var url = formPublicUrl(clean);
-                if (fullEl) fullEl.value = url;
-                if (openEl) openEl.href = url;
                 scheduleAutoSave();
             }
         });

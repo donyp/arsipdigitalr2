@@ -92,6 +92,28 @@
     html[data-dark-mode="true"] .af-badge-open { color: #6ee7b7; }
     .af-badge-closed { background: rgba(239, 68, 68, 0.14); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.3); }
     html[data-dark-mode="true"] .af-badge-closed { color: #fca5a5; }
+    .af-badge-locked { background: rgba(148, 163, 184, 0.15); color: var(--color-text-secondary); border: 1px solid var(--ds-border-subtle); font-size: 10.5px; margin-left: 6px; }
+
+    .af-modal-overlay {
+      position: fixed; inset: 0; z-index: 9998; background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .af-modal-box {
+      width: 100%; max-width: 480px; border-radius: 18px; padding: 22px 24px;
+      background: var(--ds-surface-card); backdrop-filter: blur(22px) saturate(150%);
+      border: 1px solid var(--ds-border-subtle); box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+    }
+    .af-modal-box h3 { margin: 0 0 14px; font-size: 18px; font-weight: 800; color: var(--color-text-primary); }
+    .af-modal-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .af-modal-field label { font-size: 12.5px; font-weight: 700; color: var(--color-text-secondary); }
+    .af-modal-field input { padding: 9px 12px; font-size: 13.5px; }
+    .af-modal-slug-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .af-modal-slug-row span { font-size: 12.5px; color: var(--color-text-secondary); font-weight: 600; }
+    .af-modal-slug-row input { flex: 1; min-width: 160px; }
+    .af-modal-preview { font-size: 12px; color: #6366f1; word-break: break-all; margin-top: 2px; font-weight: 600; }
+    .af-modal-warn { font-size: 11.5px; color: #d97706; margin-top: 2px; }
+    html[data-dark-mode="true"] .af-modal-warn { color: #fbbf24; }
+    .af-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
     /* Buttons */
     .af-btn {
@@ -385,13 +407,36 @@
     </main>
   </div>
 
+  <div id="afCreateModal" class="af-modal-overlay">
+    <form id="afCreateForm" class="af-modal-box">
+      <h3>Buat Formulir Baru</h3>
+      <div class="af-modal-field">
+        <label for="afNewTitle">Judul Formulir</label>
+        <input id="afNewTitle" type="text" placeholder="Contoh: Pembuatan Spanduk Support Konsumen" required>
+      </div>
+      <div class="af-modal-field">
+        <label for="afNewSlug">Custom URL Formulir</label>
+        <div class="af-modal-slug-row">
+          <span>https://ankaform.my.id/</span>
+          <input id="afNewSlug" type="text" placeholder="pembuatan-spanduk">
+        </div>
+        <div id="afNewUrlPreview" class="af-modal-preview">https://ankaform.my.id/judul-form</div>
+        <div class="af-modal-warn"><i class="fas fa-lock"></i> URL hanya bisa diatur saat pembuatan dan tidak dapat diubah lagi setelah formulir dibuat.</div>
+      </div>
+      <div class="af-modal-actions">
+        <button type="button" id="afCreateCancelBtn" class="af-btn">Batal</button>
+        <button type="submit" id="afCreateSubmitBtn" class="af-btn af-btn-primary">Buat Formulir</button>
+      </div>
+    </form>
+  </div>
+
   <div id="afToast" class="af-toast"></div>
 
   <script src="/js/api.js"></script>
   <script src="/js/sidebar.js?v=20261217_01"></script>
   <script src="/js/auth.js?v=20261217_01"></script>
   <script src="/js/spa-router.js?v=36"></script>
-  <script src="/js/anka-form.js?v=20261217_06"></script>
+  <script src="/js/anka-form.js?v=20261217_07"></script>
   <script>
     (function () {
       if (typeof initAuth === 'function') initAuth();
