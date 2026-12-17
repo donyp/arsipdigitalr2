@@ -436,6 +436,7 @@
         // Adjust main content margin
         adjustMainContent();
         updateDropdownRailIndicators();
+        refreshSidebarChatUnread();
     }
 
     // STYLE ITEM AKTIF (SATU SUMBER KEBENARAN)
@@ -639,6 +640,7 @@
                 ">
                     ${item.label}
                 </span>
+                ${item.id === 'chat' ? `<span id="sidebar-chat-unread-badge" style="display:none;min-width:19px;height:19px;padding:0 5px;border-radius:9999px;background:#ef4444;color:#ffffff;font-size:11px;font-weight:700;align-items:center;justify-content:center;line-height:1;flex-shrink:0;box-sizing:border-box;"></span>` : ''}
             </a>
         `;
     }
@@ -1387,6 +1389,12 @@
                     const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
                     const ws = new WebSocket(`${proto}//${window.location.host}/ws/chat?token=${encodeURIComponent(t)}`);
                     window.__globalChatWs = ws;
+                    ws.onmessage = (evt) => {
+                        try {
+                            const data = JSON.parse(evt.data);
+                            window.dispatchEvent(new CustomEvent('chat-ws-message', { detail: data }));
+                        } catch (_) {}
+                    };
                     ws.onclose = () => {
                         if (!window.__chatPresenceUnloading && (localStorage.getItem('jwt_token') || localStorage.getItem('token'))) {
                             setTimeout(connectSidebarWs, 3000);
@@ -1404,6 +1412,60 @@
             window.addEventListener('beforeunload', closeSidebarWs);
             connectSidebarWs();
         }
+    }
+
+    let _chatUnreadFetching = false;
+    let _chatUnreadQueued = false;
+    async function refreshSidebarChatUnread() {
+        const badge = document.getElementById('sidebar-chat-unread-badge');
+        const token = localStorage.getItem('jwt_token') || localStorage.getItem('token') || '';
+        if (!badge || !token) return;
+        if (_chatUnreadFetching) {
+            _chatUnreadQueued = true;
+            return;
+        }
+        _chatUnreadFetching = true;
+        try {
+            const res = await fetch('/api/chat/conversations', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            const convs = Array.isArray(data && data.conversations) ? data.conversations : [];
+            const unreadUsers = convs.filter((c) => Number(c && c.unread_count) > 0).length;
+            const el = document.getElementById('sidebar-chat-unread-badge');
+            if (!el) return;
+            if (unreadUsers > 0) {
+                el.textContent = unreadUsers > 99 ? '99+' : String(unreadUsers);
+                el.style.display = 'inline-flex';
+            } else {
+                el.textContent = '';
+                el.style.display = 'none';
+            }
+        } catch (_) {
+        } finally {
+            _chatUnreadFetching = false;
+            if (_chatUnreadQueued) {
+                _chatUnreadQueued = false;
+                refreshSidebarChatUnread();
+            }
+        }
+    }
+
+    if (typeof window !== 'undefined' && !window.__sidebarChatUnreadBound) {
+        window.__sidebarChatUnreadBound = true;
+        window.addEventListener('chat-ws-message', (evt) => {
+            const d = evt && evt.detail;
+            if (!d) return;
+            if (d.type === 'chat:message' || d.type === 'chat:read' || d.type === 'chat:group_created') {
+                refreshSidebarChatUnread();
+            }
+        });
+        window.addEventListener('chat-ws-status', (evt) => {
+            if (evt && evt.detail && evt.detail.online) {
+                refreshSidebarChatUnread();
+            }
+        });
     }
 
 })();

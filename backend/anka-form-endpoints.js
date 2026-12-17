@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
-const XLSX = require('xlsx');
+const { formatWibDateTime, buildStyledFormWorkbook } = require('./anka-form-xlsx');
 
 const FALLBACK_DIR = path.join(__dirname, 'data');
 const FALLBACK_FILE = path.join(FALLBACK_DIR, 'anka-forms.json');
@@ -495,61 +495,7 @@ module.exports = (app, supabase, authenticateToken) => {
             const form = await dbGetFormById(req.params.id);
             if (!form) return res.status(404).json({ success: false, error: 'Formulir tidak ditemukan' });
             const responses = await dbListResponses(form.id);
-            const questions = (form.fields || []).filter(f => f.type !== 'section');
-
-            const headers = ['No', 'Waktu Kirim', 'Responden', ...questions.map(q => q.label)];
-            const aoa = [headers];
-            responses.forEach((r, idx) => {
-                const ans = r.answers || {};
-                aoa.push([
-                    idx + 1,
-                    r.submitted_at ? new Date(r.submitted_at).toLocaleString('id-ID') : '',
-                    r.respondent_name || 'Anonim',
-                    ...questions.map(q => {
-                        const v = ans[q.id];
-                        return Array.isArray(v) ? v.join(', ') : (v === null || v === undefined ? '' : String(v));
-                    })
-                ]);
-            });
-
-            const wb = XLSX.utils.book_new();
-            const ws = XLSX.utils.aoa_to_sheet(aoa);
-            ws['!cols'] = headers.map((h, ci) => {
-                let maxLen = String(h || '').length;
-                for (let ri = 1; ri < aoa.length; ri++) {
-                    const len = String(aoa[ri][ci] || '').length;
-                    if (len > maxLen) maxLen = len;
-                }
-                return { wch: Math.min(50, Math.max(12, maxLen + 3)) };
-            });
-            XLSX.utils.book_append_sheet(wb, ws, 'Tanggapan');
-
-            const summaryAoa = [['Pertanyaan', 'Jawaban / Pilihan', 'Jumlah', 'Persentase']];
-            questions.forEach(q => {
-                const vals = responses
-                    .map(r => (r.answers || {})[q.id])
-                    .filter(v => Array.isArray(v) ? v.length > 0 : (v !== undefined && v !== null && String(v).trim() !== ''));
-                const counts = {};
-                vals.forEach(v => {
-                    if (Array.isArray(v)) v.forEach(item => { counts[item] = (counts[item] || 0) + 1; });
-                    else counts[v] = (counts[v] || 0) + 1;
-                });
-                const total = vals.length || 1;
-                const keys = Object.keys(counts);
-                if (!keys.length) {
-                    summaryAoa.push([q.label, '-', 0, '0%']);
-                } else {
-                    keys.forEach(k => {
-                        const pct = Math.round((counts[k] / total) * 100) + '%';
-                        summaryAoa.push([q.label, k, counts[k], pct]);
-                    });
-                }
-            });
-            const wsSum = XLSX.utils.aoa_to_sheet(summaryAoa);
-            wsSum['!cols'] = [{ wch: 36 }, { wch: 32 }, { wch: 10 }, { wch: 12 }];
-            XLSX.utils.book_append_sheet(wb, wsSum, 'Ringkasan');
-
-            const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+            const buf = buildStyledFormWorkbook(form, responses);
             const safeSlug = String(form.slug || 'anka-form').replace(/[^a-z0-9-_]/gi, '_');
             res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
             res.setHeader('Content-Disposition', `attachment; filename="${safeSlug}-tanggapan.xlsx"`);
@@ -568,13 +514,13 @@ module.exports = (app, supabase, authenticateToken) => {
             const responses = await dbListResponses(form.id);
             const questions = (form.fields || []).filter(f => f.type !== 'section');
 
-            const headers = ['Waktu Kirim', 'Responden', ...questions.map(q => q.label)];
+            const headers = ['Waktu Kirim (WIB)', 'Responden', ...questions.map(q => q.label)];
             const rows = [headers.map(csvCell).join(',')];
 
             for (const r of responses) {
                 const ans = r.answers || {};
                 const line = [
-                    r.submitted_at ? new Date(r.submitted_at).toLocaleString('id-ID') : '',
+                    formatWibDateTime(r.submitted_at),
                     r.respondent_name || 'Anonim',
                     ...questions.map(q => ans[q.id])
                 ];
