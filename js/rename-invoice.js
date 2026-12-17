@@ -282,6 +282,11 @@
 
                 releaseCanvas(full);
                 results.push({ page: pageNo, text: text, confidence: bestConfidence });
+
+                // Skip halaman 3 pada PDF 3 halaman jika halaman 2 sudah benar-benar yakin
+                if (pdf.numPages === 3 && pageNo === 2 && cleanZoom && exZoom.best.labelNear && zoomRes.confidence >= 88) {
+                    break;
+                }
             }
 
             var resolved = Rules.resolveInvoice(results, pdf.numPages);
