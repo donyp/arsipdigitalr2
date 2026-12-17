@@ -21,6 +21,7 @@
     var Rules = window.RenameInvoiceRules;
 
     var state = {
+        mode: 'invoice',
         items: [],
         filter: 'all',
         running: false,
@@ -234,7 +235,9 @@
     // Scan satu file
     // ------------------------------------------------------------
     function pagesToScan(totalPages) {
-        var max = Math.min(totalPages, 6);
+        var max = state.mode === 'hijau'
+            ? (totalPages >= 4 ? Math.min(totalPages, 6) : Math.min(totalPages, 2))
+            : Math.min(totalPages, 6);
         var list = [];
         for (var p = 1; p <= max; p++) list.push(p);
         return list;
@@ -758,10 +761,15 @@
         });
     }
 
-    window.initRenameInvoicePage = function () {
+    window.initRenameInvoicePage = function (opts) {
         var drop = $('riDrop');
         if (!drop || drop.getAttribute('data-bound') === '1') return;
         drop.setAttribute('data-bound', '1');
+        state.mode = (opts && opts.mode) || 'invoice';
+        state.items = [];
+        state.filter = 'all';
+        state.running = false;
+        state.cancel = false;
         if (!Rules) { notice('Modul aturan tidak termuat. Muat ulang halaman.', 'error'); return; }
         state.items = [];
         state.filter = 'all';

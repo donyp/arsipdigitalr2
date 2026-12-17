@@ -86,6 +86,10 @@ class SPARouter {
                 url: '/renameinvoice',
                 hasSidebar: true
             },
+            '/renamehijau': {
+                url: '/renamehijau',
+                hasSidebar: true
+            },
             '/logs': {
                 url: '/logs',
                 hasSidebar: true
