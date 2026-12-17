@@ -116,6 +116,7 @@ async function initAuth(requiredRole = null) {
                 '/buktibayar', '/upload-bukti-bayar', '/upload-bukti-bayar.html',
                 '/fakturpajak', '/upload-faktur-pajak', '/upload-faktur-pajak.html',
                 '/renamefaktur', '/rename-faktur', '/rename-faktur.html',
+                '/renameinvoice', '/rename-invoice', '/rename-invoice.html',
                 '/user', '/users', '/users.html',
                 '/toko', '/tokos', '/tokos.html',
                 '/zona', '/zonas', '/zonas.html',

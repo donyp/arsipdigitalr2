@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rename Invoice PDF | Arsip Digital ANKA</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="/js/dark-mode-init.js"></script>
+  <link rel="stylesheet" href="/css/color-vars.css">
+  <link rel="stylesheet" href="/css/submenu-theme.css?v=2">
+  <style>
+    .ri-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .ri-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .ri-title-wrap h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .ri-title-wrap p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .ri-engine-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-secondary);
+      backdrop-filter: blur(12px);
+    }
+
+    .ri-engine-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .ri-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .ri-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .ri-stat-card {
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: var(--glass-bg, rgba(255, 255, 255, 0.06));
+      border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+      backdrop-filter: blur(14px);
+    }
+
+    .ri-stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .ri-stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ri-dropzone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      padding: 34px 20px;
+      border-radius: 18px;
+      border: 1.5px dashed rgba(99, 102, 241, 0.45);
+      background: rgba(99, 102, 241, 0.06);
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+    }
+
+    .ri-dropzone:hover,
+    .ri-dropzone.is-dragover {
+      border-color: #6366f1;
+      background: rgba(99, 102, 241, 0.12);
+    }
+
+    .ri-dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .ri-drop-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: rgba(99, 102, 241, 0.16);
+      color: #818cf8;
+    }
+
+    .ri-drop-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .ri-drop-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      max-width: 560px;
+      line-height: 1.5;
+    }
+
+    .ri-notice {
+      display: none;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+
+    .ri-notice.is-visible {
+      display: block;
+    }
+
+    .ri-notice.is-info {
+      background: rgba(59, 130, 246, 0.12);
+      border-color: rgba(59, 130, 246, 0.3);
+      color: #93c5fd;
+    }
+
+    .ri-notice.is-warn {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.32);
+      color: #fcd34d;
+    }
+
+    .ri-notice.is-error {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.32);
+      color: #fca5a5;
+    }
+
+    .ri-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--glass-bg, rgba(255, 255, 255, 0.06));
+      border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+    }
+
+    .ri-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ri-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .ri-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .ri-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .ri-btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      border-color: rgba(129, 140, 248, 0.5);
+      color: #fff;
+    }
+
+    .ri-btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .ri-btn-success {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: rgba(52, 211, 153, 0.5);
+      color: #fff;
+    }
+
+    .ri-btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .ri-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.16);
+    }
+
+    .ri-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ri-tab.is-active {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+    }
+
+    .ri-progress {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--glass-bg, rgba(255, 255, 255, 0.05));
+      border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
+    }
+
+    .ri-progress.is-visible {
+      display: flex;
+    }
+
+    .ri-progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .ri-progress-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4f46e5, #10b981);
+      transition: width 0.25s ease;
+    }
+
+    .ri-progress-text {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .ri-empty {
+      padding: 40px 20px;
+      text-align: center;
+      border-radius: 16px;
+      background: var(--glass-bg, rgba(255, 255, 255, 0.04));
+      border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+      color: var(--text-secondary);
+      font-size: 13.5px;
+    }
+
+    .ri-results {
+      display: none;
+    }
+
+    .ri-results.is-visible {
+      display: block;
+    }
+
+    .ri-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ri-item {
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--glass-bg, rgba(255, 255, 255, 0.06));
+      border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+    }
+
+    @media (max-width: 768px) {
+      .ri-item {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .ri-thumb {
+      width: 74px;
+      height: 98px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .ri-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .ri-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ri-meta-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ri-filename {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      word-break: break-all;
+    }
+
+    .ri-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .ri-badge-yakin {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .ri-badge-cek {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .ri-badge-error {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .ri-badge-idle {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-secondary);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .ri-submeta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .ri-edit-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ri-input {
+      min-width: 240px;
+      flex: 1;
+      max-width: 340px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(0, 0, 0, 0.22);
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .ri-input:focus {
+      outline: none;
+      border-color: #818cf8;
+    }
+
+    .ri-item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main id="main-content" class="main-content">
+      <div class="ri-shell">
+        <div class="ri-header">
+          <div class="ri-title-wrap">
+            <h1>Rename Invoice PDF (Scan)</h1>
+            <p>Scan halaman 2 (Sales Invoice) &amp; halaman 3 (Surat Jalan) untuk mendeteksi nomor invoice berawalan <code>8351003</code> secara otomatis, lalu rename menjadi <code>&lt;no_invoice&gt;.pdf</code>.</p>
+          </div>
+          <div id="riEngineStatus" class="ri-engine-pill">
+            <span class="ri-engine-dot"></span>
+            <span>Siap memuat engine OCR</span>
+          </div>
+        </div>
+
+        <div class="ri-stats">
+          <div class="ri-stat-card">
+            <div class="ri-stat-label">Total File</div>
+            <div id="riStatTotal" class="ri-stat-value">0</div>
+          </div>
+          <div class="ri-stat-card">
+            <div class="ri-stat-label">Yakin (Siap Rename)</div>
+            <div id="riStatYakin" class="ri-stat-value">0</div>
+          </div>
+          <div class="ri-stat-card">
+            <div class="ri-stat-label">Perlu Cek Manual</div>
+            <div id="riStatCek" class="ri-stat-value">0</div>
+          </div>
+          <div class="ri-stat-card">
+            <div class="ri-stat-label">Terunduh / Siap ZIP</div>
+            <div id="riStatReady" class="ri-stat-value">0</div>
+          </div>
+        </div>
+
+        <label id="riDrop" class="ri-dropzone">
+          <input id="riFileInput" type="file" accept=".pdf,application/pdf" multiple>
+          <div class="ri-drop-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
+          </div>
+          <div class="ri-drop-title">Tarik &amp; lepas file PDF invoice hasil scan di sini, atau klik untuk memilih</div>
+          <div class="ri-drop-sub">Mendukung batch multi-file PDF (2–3 halaman). Halaman 1 (SPPB) dilewati, nomor invoice dicocokkan antara Sales Invoice (Hal. 2) &amp; Surat Jalan (Hal. 3).</div>
+        </label>
+
+        <div id="riNotice" class="ri-notice" role="status"></div>
+
+        <div class="ri-toolbar">
+          <div class="ri-actions">
+            <button id="riStartBtn" type="button" class="ri-btn ri-btn-primary" disabled>
+              <span>Mulai Scan</span>
+            </button>
+            <button id="riStopBtn" type="button" class="ri-btn ri-btn-danger" disabled>
+              <span>Hentikan</span>
+            </button>
+            <button id="riZipBtn" type="button" class="ri-btn ri-btn-success" disabled>
+              <span>Download ZIP (0)</span>
+            </button>
+            <button id="riClearBtn" type="button" class="ri-btn" disabled>
+              <span>Bersihkan</span>
+            </button>
+          </div>
+
+          <div class="ri-tabs" role="tablist">
+            <button type="button" class="ri-tab is-active" data-filter="all">Semua <span id="riCountAll">0</span></button>
+            <button type="button" class="ri-tab" data-filter="yakin">Yakin <span id="riCountYakin">0</span></button>
+            <button type="button" class="ri-tab" data-filter="cek">Perlu Cek <span id="riCountCek">0</span></button>
+          </div>
+        </div>
+
+        <div id="riProgress" class="ri-progress">
+          <div class="ri-progress-track">
+            <div id="riProgressBar" class="ri-progress-bar"></div>
+          </div>
+          <div id="riProgressText" class="ri-progress-text">Menunggu...</div>
+        </div>
+
+        <div id="riEmpty" class="ri-empty">
+          Belum ada file PDF yang ditambahkan. Pilih atau tarik file PDF hasil scan ke area di atas untuk memulai.
+        </div>
+
+        <div id="riResults" class="ri-results">
+          <div id="riList" class="ri-list"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/sidebar.js"></script>
+  <script src="/js/auth.js?v=20261216_01"></script>
+  <script src="/js/spa-router.js?v=36"></script>
+  <script src="/js/rename-invoice-rules.js"></script>
+  <script src="/js/rename-invoice.js"></script>
+  <script>
+    (function () {
+      if (typeof initAuth === 'function') {
+        initAuth();
+      }
+      if (typeof loadSidebar === 'function') {
+        loadSidebar('rename-invoice.html');
+      }
+      if (typeof window.initRenameInvoicePage === 'function') {
+        window.initRenameInvoicePage();
+      }
+    })();
+  </script>
+</body>
+</html>
