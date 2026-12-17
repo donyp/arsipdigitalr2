@@ -102,6 +102,7 @@
     const menuConfig = [
         {
             id: 'dashboard',
+            category: 'UTAMA',
             label: 'Dashboard',
             icon: '<svg class="sidebar-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h3.5v-6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6H18a1 1 0 0 0 1-1V9.5"/></svg>',
             href: '/dashboard',
@@ -109,20 +110,15 @@
         },
         {
             id: 'whatsapp',
+            category: 'UTAMA',
             label: 'WhatsApp Messages',
             icon: '<svg class="sidebar-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5v1.5"/><path d="M13.5 4.2A6 6 0 0 0 6 10v4.5l-1.8 2a.8.8 0 0 0 .6 1.3h14.4a.8.8 0 0 0 .6-1.3L18 14.5V10.5"/><circle cx="18.2" cy="5.8" r="2" fill="currentColor" stroke="none"/><path d="M9.8 20a2.2 2.2 0 0 0 4.4 0" fill="currentColor" stroke="none"/></svg>',
             href: '/notifikasi',
             children: []
         },
         {
-            id: 'chat',
-            label: 'Chat Internal',
-            icon: '<svg class="sidebar-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
-            href: '/chat',
-            children: []
-        },
-        {
             id: 'upload',
+            category: 'UTAMA',
             label: 'Upload File',
             icon: '<svg class="sidebar-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4.2l2 2.5H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M12 16v-6"/><path d="M9 12.5l3-3 3 3"/></svg>',
             href: '#',
@@ -136,6 +132,7 @@
         },
         {
             id: 'tools',
+            category: 'UTAMA',
             label: 'Tools',
             icon: '<svg class="sidebar-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8.5 8V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2"/><path d="M3 13.5h18"/><path d="M7.5 12v3"/><path d="M16.5 12v3"/></svg>',
             href: '#',
@@ -146,6 +143,7 @@
         },
         {
             id: 'management',
+            category: 'UTAMA',
             label: 'Management',
             icon: '<svg class="sidebar-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
             href: '#',
@@ -160,6 +158,7 @@
         },
         {
             id: 'system',
+            category: 'UTAMA',
             label: 'System',
             icon: '<svg class="sidebar-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13.5" rx="2.5"/><circle cx="12" cy="14" r="1.1" fill="currentColor" stroke="none"/><path d="M9.5 17l-1 4"/><path d="M14.5 17l1 4"/><path d="M7 21h10"/></svg>',
             href: '#',
@@ -171,6 +170,14 @@
                 { label: 'Backup Manager', icon: '<svg class="sidebar-menu-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M0 3C0 2.44772 0.447715 2 1 2H23C23.5523 2 24 2.44772 24 3V5C24 5.55228 23.5523 6 23 6H1C0.447715 6 0 5.55228 0 5V3Z"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M2 9C2 8.44772 2.44772 8 3 8H21C21.5523 8 22 8.44772 22 9V19C22 20.6569 20.6569 22 19 22H5C3.34315 22 2 20.6569 2 19V9ZM10 11C9.44771 11 9 11.4477 9 12C9 12.5523 9.44771 13 10 13H14C14.5523 13 15 12.5523 15 12C15 11.4477 14.5523 11 14 11H10Z"></path></svg>', href: '/backup' },
                 { label: 'Bot WA & Notifikasi', icon: '<i class="fas fa-robot"></i>', href: '/whatsapp-bot' }
             ]
+        },
+        {
+            id: 'chat',
+            category: 'KOMUNIKASI',
+            label: 'Chat Internal',
+            icon: '<svg class="sidebar-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+            href: '/chat',
+            children: []
         }
     ];
 
@@ -296,10 +303,27 @@
             railColor: 'rgba(255, 255, 255, 0.14)'
         } : STYLES;
 
-        // Build menu HTML
+        // Build menu HTML with category section headers
         const visibleMenu = getFilteredMenuConfig(userRole);
         let menuHTML = '';
+        let lastCategory = null;
         for (const item of visibleMenu) {
+            if (item.category && item.category !== lastCategory) {
+                const isFirstCat = lastCategory === null;
+                lastCategory = item.category;
+                menuHTML += `
+                    <div class="sidebar-category-label" style="
+                        padding: ${isFirstCat ? '4px' : '14px'} 12px 5px;
+                        font-size: 10px;
+                        font-weight: 700;
+                        letter-spacing: 0.08em;
+                        text-transform: uppercase;
+                        color: ${colors.textMutedColor};
+                        opacity: 0.72;
+                        user-select: none;
+                    ">${item.category}</div>
+                `;
+            }
             if (item.isDropdown) {
                 menuHTML += renderDropdown(item, colors);
             } else {
