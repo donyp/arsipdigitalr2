@@ -1643,16 +1643,16 @@ function authenticateToken(req, res, next) {
                 }
             }
 
-            // Per-session revocation check (user/admin revoked this specific device)
+            // Per-session revocation check (user/admin/developer revoked or deleted this session)
             if (decoded.jti) {
-                const { data: activeSess } = await supabase
+                const { data: activeSess, error: sessCheckErr } = await supabase
                     .from('active_sessions')
                     .select('is_valid')
                     .eq('session_id', decoded.jti)
                     .limit(1);
-                if (activeSess && activeSess.length > 0 && activeSess[0].is_valid === false) {
+                if (!sessCheckErr && (!activeSess || activeSess.length === 0 || activeSess[0].is_valid === false)) {
                     return res.status(401).json({
-                        error: 'Sesi Anda telah diputus dari perangkat lain.',
+                        error: 'Sesi Anda telah diputus. Silakan login kembali.',
                         reason: 'session_revoked'
                     });
                 }
@@ -2294,6 +2294,15 @@ app.get('/api/auth/me', authenticateToken, async (req, res) => {
             return res.status(404).json({ error: 'User tidak ditemukan.' });
         }
 
+        if (req.user && req.user.jti) {
+            supabase
+                .from('active_sessions')
+                .update({ last_activity: new Date().toISOString() })
+                .eq('session_id', req.user.jti)
+                .then(() => {})
+                .catch(() => {});
+        }
+
         res.json({ user });
     } catch (err) {
         res.status(500).json({ error: 'Server error.' });
@@ -2331,12 +2340,15 @@ app.post('/api/logout', authenticateToken, async (req, res) => {
         
         console.log('[LOGOUT] Processing logout for user:', req.user.email, 'session_id:', session_id, 'jti:', jti);
         
-        // Invalidate session in active_sessions table using session_id (which is the JTI)
+        // Tandai sesi nonaktif pada active_sessions saat logout agar tercatat di Riwayat Sesi Aktif
         if (session_id || jti) {
             const sessionIdentifier = session_id || jti;
             const { error } = await supabase
                 .from('active_sessions')
-                .update({ is_valid: false })
+                .update({
+                    is_valid: false,
+                    last_activity: new Date(Date.now() - 120 * 1000).toISOString()
+                })
                 .eq('session_id', sessionIdentifier);
             
             if (error) {
@@ -2458,12 +2470,12 @@ app.post('/api/sessions/revoke', authenticateToken, async (req, res) => {
             return res.status(403).json({ error: 'Tidak memiliki izin memutus sesi ini' });
         }
 
-        const { error: updErr } = await supabase
+        const { error: delErr } = await supabase
             .from('active_sessions')
-            .update({ is_valid: false })
+            .delete()
             .eq('session_id', session_id);
 
-        if (updErr) {
+        if (delErr) {
             return res.status(500).json({ error: 'Gagal memutus sesi' });
         }
 
@@ -2482,9 +2494,8 @@ app.post('/api/sessions/revoke-others', authenticateToken, async (req, res) => {
 
         let query = supabase
             .from('active_sessions')
-            .update({ is_valid: false })
-            .eq('user_id', userId)
-            .eq('is_valid', true);
+            .delete()
+            .eq('user_id', userId);
 
         if (currentJti) {
             query = query.neq('session_id', currentJti);
@@ -2500,6 +2511,34 @@ app.post('/api/sessions/revoke-others', authenticateToken, async (req, res) => {
         console.error('[SESSIONS] Error revoking other sessions:', err.message);
         res.status(500).json({ error: 'Gagal memutus sesi perangkat lain' });
     }
+});
+
+// POST /api/sessions/tab-close - Tandai tab ditutup (set last_activity mundur 2 menit tanpa hapus sesi agar F5 aman)
+app.post('/api/sessions/tab-close', express.text({ type: '*/*' }), async (req, res) => {
+    try {
+        let token = '';
+        if (req.body && typeof req.body === 'object') {
+            token = req.body.token || '';
+        } else if (typeof req.body === 'string' && req.body.trim()) {
+            try {
+                const parsed = JSON.parse(req.body);
+                token = parsed.token || '';
+            } catch (_) {}
+        }
+        if (!token) return res.status(204).end();
+
+        const decoded = jwt.verify(token, JWT_SECRET);
+        if (decoded && decoded.jti) {
+            const staleIso = new Date(Date.now() - 120 * 1000).toISOString();
+            await supabase
+                .from('active_sessions')
+                .update({ last_activity: staleIso })
+                .eq('session_id', decoded.jti);
+        }
+    } catch (_) {
+        // Silent ignore for beacon
+    }
+    res.status(204).end();
 });
 
 // DEVELOPER-ONLY: GLOBAL SESSION & DEVICE MANAGEMENT (ALL ROLES & USERS)
@@ -2522,12 +2561,6 @@ app.get('/api/developer/sessions', authenticateToken, requireDeveloperRole, asyn
             .select('session_id, user_id, username, user_role, ip_address, user_agent, created_at, last_activity, is_valid, maintenance_forced_logout')
             .order('last_activity', { ascending: false })
             .limit(500);
-
-        if (statusFilter === 'active') {
-            sessQuery = sessQuery.eq('is_valid', true);
-        } else if (statusFilter === 'revoked') {
-            sessQuery = sessQuery.eq('is_valid', false);
-        }
 
         const [{ data: sessions, error: sessErr }, { data: usersList }] = await Promise.all([
             sessQuery,
@@ -2563,21 +2596,37 @@ app.get('/api/developer/sessions', authenticateToken, requireDeveloperRole, asyn
         let tabletCount = 0;
         let newDevice24h = 0;
         let totalActive = 0;
+        let totalHistory = 0;
 
-        const formatted = (sessions || []).map((s) => {
+        const nowMs = Date.now();
+        const parseTs = (val) => {
+            if (!val) return 0;
+            let s = String(val).trim();
+            if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(s)) {
+                s = s.replace(' ', 'T') + 'Z';
+            }
+            const t = new Date(s).getTime();
+            return Number.isNaN(t) ? 0 : t;
+        };
+
+        const formattedAll = (sessions || []).map((s) => {
             const u = userMap.get(String(s.user_id)) || {};
             const info = parseUserAgentInfo(s.user_agent);
             const role = (u.role || s.user_role || 'user').toLowerCase();
             roleSet.add(role);
 
+            const lastActMs = parseTs(s.last_activity);
+            const isOnline = Boolean(s.is_valid && lastActMs > 0 && (nowMs - lastActMs <= 90 * 1000));
             const isNewDevice = newDeviceIds.has(s.session_id);
-            if (s.is_valid) {
+            if (isOnline) {
                 totalActive++;
                 if (s.user_id) activeUserIds.add(String(s.user_id));
                 if (info.deviceType === 'Mobile') mobileCount++;
                 else if (info.deviceType === 'Tablet') tabletCount++;
                 else desktopCount++;
                 if (isNewDevice) newDevice24h++;
+            } else {
+                totalHistory++;
             }
 
             return {
@@ -2598,14 +2647,22 @@ app.get('/api/developer/sessions', authenticateToken, requireDeveloperRole, asyn
                 created_at: s.created_at,
                 last_activity: s.last_activity,
                 is_valid: Boolean(s.is_valid),
+                is_online: isOnline,
                 is_new_device: isNewDevice
             };
+        });
+
+        const formatted = formattedAll.filter((s) => {
+            if (statusFilter === 'active') return s.is_online;
+            if (statusFilter === 'revoked') return !s.is_online;
+            return true;
         });
 
         res.json({
             success: true,
             summary: {
                 total_active: totalActive,
+                total_history: totalHistory,
                 unique_users: activeUserIds.size,
                 new_device_24h: newDevice24h,
                 desktop_count: desktopCount,
@@ -2634,7 +2691,7 @@ app.post('/api/developer/sessions/revoke', authenticateToken, requireDeveloperRo
 
         const { error } = await supabase
             .from('active_sessions')
-            .update({ is_valid: false })
+            .delete()
             .eq('session_id', session_id);
 
         if (error) {
@@ -2658,9 +2715,8 @@ app.post('/api/developer/sessions/revoke-user', authenticateToken, requireDevelo
 
         let query = supabase
             .from('active_sessions')
-            .update({ is_valid: false })
-            .eq('user_id', user_id)
-            .eq('is_valid', true);
+            .delete()
+            .eq('user_id', user_id);
 
         if (req.user.jti) {
             query = query.neq('session_id', req.user.jti);
@@ -2669,6 +2725,9 @@ app.post('/api/developer/sessions/revoke-user', authenticateToken, requireDevelo
         const { error } = await query;
         if (error) {
             return res.status(500).json({ error: 'Gagal memutus sesi user: ' + error.message });
+        }
+        if (global.chatWebSocket) {
+            try { global.chatWebSocket.disconnectUser(user_id); } catch (_) {}
         }
 
         res.json({ success: true, message: 'Semua sesi aktif user tersebut berhasil diputus.' });
@@ -2684,14 +2743,15 @@ app.post('/api/developer/sessions/revoke-all', authenticateToken, requireDevelop
         const { role } = req.body || {};
         let query = supabase
             .from('active_sessions')
-            .update({ is_valid: false })
-            .eq('is_valid', true);
+            .delete();
 
         if (role && role !== 'all') {
             query = query.eq('user_role', role);
         }
         if (req.user.jti) {
             query = query.neq('session_id', req.user.jti);
+        } else {
+            query = query.not('session_id', 'is', null);
         }
 
         const { error } = await query;
@@ -2703,6 +2763,31 @@ app.post('/api/developer/sessions/revoke-all', authenticateToken, requireDevelop
     } catch (err) {
         console.error('[DEV SESSIONS] Revoke all error:', err.message);
         res.status(500).json({ error: 'Gagal memutus semua sesi' });
+    }
+});
+
+// POST /api/developer/sessions/clear-history - Hapus riwayat sesi nonaktif
+app.post('/api/developer/sessions/clear-history', authenticateToken, requireDeveloperRole, async (req, res) => {
+    try {
+        const cutoffIso = new Date(Date.now() - 90 * 1000).toISOString();
+        const currentJti = req.user.jti || '';
+
+        let q1 = supabase.from('active_sessions').delete().eq('is_valid', false);
+        let q2 = supabase.from('active_sessions').delete().lt('last_activity', cutoffIso);
+        if (currentJti) {
+            q1 = q1.neq('session_id', currentJti);
+            q2 = q2.neq('session_id', currentJti);
+        }
+
+        const [r1, r2] = await Promise.all([q1, q2]);
+        if (r1.error || r2.error) {
+            return res.status(500).json({ error: 'Gagal membersihkan riwayat sesi' });
+        }
+
+        res.json({ success: true, message: 'Riwayat sesi nonaktif berhasil dibersihkan.' });
+    } catch (err) {
+        console.error('[DEV SESSIONS] Clear history error:', err.message);
+        res.status(500).json({ error: 'Gagal membersihkan riwayat sesi' });
     }
 });
 

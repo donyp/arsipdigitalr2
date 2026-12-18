@@ -306,10 +306,13 @@ module.exports = function registerAuthEndpoints(app, supabase) {
                 });
             }
 
-            // Invalidate session in active_sessions table
+            // Tandai sesi nonaktif pada active_sessions saat logout agar tercatat di Riwayat Sesi Aktif
             const { error: updateError } = await supabase
                 .from('active_sessions')
-                .update({ is_valid: false })
+                .update({
+                    is_valid: false,
+                    last_activity: new Date(Date.now() - 120 * 1000).toISOString()
+                })
                 .eq('session_id', session_id);
 
             if (updateError) {

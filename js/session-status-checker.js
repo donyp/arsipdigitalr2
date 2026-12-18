@@ -9,7 +9,7 @@
 (function() {
     'use strict';
 
-    const SESSION_CHECK_INTERVAL = 60 * 1000; // Normal: Check every 60 seconds
+    const SESSION_CHECK_INTERVAL = 20 * 1000; // Check every 20 seconds for responsive forced-logout detection
     const FAST_CHECK_INTERVAL = 5 * 1000; // Fast: Check every 5 seconds (untuk instant logout detection)
     const FAST_CHECK_DURATION = 15 * 1000; // Duration to use fast polling (15 seconds)
     let sessionCheckInterval = null;
@@ -144,5 +144,24 @@
     };
 
     console.log('[SessionStatusChecker] Module loaded');
+
+    // Auto-check saat tab kembali aktif / fokus dan auto-init bila sudah login
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) checkSessionValidity();
+    });
+    window.addEventListener('focus', () => {
+        checkSessionValidity();
+    });
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!window.sessionStatusCheckerAutoInitDone) {
+                window.sessionStatusCheckerAutoInitDone = true;
+                window.initializeSessionStatusChecker();
+            }
+        });
+    } else if (!window.sessionStatusCheckerAutoInitDone) {
+        window.sessionStatusCheckerAutoInitDone = true;
+        window.initializeSessionStatusChecker();
+    }
 
 })();

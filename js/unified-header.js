@@ -1183,7 +1183,11 @@ function openUnifiedAvatarCropper(dataUrl, onSuccess, onError) {
 function formatSessionWibTime(isoStr) {
     if (!isoStr) return '-';
     try {
-        return new Date(isoStr).toLocaleString('id-ID', {
+        let s = String(isoStr).trim();
+        if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(s)) {
+            s = s.replace(' ', 'T') + 'Z';
+        }
+        return new Date(s).toLocaleString('id-ID', {
             timeZone: 'Asia/Jakarta',
             day: '2-digit',
             month: 'short',

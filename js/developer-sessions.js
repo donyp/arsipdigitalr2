@@ -2,6 +2,7 @@
     'use strict';
 
     let allSessions = [];
+    let activeTab = 'active'; // 'active' | 'history'
     let autoRefreshTimer = null;
 
     function getAuthToken() {
@@ -31,10 +32,21 @@
             .replace(/'/g, '&#39;');
     }
 
+    function parseUtcDate(isoStr) {
+        if (!isoStr) return null;
+        let s = String(isoStr).trim();
+        if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(s)) {
+            s = s.replace(' ', 'T') + 'Z';
+        }
+        const d = new Date(s);
+        return Number.isNaN(d.getTime()) ? null : d;
+    }
+
     function formatWib(isoStr) {
-        if (!isoStr) return '-';
+        const d = parseUtcDate(isoStr);
+        if (!d) return '-';
         try {
-            return new Date(isoStr).toLocaleString('id-ID', {
+            return d.toLocaleString('id-ID', {
                 timeZone: 'Asia/Jakarta',
                 day: '2-digit',
                 month: 'short',
@@ -48,8 +60,9 @@
     }
 
     function formatRelative(isoStr) {
-        if (!isoStr) return '';
-        const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoStr).getTime()) / 1000));
+        const d = parseUtcDate(isoStr);
+        if (!d) return '';
+        const diffSec = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
         if (diffSec < 60) return 'Baru saja';
         const mins = Math.floor(diffSec / 60);
         if (mins < 60) return `${mins} menit lalu`;
@@ -91,6 +104,8 @@
         setEl('dsStatDevices', `${s.desktop_count || 0} / ${s.mobile_count || 0}`);
         setEl('dsStatTabletSub', `Tablet: ${s.tablet_count || 0}`);
         setEl('dsStatNewDev', String(s.new_device_24h || 0));
+        setEl('dsTabActiveCount', String(s.total_active || 0));
+        setEl('dsTabHistoryCount', String(s.total_history || 0));
     }
 
     function renderTable() {
@@ -165,9 +180,11 @@
                         <div style="font-size:11.5px;color:#94a3b8;">${escapeHtml(formatRelative(s.last_activity))}</div>
                     </td>
                     <td>
-                        ${s.is_valid
+                        ${s.is_online
                             ? '<span class="ds-badge ds-badge-active"><i class="fas fa-circle" style="font-size:7px;"></i> Aktif</span>'
-                            : '<span class="ds-badge ds-badge-revoked"><i class="fas fa-ban"></i> Diputus</span>'}
+                            : (!s.is_valid
+                                ? '<span class="ds-badge ds-badge-revoked"><i class="fas fa-sign-out-alt"></i> Logout</span>'
+                                : '<span class="ds-badge ds-badge-revoked"><i class="fas fa-ban"></i> Nonaktif</span>')}
                     </td>
                     <td>
                         <div class="ds-actions-cell">
@@ -195,7 +212,7 @@
 
     async function fetchSessions(silent = false) {
         const refreshBtn = document.getElementById('dsRefreshBtn');
-        const statusFilter = document.getElementById('dsStatusFilter')?.value || 'active';
+        const statusFilter = activeTab === 'history' ? 'revoked' : 'active';
         if (refreshBtn && !silent) refreshBtn.disabled = true;
 
         try {
@@ -363,10 +380,44 @@
 
         document.getElementById('dsRefreshBtn')?.addEventListener('click', () => fetchSessions(false));
         document.getElementById('dsRevokeAllBtn')?.addEventListener('click', handleRevokeAll);
+        document.getElementById('dsClearHistoryBtn')?.addEventListener('click', async () => {
+            const ok = await confirmAction(
+                'Bersihkan seluruh riwayat sesi nonaktif?',
+                'Semua catatan sesi yang sudah logout / tutup tab akan dihapus dari database.',
+                'Ya, Bersihkan'
+            );
+            if (!ok) return;
+            try {
+                const res = await fetch('/api/developer/sessions/clear-history', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${getAuthToken()}` }
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.error || 'Gagal membersihkan riwayat');
+                showToast('success', data.message || 'Riwayat sesi dibersihkan');
+                fetchSessions(false);
+            } catch (err) {
+                showToast('error', err.message);
+            }
+        });
+
+        document.querySelectorAll('.ds-tab-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const nextTab = btn.getAttribute('data-tab') === 'history' ? 'history' : 'active';
+                if (nextTab === activeTab) return;
+                activeTab = nextTab;
+                document.querySelectorAll('.ds-tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+                const revokeAllBtn = document.getElementById('dsRevokeAllBtn');
+                const clearHistBtn = document.getElementById('dsClearHistoryBtn');
+                if (revokeAllBtn) revokeAllBtn.style.display = activeTab === 'active' ? 'inline-flex' : 'none';
+                if (clearHistBtn) clearHistBtn.style.display = activeTab === 'history' ? 'inline-flex' : 'none';
+                fetchSessions(false);
+            });
+        });
+
         document.getElementById('dsSearchInput')?.addEventListener('input', renderTable);
         document.getElementById('dsRoleFilter')?.addEventListener('change', renderTable);
         document.getElementById('dsDeviceFilter')?.addEventListener('change', renderTable);
-        document.getElementById('dsStatusFilter')?.addEventListener('change', () => fetchSessions(false));
         document.getElementById('dsAutoRefresh')?.addEventListener('change', setupAutoRefresh);
 
         fetchSessions(false);

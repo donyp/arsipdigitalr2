@@ -777,4 +777,45 @@ function getZoneLabel(zonaId) {
     } else {
         connect();
     }
+
+    // Watchdog sesi per-device (fallback jika halaman tidak memuat session-status-checker.js)
+    if (!window.__authSessionWatchdogStarted) {
+        window.__authSessionWatchdogStarted = true;
+        let checking = false;
+        async function verifyActiveSession() {
+            if (checking || typeof window.initializeSessionStatusChecker === 'function') return;
+            const tok = getJwt();
+            if (!tok) return;
+            checking = true;
+            try {
+                const res = await fetch('/api/auth/me', {
+                    headers: { 'Authorization': `Bearer ${tok}` }
+                });
+                if (res.status === 401 || res.status === 403) {
+                    ['jwt_token', 'token', 'sessionToken', 'user', 'current_session_id', 'user_password'].forEach((k) => {
+                        try { localStorage.removeItem(k); } catch (_) {}
+                    });
+                    window.location.href = '/login';
+                }
+            } catch (_) {
+            } finally {
+                checking = false;
+            }
+        }
+        setInterval(verifyActiveSession, 20000);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) verifyActiveSession();
+        });
+        window.addEventListener('focus', verifyActiveSession);
+        window.addEventListener('pagehide', () => {
+            const tok = getJwt();
+            if (!tok || typeof navigator.sendBeacon !== 'function') return;
+            try {
+                navigator.sendBeacon(
+                    '/api/sessions/tab-close',
+                    new Blob([JSON.stringify({ token: tok })], { type: 'application/json' })
+                );
+            } catch (_) {}
+        });
+    }
 })();

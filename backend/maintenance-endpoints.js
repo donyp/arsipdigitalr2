@@ -941,6 +941,15 @@ router.post('/check-session', authenticateToken, async (req, res) => {
         
         // (log removed to avoid spam)
 
+        if (isValid && jti) {
+            supabase
+                .from('active_sessions')
+                .update({ last_activity: new Date().toISOString() })
+                .eq('session_id', jti)
+                .then(() => {})
+                .catch(() => {});
+        }
+
         res.json({
             isValid: isValid,
             maintenanceForcedLogout: maintenanceForcedLogout,
