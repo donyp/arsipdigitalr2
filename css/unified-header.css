@@ -493,10 +493,10 @@ body.no-sidebar-layout #main-content {
     visibility: hidden;
     pointer-events: none;
     transform-origin: top right;
-    transform: translateY(-8px) scale(0.95);
-    transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-                visibility 0.22s ease;
+    transform: translateY(-10px) scale(0.92);
+    transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0.26s ease;
     will-change: opacity, transform;
 }
 
