@@ -104,6 +104,10 @@ function createUnifiedHeader(options = {}) {
                             <i class="fas fa-laptop-house" style="width: 16px; opacity: 0.85;"></i>
                             <span>Perangkat &amp; Sesi Aktif</span>
                         </button>
+                        <button type="button" class="header-profile-dd-item" id="header-dd-logout-btn" style="display: none; color: #f87171;">
+                            <i class="fas fa-sign-out-alt" style="width: 16px; opacity: 0.9;"></i>
+                            <span>Logout</span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -682,7 +686,13 @@ function initHeaderProfileWidget() {
 
         const mktLogoutBtn = document.getElementById('header-marketing-logout-btn');
         if (mktLogoutBtn) {
-            mktLogoutBtn.style.display = role === 'marketing' ? 'inline-flex' : 'none';
+            mktLogoutBtn.style.display = 'none';
+        }
+
+        const ddLogoutBtn = document.getElementById('header-dd-logout-btn');
+        if (ddLogoutBtn) {
+            const noSidebar = (role === 'marketing' || role === 'admin_zona');
+            ddLogoutBtn.style.display = noSidebar ? 'flex' : 'none';
         }
 
         const annBtn = document.getElementById('announcementManageBtn');
@@ -690,8 +700,8 @@ function initHeaderProfileWidget() {
             annBtn.style.display = 'none';
         }
 
-        // Khusus akun super_admin dan role setara moderator
-        const privilegedRoles = ['super_admin', 'moderator', 'developer', 'admin_anka', 'it_support', 'marketing'];
+        // Khusus akun super_admin, role setara moderator, dan role tanpa sidebar
+        const privilegedRoles = ['super_admin', 'moderator', 'developer', 'admin_anka', 'it_support', 'marketing', 'admin_zona'];
         if (!privilegedRoles.includes(role)) {
             wrap.style.display = 'none';
             return;
@@ -785,6 +795,22 @@ function initHeaderProfileWidget() {
             dropdown.classList.remove('open');
             pill.classList.remove('open');
             openActiveSessionsModal();
+        });
+    }
+
+    const ddLogoutBtn = document.getElementById('header-dd-logout-btn');
+    if (ddLogoutBtn) {
+        ddLogoutBtn.addEventListener('click', () => {
+            dropdown.classList.remove('open');
+            pill.classList.remove('open');
+            if (typeof window.logout === 'function') {
+                window.logout();
+            } else {
+                localStorage.removeItem('jwt_token');
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/login';
+            }
         });
     }
 
