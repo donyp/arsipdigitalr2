@@ -103,6 +103,10 @@ class SPARouter {
             '/backup': {
                 url: '/backup',
                 hasSidebar: true
+            },
+            '/developer/sessions': {
+                url: '/developer/sessions',
+                hasSidebar: true
             }
         };
 

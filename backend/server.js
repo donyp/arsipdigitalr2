@@ -1081,6 +1081,11 @@ app.get('/backup', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'admin-backup-dashboard.html'));
 });
 
+// Developer-Only: All Users & Roles Active Sessions Manager
+app.get('/developer/sessions', (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'developer-sessions.html'));
+});
+
 // Admin Zona Dashboard
 app.get('/zona/dashboard', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'dashboard-admin-zona.html'));
@@ -2494,6 +2499,210 @@ app.post('/api/sessions/revoke-others', authenticateToken, async (req, res) => {
     } catch (err) {
         console.error('[SESSIONS] Error revoking other sessions:', err.message);
         res.status(500).json({ error: 'Gagal memutus sesi perangkat lain' });
+    }
+});
+
+// DEVELOPER-ONLY: GLOBAL SESSION & DEVICE MANAGEMENT (ALL ROLES & USERS)
+
+function requireDeveloperRole(req, res, next) {
+    if (!req.user || !isDeveloperOnly(req.user.role)) {
+        return res.status(403).json({ error: 'Akses ditolak. Menu ini khusus Developer.' });
+    }
+    next();
+}
+
+// GET /api/developer/sessions - List all sessions across all users & roles
+app.get('/api/developer/sessions', authenticateToken, requireDeveloperRole, async (req, res) => {
+    try {
+        const statusFilter = String(req.query.status || 'active').toLowerCase();
+        const currentJti = req.user.jti || null;
+
+        let sessQuery = supabase
+            .from('active_sessions')
+            .select('session_id, user_id, username, user_role, ip_address, user_agent, created_at, last_activity, is_valid, maintenance_forced_logout')
+            .order('last_activity', { ascending: false })
+            .limit(500);
+
+        if (statusFilter === 'active') {
+            sessQuery = sessQuery.eq('is_valid', true);
+        } else if (statusFilter === 'revoked') {
+            sessQuery = sessQuery.eq('is_valid', false);
+        }
+
+        const [{ data: sessions, error: sessErr }, { data: usersList }] = await Promise.all([
+            sessQuery,
+            supabase.from('users').select('id, name, username, email, role, zona_id, is_active')
+        ]);
+
+        if (sessErr) {
+            return res.status(500).json({ error: 'Gagal memuat data sesi: ' + sessErr.message });
+        }
+
+        const userMap = new Map();
+        (usersList || []).forEach((u) => {
+            userMap.set(String(u.id), u);
+        });
+
+        let newDeviceIds = new Set();
+        try {
+            const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+            const { data: alerts } = await supabase
+                .from('audit_logs')
+                .select('resource_id')
+                .eq('action', 'NEW_DEVICE_LOGIN')
+                .gte('created_at', since24h);
+            (alerts || []).forEach((a) => {
+                if (a.resource_id) newDeviceIds.add(a.resource_id);
+            });
+        } catch (_) {}
+
+        const roleSet = new Set();
+        const activeUserIds = new Set();
+        let desktopCount = 0;
+        let mobileCount = 0;
+        let tabletCount = 0;
+        let newDevice24h = 0;
+        let totalActive = 0;
+
+        const formatted = (sessions || []).map((s) => {
+            const u = userMap.get(String(s.user_id)) || {};
+            const info = parseUserAgentInfo(s.user_agent);
+            const role = (u.role || s.user_role || 'user').toLowerCase();
+            roleSet.add(role);
+
+            const isNewDevice = newDeviceIds.has(s.session_id);
+            if (s.is_valid) {
+                totalActive++;
+                if (s.user_id) activeUserIds.add(String(s.user_id));
+                if (info.deviceType === 'Mobile') mobileCount++;
+                else if (info.deviceType === 'Tablet') tabletCount++;
+                else desktopCount++;
+                if (isNewDevice) newDevice24h++;
+            }
+
+            return {
+                session_id: s.session_id,
+                is_current: Boolean(currentJti && s.session_id === currentJti),
+                user_id: s.user_id,
+                user_name: u.name || u.username || s.username || 'Unknown',
+                username: u.username || s.username || '-',
+                user_email: u.email || '-',
+                user_role: role,
+                zona_id: u.zona_id || null,
+                user_is_active: u.is_active !== false,
+                browser: info.browser,
+                os: info.os,
+                device_type: info.deviceType,
+                ip_address: s.ip_address || 'Unknown',
+                user_agent: s.user_agent || '',
+                created_at: s.created_at,
+                last_activity: s.last_activity,
+                is_valid: Boolean(s.is_valid),
+                is_new_device: isNewDevice
+            };
+        });
+
+        res.json({
+            success: true,
+            summary: {
+                total_active: totalActive,
+                unique_users: activeUserIds.size,
+                new_device_24h: newDevice24h,
+                desktop_count: desktopCount,
+                mobile_count: mobileCount,
+                tablet_count: tabletCount
+            },
+            available_roles: Array.from(roleSet).sort(),
+            sessions: formatted
+        });
+    } catch (err) {
+        console.error('[DEV SESSIONS] Error listing sessions:', err.message);
+        res.status(500).json({ error: 'Gagal memuat daftar sesi global' });
+    }
+});
+
+// POST /api/developer/sessions/revoke - Revoke any specific session
+app.post('/api/developer/sessions/revoke', authenticateToken, requireDeveloperRole, async (req, res) => {
+    try {
+        const { session_id } = req.body || {};
+        if (!session_id) {
+            return res.status(400).json({ error: 'session_id wajib diisi' });
+        }
+        if (req.user.jti && session_id === req.user.jti) {
+            return res.status(400).json({ error: 'Tidak dapat memutus sesi Anda sendiri dari sini.' });
+        }
+
+        const { error } = await supabase
+            .from('active_sessions')
+            .update({ is_valid: false })
+            .eq('session_id', session_id);
+
+        if (error) {
+            return res.status(500).json({ error: 'Gagal memutus sesi: ' + error.message });
+        }
+
+        res.json({ success: true, message: 'Sesi perangkat berhasil diputus.' });
+    } catch (err) {
+        console.error('[DEV SESSIONS] Revoke error:', err.message);
+        res.status(500).json({ error: 'Gagal memutus sesi' });
+    }
+});
+
+// POST /api/developer/sessions/revoke-user - Revoke all active sessions of a specific user
+app.post('/api/developer/sessions/revoke-user', authenticateToken, requireDeveloperRole, async (req, res) => {
+    try {
+        const { user_id } = req.body || {};
+        if (!user_id) {
+            return res.status(400).json({ error: 'user_id wajib diisi' });
+        }
+
+        let query = supabase
+            .from('active_sessions')
+            .update({ is_valid: false })
+            .eq('user_id', user_id)
+            .eq('is_valid', true);
+
+        if (req.user.jti) {
+            query = query.neq('session_id', req.user.jti);
+        }
+
+        const { error } = await query;
+        if (error) {
+            return res.status(500).json({ error: 'Gagal memutus sesi user: ' + error.message });
+        }
+
+        res.json({ success: true, message: 'Semua sesi aktif user tersebut berhasil diputus.' });
+    } catch (err) {
+        console.error('[DEV SESSIONS] Revoke user error:', err.message);
+        res.status(500).json({ error: 'Gagal memutus sesi user' });
+    }
+});
+
+// POST /api/developer/sessions/revoke-all - Revoke all active sessions (optional role filter), except current developer session
+app.post('/api/developer/sessions/revoke-all', authenticateToken, requireDeveloperRole, async (req, res) => {
+    try {
+        const { role } = req.body || {};
+        let query = supabase
+            .from('active_sessions')
+            .update({ is_valid: false })
+            .eq('is_valid', true);
+
+        if (role && role !== 'all') {
+            query = query.eq('user_role', role);
+        }
+        if (req.user.jti) {
+            query = query.neq('session_id', req.user.jti);
+        }
+
+        const { error } = await query;
+        if (error) {
+            return res.status(500).json({ error: 'Gagal memutus semua sesi: ' + error.message });
+        }
+
+        res.json({ success: true, message: 'Semua sesi target berhasil diputus.' });
+    } catch (err) {
+        console.error('[DEV SESSIONS] Revoke all error:', err.message);
+        res.status(500).json({ error: 'Gagal memutus semua sesi' });
     }
 });
 

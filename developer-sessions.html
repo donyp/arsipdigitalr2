@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kontrol Sesi & Perangkat | Arsip Digital ANKA</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="/js/dark-mode-init.js"></script>
+  <link rel="stylesheet" href="/css/color-vars.css">
+  <link rel="stylesheet" href="/css/submenu-theme.css?v=2">
+  <style>
+    html, body { margin: 0; padding: 0; }
+    #app { width: 100%; display: flex; margin: 0; padding: 0; overflow-x: hidden; }
+    #main-content { flex: 1; min-width: 0; display: flex; flex-direction: column; transition: all 300ms ease; }
+
+    .ds-wrap {
+      padding: 24px;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      box-sizing: border-box;
+    }
+
+    .ds-page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .ds-head-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .ds-head-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      color: #fff;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      box-shadow: 0 10px 24px rgba(99, 102, 241, 0.28);
+      flex-shrink: 0;
+    }
+
+    .ds-head-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--color-text-primary, #f8fafc);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ds-dev-pill {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.18);
+      color: #a78bfa;
+      border: 1px solid rgba(139, 92, 246, 0.35);
+    }
+
+    .ds-head-sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--color-text-secondary, #94a3b8);
+    }
+
+    .ds-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ds-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: var(--ds-surface-card, rgba(30, 41, 59, 0.7));
+      color: var(--color-text-primary, #f8fafc);
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ds-btn:hover { transform: translateY(-1px); border-color: rgba(129, 140, 248, 0.45); }
+    .ds-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .ds-btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.38);
+      color: #f87171;
+    }
+    .ds-btn-danger:hover {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+
+    .ds-btn-primary {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .ds-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 1024px) {
+      .ds-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .ds-stats-grid { grid-template-columns: 1fr; }
+    }
+
+    .ds-stat-card {
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: var(--ds-surface-card, rgba(24, 28, 42, 0.72));
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ds-stat-label {
+      font-size: 12.5px;
+      color: var(--color-text-secondary, #94a3b8);
+      font-weight: 500;
+    }
+
+    .ds-stat-val {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--color-text-primary, #f8fafc);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ds-stat-sub {
+      font-size: 11.5px;
+      color: var(--color-text-secondary, #94a3b8);
+      margin-top: 2px;
+    }
+
+    .ds-stat-ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .ds-toolbar {
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: var(--ds-surface-card, rgba(24, 28, 42, 0.72));
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .ds-search-box {
+      flex: 1 1 260px;
+      position: relative;
+    }
+
+    .ds-search-box i {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    .ds-input, .ds-select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.35);
+      color: var(--color-text-primary, #f8fafc);
+      font-size: 13px;
+      outline: none;
+    }
+    html:not(.dark) .ds-input, html:not(.dark) .ds-select {
+      background: rgba(255, 255, 255, 0.75);
+      color: #0f172a;
+    }
+
+    .ds-search-box .ds-input { padding-left: 36px; }
+    .ds-filter-select { width: auto; min-width: 150px; }
+
+    .ds-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--color-text-secondary, #94a3b8);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .ds-panel {
+      border-radius: 20px;
+      background: var(--ds-surface-card, rgba(24, 28, 42, 0.76));
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(14px);
+      overflow: hidden;
+    }
+
+    .ds-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .ds-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 960px;
+    }
+
+    .ds-table th {
+      text-align: left;
+      padding: 13px 16px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--color-text-secondary, #94a3b8);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      background: rgba(15, 23, 42, 0.22);
+    }
+
+    .ds-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      vertical-align: middle;
+      color: var(--color-text-primary, #f8fafc);
+    }
+
+    .ds-table tr:hover td {
+      background: rgba(99, 102, 241, 0.05);
+    }
+
+    .ds-user-cell {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .ds-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      flex-shrink: 0;
+    }
+
+    .ds-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .ds-badge-role {
+      background: rgba(99, 102, 241, 0.16);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+
+    .ds-badge-active {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.32);
+    }
+
+    .ds-badge-revoked {
+      background: rgba(239, 68, 68, 0.14);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .ds-badge-new {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .ds-badge-self {
+      background: rgba(14, 165, 233, 0.16);
+      color: #38bdf8;
+      border: 1px solid rgba(14, 165, 233, 0.32);
+    }
+
+    .ds-mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+    }
+
+    .ds-actions-cell {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ds-mini-btn {
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.12);
+      color: #f87171;
+      transition: background 0.15s ease;
+    }
+    .ds-mini-btn:hover { background: rgba(239, 68, 68, 0.24); }
+    .ds-mini-btn-warn {
+      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fbbf24;
+    }
+    .ds-mini-btn-warn:hover { background: rgba(245, 158, 11, 0.24); }
+
+    .ds-empty {
+      padding: 48px 20px;
+      text-align: center;
+      color: var(--color-text-secondary, #94a3b8);
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar"></aside>
+    <main id="main-content">
+      <div class="ds-wrap">
+        <div class="ds-page-head">
+          <div class="ds-head-left">
+            <div class="ds-head-icon"><i class="fas fa-laptop-house"></i></div>
+            <div>
+              <h1 class="ds-head-title">
+                <span>Kontrol Sesi &amp; Perangkat Global</span>
+                <span class="ds-dev-pill"><i class="fas fa-code"></i> Developer Only</span>
+              </h1>
+              <p class="ds-head-sub">Pantau semua perangkat yang sedang login di seluruh role &amp; user, deteksi login perangkat baru, dan putus sesi secara instan.</p>
+            </div>
+          </div>
+          <div class="ds-head-actions">
+            <button type="button" class="ds-btn" id="dsRefreshBtn">
+              <i class="fas fa-sync-alt"></i>
+              <span>Refresh</span>
+            </button>
+            <button type="button" class="ds-btn ds-btn-danger" id="dsRevokeAllBtn">
+              <i class="fas fa-power-off"></i>
+              <span>Putus Semua Sesi</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="ds-stats-grid">
+          <div class="ds-stat-card">
+            <div>
+              <div class="ds-stat-label">Total Sesi Aktif</div>
+              <div class="ds-stat-val" id="dsStatActive">0</div>
+              <div class="ds-stat-sub">Perangkat terhubung</div>
+            </div>
+            <div class="ds-stat-ico" style="background:rgba(99,102,241,0.16);color:#818cf8;"><i class="fas fa-plug"></i></div>
+          </div>
+          <div class="ds-stat-card">
+            <div>
+              <div class="ds-stat-label">User Unik Online</div>
+              <div class="ds-stat-val" id="dsStatUsers">0</div>
+              <div class="ds-stat-sub">Akun sedang aktif</div>
+            </div>
+            <div class="ds-stat-ico" style="background:rgba(16,185,129,0.16);color:#34d399;"><i class="fas fa-users"></i></div>
+          </div>
+          <div class="ds-stat-card">
+            <div>
+              <div class="ds-stat-label">Perangkat (Desktop / Mobile)</div>
+              <div class="ds-stat-val" id="dsStatDevices">0 / 0</div>
+              <div class="ds-stat-sub" id="dsStatTabletSub">Tablet: 0</div>
+            </div>
+            <div class="ds-stat-ico" style="background:rgba(14,165,233,0.16);color:#38bdf8;"><i class="fas fa-desktop"></i></div>
+          </div>
+          <div class="ds-stat-card">
+            <div>
+              <div class="ds-stat-label">Login Perangkat Baru (24j)</div>
+              <div class="ds-stat-val" id="dsStatNewDev">0</div>
+              <div class="ds-stat-sub">Sesi perangkat baru</div>
+            </div>
+            <div class="ds-stat-ico" style="background:rgba(245,158,11,0.16);color:#fbbf24;"><i class="fas fa-exclamation-triangle"></i></div>
+          </div>
+        </div>
+
+        <div class="ds-toolbar">
+          <div class="ds-search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="dsSearchInput" class="ds-input" placeholder="Cari nama, username, email, IP, browser, atau OS...">
+          </div>
+          <select id="dsRoleFilter" class="ds-select ds-filter-select">
+            <option value="all">Semua Role</option>
+          </select>
+          <select id="dsDeviceFilter" class="ds-select ds-filter-select">
+            <option value="all">Semua Perangkat</option>
+            <option value="Desktop">Desktop</option>
+            <option value="Mobile">Mobile</option>
+            <option value="Tablet">Tablet</option>
+          </select>
+          <select id="dsStatusFilter" class="ds-select ds-filter-select">
+            <option value="active">Sesi Aktif</option>
+            <option value="revoked">Sudah Diputus</option>
+            <option value="all">Semua Status</option>
+          </select>
+          <label class="ds-toggle">
+            <input type="checkbox" id="dsAutoRefresh" checked>
+            <span>Auto-refresh 30d</span>
+          </label>
+        </div>
+
+        <div class="ds-panel">
+          <div class="ds-table-wrap">
+            <table class="ds-table">
+              <thead>
+                <tr>
+                  <th>User &amp; Role</th>
+                  <th>Perangkat &amp; Browser</th>
+                  <th>IP Address</th>
+                  <th>Waktu Login</th>
+                  <th>Aktivitas Terakhir</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="dsTableBody">
+                <tr>
+                  <td colspan="7" class="ds-empty">
+                    <i class="fas fa-spinner fa-spin" style="font-size:20px;margin-bottom:8px;"></i>
+                    <div>Memuat sesi seluruh user...</div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/sidebar.js?v=20261218_03"></script>
+  <script src="/js/auth.js?v=20261217_01"></script>
+  <script src="/js/spa-router.js?v=38"></script>
+  <script src="/js/developer-sessions.js?v=20261218_01"></script>
+  <script>
+    (function () {
+      if (typeof initAuth === 'function') initAuth();
+      if (typeof loadSidebar === 'function') loadSidebar('developer-sessions.html');
+      if (typeof window.initDeveloperSessionsPage === 'function') {
+        window.initDeveloperSessionsPage();
+      }
+    })();
+  </script>
+</body>
+</html>
