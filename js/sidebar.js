@@ -221,6 +221,13 @@
                 const parsed = JSON.parse(raw);
                 if (parsed && parsed.role) return String(parsed.role).trim().toLowerCase();
             }
+            const ssRole = sessionStorage.getItem('userRole');
+            if (ssRole) return String(ssRole).trim().toLowerCase();
+            const tok = localStorage.getItem('jwt_token') || localStorage.getItem('token');
+            if (tok && tok.split('.').length === 3) {
+                const payload = JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+                if (payload && payload.role) return String(payload.role).trim().toLowerCase();
+            }
         } catch (_) {}
         return '';
     }
