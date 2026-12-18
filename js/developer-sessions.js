@@ -191,14 +191,21 @@
                     </td>
                     <td>
                         <div class="ds-actions-cell">
-                            ${s.is_valid && !s.is_current ? `
-                                <button type="button" class="ds-mini-btn ds-revoke-one" data-sid="${escapeHtml(s.session_id)}" data-name="${escapeHtml(s.user_name)}">
+                            ${!s.is_current ? (s.is_online ? `
+                                <button type="button" class="ds-mini-btn ds-revoke-one" data-sid="${escapeHtml(s.session_id)}" data-name="${escapeHtml(s.user_name)}" data-mode="revoke">
                                     Putus Sesi
                                 </button>
-                                <button type="button" class="ds-mini-btn ds-mini-btn-warn ds-revoke-user" data-uid="${escapeHtml(s.user_id)}" data-name="${escapeHtml(s.user_name)}" title="Putus semua perangkat milik user ini">
+                                <button type="button" class="ds-mini-btn ds-mini-btn-warn ds-revoke-user" data-uid="${escapeHtml(s.user_id)}" data-name="${escapeHtml(s.user_name)}" data-mode="revoke" title="Putus semua perangkat milik user ini">
                                     Putus User
                                 </button>
-                            ` : '<span style="font-size:11.5px;color:#64748b;">-</span>'}
+                            ` : `
+                                <button type="button" class="ds-mini-btn ds-revoke-one" data-sid="${escapeHtml(s.session_id)}" data-name="${escapeHtml(s.user_name)}" data-mode="delete" title="Hapus catatan sesi ini">
+                                    Hapus Sesi
+                                </button>
+                                <button type="button" class="ds-mini-btn ds-mini-btn-warn ds-revoke-user" data-uid="${escapeHtml(s.user_id)}" data-name="${escapeHtml(s.user_name)}" data-mode="delete" title="Hapus semua riwayat sesi milik user ini">
+                                    Hapus User
+                                </button>
+                            `) : '<span style="font-size:11.5px;color:#64748b;">-</span>'}
                         </div>
                     </td>
                 </tr>
@@ -206,10 +213,10 @@
         }).join('');
 
         tbody.querySelectorAll('.ds-revoke-one').forEach((btn) => {
-            btn.addEventListener('click', () => handleRevokeOne(btn.dataset.sid, btn.dataset.name));
+            btn.addEventListener('click', () => handleRevokeOne(btn.dataset.sid, btn.dataset.name, btn.dataset.mode));
         });
         tbody.querySelectorAll('.ds-revoke-user').forEach((btn) => {
-            btn.addEventListener('click', () => handleRevokeUser(btn.dataset.uid, btn.dataset.name));
+            btn.addEventListener('click', () => handleRevokeUser(btn.dataset.uid, btn.dataset.name, btn.dataset.mode));
         });
     }
 
@@ -270,9 +277,14 @@
         });
     }
 
-    async function handleRevokeOne(sessionId, userName) {
+    async function handleRevokeOne(sessionId, userName, mode = 'revoke') {
         if (!sessionId) return;
-        const ok = await confirmAction('Putus sesi perangkat ini?', `Perangkat milik ${userName} akan langsung logout.`, 'Ya, Putus Sesi');
+        const isDel = mode === 'delete';
+        const ok = await confirmAction(
+            isDel ? 'Hapus riwayat sesi ini?' : 'Putus sesi perangkat ini?',
+            isDel ? `Catatan sesi milik ${userName} akan dihapus permanen.` : `Perangkat milik ${userName} akan langsung logout.`,
+            isDel ? 'Ya, Hapus Sesi' : 'Ya, Putus Sesi'
+        );
         if (!ok) return;
 
         try {
@@ -285,17 +297,22 @@
                 body: JSON.stringify({ session_id: sessionId })
             });
             const data = await res.json();
-            if (!res.ok || !data.success) throw new Error(data.error || 'Gagal memutus sesi');
-            showToast('success', 'Sesi perangkat berhasil diputus');
+            if (!res.ok || !data.success) throw new Error(data.error || 'Gagal memproses sesi');
+            showToast('success', isDel ? 'Riwayat sesi berhasil dihapus' : 'Sesi perangkat berhasil diputus');
             fetchSessions(true);
         } catch (err) {
             showToast('error', err.message);
         }
     }
 
-    async function handleRevokeUser(userId, userName) {
+    async function handleRevokeUser(userId, userName, mode = 'revoke') {
         if (!userId) return;
-        const ok = await confirmAction(`Putus semua sesi ${userName}?`, 'Semua perangkat yang sedang login pada akun ini akan otomatis keluar.', 'Ya, Putus Semua');
+        const isDel = mode === 'delete';
+        const ok = await confirmAction(
+            isDel ? `Hapus semua sesi ${userName}?` : `Putus semua sesi ${userName}?`,
+            isDel ? 'Seluruh riwayat & sesi milik akun ini akan dihapus permanen.' : 'Semua perangkat yang sedang login pada akun ini akan otomatis keluar.',
+            isDel ? 'Ya, Hapus Semua' : 'Ya, Putus Semua'
+        );
         if (!ok) return;
 
         try {
@@ -308,8 +325,8 @@
                 body: JSON.stringify({ user_id: userId })
             });
             const data = await res.json();
-            if (!res.ok || !data.success) throw new Error(data.error || 'Gagal memutus sesi user');
-            showToast('success', `Semua sesi ${userName} diputus`);
+            if (!res.ok || !data.success) throw new Error(data.error || 'Gagal memproses sesi user');
+            showToast('success', isDel ? `Semua sesi ${userName} dihapus` : `Semua sesi ${userName} diputus`);
             fetchSessions(true);
         } catch (err) {
             showToast('error', err.message);
