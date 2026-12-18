@@ -1759,13 +1759,18 @@ async function openAnnouncementInboxModal() {
                 confirmButtonColor: '#ef4444',
                 didOpen: () => {
                     const c = Swal.getContainer();
-                    if (c) c.style.zIndex = '20000';
+                    if (c) {
+                        c.style.setProperty('z-index', '20000', 'important');
+                        c.style.setProperty('background', 'rgba(4,8,20,0.72)', 'important');
+                    }
                     const p = Swal.getPopup();
                     if (p) {
-                        p.style.background = '#131826';
-                        p.style.backdropFilter = 'none';
-                        p.style.border = '1px solid rgba(148,163,184,0.24)';
-                        p.style.borderRadius = '20px';
+                        p.style.setProperty('background', '#131826', 'important');
+                        p.style.setProperty('background-color', '#131826', 'important');
+                        p.style.setProperty('backdrop-filter', 'none', 'important');
+                        p.style.setProperty('border', '1px solid rgba(148,163,184,0.24)', 'important');
+                        p.style.setProperty('border-radius', '20px', 'important');
+                        p.style.setProperty('opacity', '1', 'important');
                     }
                 }
             });

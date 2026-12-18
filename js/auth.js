@@ -764,19 +764,7 @@ function getZoneLabel(zonaId) {
                     }
                     if (data && data.type === 'security_announcement') {
                         window.dispatchEvent(new CustomEvent('announcement-updated', { detail: data }));
-                        if (typeof Swal !== 'undefined') {
-                            Swal.fire({
-                                toast: true,
-                                position: 'top-end',
-                                icon: 'warning',
-                                title: data.title || 'Percobaan Login Terdeteksi',
-                                text: `${data.attemptLocation || ''} · ${data.attemptTimeWib || ''}`,
-                                showConfirmButton: false,
-                                timer: 5000,
-                                background: '#111827',
-                                color: '#f8fafc'
-                            });
-                        }
+                        showSecurityLoginToast(data);
                         return;
                     }
                     if (data && data.type === 'presence' && Array.isArray(data.userIds)) {
@@ -793,6 +781,56 @@ function getZoneLabel(zonaId) {
                 }
             };
         } catch (_) {}
+    }
+
+    function showSecurityLoginToast(data) {
+        const old = document.getElementById('security-login-toast');
+        if (old) old.remove();
+
+        const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const toast = document.createElement('div');
+        toast.id = 'security-login-toast';
+        toast.style.cssText = 'position:fixed;top:20px;right:20px;z-index:25000;width:360px;max-width:calc(100vw - 32px);border-radius:16px;padding:14px 16px;background:#151b2e;border:1px solid rgba(245,158,11,0.38);box-shadow:0 20px 50px rgba(0,0,0,0.55);color:#f8fafc;font-family:Inter,"Segoe UI",sans-serif;display:flex;align-items:flex-start;gap:12px;opacity:0;transform:translateY(-10px) scale(0.97);transition:opacity 0.22s ease,transform 0.22s ease;';
+
+        toast.innerHTML = `
+            <div style="width:38px;height:38px;border-radius:11px;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.32);color:#fbbf24;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div style="flex:1;min-width:0;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                    <span style="font-size:13.5px;font-weight:700;color:#f8fafc;">${esc(data.title || 'Percobaan Login Terdeteksi')}</span>
+                    <button type="button" id="slt-close-btn" style="background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:15px;line-height:1;padding:2px;">&times;</button>
+                </div>
+                <div style="font-size:12px;color:#cbd5e1;line-height:1.5;">
+                    <div><i class="fas fa-map-marker-alt" style="color:#818cf8;width:14px;"></i> ${esc(data.attemptLocation || 'Lokasi tidak diketahui')}</div>
+                    <div><i class="fas fa-clock" style="color:#818cf8;width:14px;"></i> ${esc(data.attemptTimeWib || '')}</div>
+                </div>
+                <button type="button" id="slt-open-ann-btn" style="margin-top:8px;padding:5px 10px;border-radius:8px;border:1px solid rgba(129,140,248,0.35);background:rgba(99,102,241,0.16);color:#c7d2fe;font-size:11.5px;font-weight:600;cursor:pointer;">
+                    Lihat Pengumuman
+                </button>
+            </div>
+        `;
+
+        document.body.appendChild(toast);
+        requestAnimationFrame(() => {
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateY(0) scale(1)';
+        });
+
+        const dismiss = () => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(-8px) scale(0.97)';
+            setTimeout(() => toast.remove(), 220);
+        };
+
+        document.getElementById('slt-close-btn')?.addEventListener('click', dismiss);
+        document.getElementById('slt-open-ann-btn')?.addEventListener('click', () => {
+            dismiss();
+            if (typeof window.openAnnouncementInboxModal === 'function') {
+                window.openAnnouncementInboxModal();
+            }
+        });
+        setTimeout(dismiss, 7000);
     }
 
     if (document.readyState === 'loading') {
