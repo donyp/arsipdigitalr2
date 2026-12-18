@@ -162,8 +162,8 @@ function ensureUnifiedHeaderStyles() {
                 from { opacity:1; transform:translate3d(0,0,0) scale(1); }
                 to { opacity:0; transform:translate3d(56px,0,0) scale(0.98); }
             }
-            .swal2-container .swal2-popup.swal2-toast.swal2-show { animation:unifiedToastSlideIn 0.28s cubic-bezier(0.16,1,0.3,1) forwards !important; }
-            .swal2-container .swal2-popup.swal2-toast.swal2-hide { animation:unifiedToastSlideOut 0.22s cubic-bezier(0.4,0,1,1) forwards !important; }
+            body .swal2-container .swal2-popup.swal2-toast.swal2-show { animation:unifiedToastSlideIn 0.3s cubic-bezier(0.16,1,0.3,1) forwards !important; }
+            body .swal2-container .swal2-popup.swal2-toast.swal2-hide { animation:unifiedToastSlideOut 0.24s cubic-bezier(0.4,0,1,1) forwards !important; }
         `;
         document.head.appendChild(st);
     }

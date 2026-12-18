@@ -790,7 +790,7 @@ function getZoneLabel(zonaId) {
         const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const toast = document.createElement('div');
         toast.id = 'security-login-toast';
-        toast.style.cssText = 'position:fixed;top:20px;right:20px;z-index:25000;width:360px;max-width:calc(100vw - 32px);border-radius:16px;padding:14px 16px;background:#151b2e;border:1px solid rgba(245,158,11,0.38);box-shadow:0 20px 50px rgba(0,0,0,0.55);color:#f8fafc;font-family:Inter,"Segoe UI",sans-serif;display:flex;align-items:flex-start;gap:12px;opacity:0;transform:translate3d(56px,0,0);transition:opacity 0.28s cubic-bezier(0.16,1,0.3,1),transform 0.28s cubic-bezier(0.16,1,0.3,1);';
+        toast.style.cssText = 'position:fixed;top:20px;right:20px;z-index:25000;width:360px;max-width:calc(100vw - 32px);border-radius:16px;padding:14px 16px;background:#151b2e;border:1px solid rgba(245,158,11,0.38);box-shadow:0 20px 50px rgba(0,0,0,0.55);color:#f8fafc;font-family:Inter,"Segoe UI",sans-serif;display:flex;align-items:flex-start;gap:12px;will-change:opacity,transform;';
 
         toast.innerHTML = `
             <div style="width:38px;height:38px;border-radius:11px;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.32);color:#fbbf24;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">
@@ -812,16 +812,32 @@ function getZoneLabel(zonaId) {
         `;
 
         document.body.appendChild(toast);
-        requestAnimationFrame(() => {
-            toast.style.opacity = '1';
-            toast.style.transform = 'translate3d(0,0,0)';
-        });
+        if (typeof toast.animate === 'function') {
+            toast.animate(
+                [
+                    { opacity: 0, transform: 'translate3d(72px, 0, 0)' },
+                    { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+                ],
+                { duration: 300, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }
+            );
+        }
 
+        let dismissed = false;
         const dismiss = () => {
-            toast.style.transition = 'opacity 0.22s cubic-bezier(0.4,0,1,1),transform 0.22s cubic-bezier(0.4,0,1,1)';
-            toast.style.opacity = '0';
-            toast.style.transform = 'translate3d(56px,0,0)';
-            setTimeout(() => toast.remove(), 240);
+            if (dismissed) return;
+            dismissed = true;
+            if (typeof toast.animate === 'function') {
+                const anim = toast.animate(
+                    [
+                        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+                        { opacity: 0, transform: 'translate3d(72px, 0, 0)' }
+                    ],
+                    { duration: 240, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }
+                );
+                anim.onfinish = () => toast.remove();
+            } else {
+                toast.remove();
+            }
         };
 
         document.getElementById('slt-close-btn')?.addEventListener('click', dismiss);
