@@ -117,6 +117,8 @@
         const deviceFilter = document.getElementById('dsDeviceFilter')?.value || 'all';
 
         const filtered = allSessions.filter((s) => {
+            if (activeTab === 'active' && !s.is_online) return false;
+            if (activeTab === 'history' && s.is_online) return false;
             if (roleFilter !== 'all' && s.user_role !== roleFilter) return false;
             if (deviceFilter !== 'all' && s.device_type !== deviceFilter) return false;
             if (q) {
@@ -212,12 +214,12 @@
 
     async function fetchSessions(silent = false) {
         const refreshBtn = document.getElementById('dsRefreshBtn');
-        const statusFilter = activeTab === 'history' ? 'revoked' : 'active';
         if (refreshBtn && !silent) refreshBtn.disabled = true;
 
         try {
-            const res = await fetch(`/api/developer/sessions?status=${encodeURIComponent(statusFilter)}`, {
-                headers: { 'Authorization': `Bearer ${getAuthToken()}` }
+            const res = await fetch('/api/developer/sessions?status=all', {
+                headers: { 'Authorization': `Bearer ${getAuthToken()}` },
+                cache: 'no-store'
             });
             const data = await res.json();
             if (!res.ok || !data.success) {
@@ -411,7 +413,8 @@
                 const clearHistBtn = document.getElementById('dsClearHistoryBtn');
                 if (revokeAllBtn) revokeAllBtn.style.display = activeTab === 'active' ? 'inline-flex' : 'none';
                 if (clearHistBtn) clearHistBtn.style.display = activeTab === 'history' ? 'inline-flex' : 'none';
-                fetchSessions(false);
+                renderTable();
+                fetchSessions(true);
             });
         });
 
