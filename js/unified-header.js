@@ -135,7 +135,7 @@ function ensureUnifiedHeaderStyles() {
 
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/css/unified-header.css?v=20261218_02';
+    link.href = '/css/unified-header.css?v=20261218_03';
     link.setAttribute('data-unified-header-style', 'true');
     document.head.appendChild(link);
 }
@@ -762,10 +762,52 @@ function initHeaderProfileWidget() {
             .catch(() => {});
     }
 
+    function setDropdownState(dd, p, shouldOpen) {
+        if (!dd) return;
+        if (dd._ddAnim) {
+            try { dd._ddAnim.cancel(); } catch (_) {}
+            dd._ddAnim = null;
+        }
+        if (shouldOpen) {
+            dd.classList.add('open');
+            if (p) p.classList.add('open');
+            dd.style.display = 'block';
+            if (typeof dd.animate === 'function') {
+                dd._ddAnim = dd.animate(
+                    [
+                        { opacity: 0, transform: 'translateY(-10px) scale(0.94)' },
+                        { opacity: 1, transform: 'translateY(0) scale(1)' }
+                    ],
+                    { duration: 220, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' }
+                );
+            }
+        } else {
+            if (!dd.classList.contains('open') && dd.style.display === 'none') return;
+            dd.classList.remove('open');
+            if (p) p.classList.remove('open');
+            if (typeof dd.animate === 'function') {
+                dd._ddAnim = dd.animate(
+                    [
+                        { opacity: 1, transform: 'translateY(0) scale(1)' },
+                        { opacity: 0, transform: 'translateY(-8px) scale(0.95)' }
+                    ],
+                    { duration: 160, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'both' }
+                );
+                dd._ddAnim.onfinish = () => {
+                    if (!dd.classList.contains('open')) {
+                        dd.style.display = 'none';
+                    }
+                    dd._ddAnim = null;
+                };
+            } else {
+                dd.style.display = 'none';
+            }
+        }
+    }
+
     pill.addEventListener('click', (e) => {
         e.stopPropagation();
-        const isOpen = dropdown.classList.toggle('open');
-        pill.classList.toggle('open', isOpen);
+        setDropdownState(dropdown, pill, !dropdown.classList.contains('open'));
     });
 
     if (!window._headerProfileDocClickBound) {
@@ -774,17 +816,15 @@ function initHeaderProfileWidget() {
             const w = document.getElementById('header-profile-wrap');
             const dd = document.getElementById('header-profile-dropdown');
             const p = document.getElementById('header-profile-pill');
-            if (w && dd && !w.contains(e.target)) {
-                dd.classList.remove('open');
-                if (p) p.classList.remove('open');
+            if (w && dd && !w.contains(e.target) && dd.classList.contains('open')) {
+                setDropdownState(dd, p, false);
             }
         });
     }
 
     if (openModalBtn) {
         openModalBtn.addEventListener('click', () => {
-            dropdown.classList.remove('open');
-            pill.classList.remove('open');
+            setDropdownState(dropdown, pill, false);
             openUnifiedProfileModal(window._unifiedProfileUser || readLocalUser(), applyUserToHeader);
         });
     }
@@ -792,8 +832,7 @@ function initHeaderProfileWidget() {
     const openSessionsBtn = document.getElementById('header-open-sessions-modal-btn');
     if (openSessionsBtn) {
         openSessionsBtn.addEventListener('click', () => {
-            dropdown.classList.remove('open');
-            pill.classList.remove('open');
+            setDropdownState(dropdown, pill, false);
             openActiveSessionsModal();
         });
     }
@@ -801,8 +840,7 @@ function initHeaderProfileWidget() {
     const ddLogoutBtn = document.getElementById('header-dd-logout-btn');
     if (ddLogoutBtn) {
         ddLogoutBtn.addEventListener('click', () => {
-            dropdown.classList.remove('open');
-            pill.classList.remove('open');
+            setDropdownState(dropdown, pill, false);
             if (typeof window.logout === 'function') {
                 window.logout();
             } else {
