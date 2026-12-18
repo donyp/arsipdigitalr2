@@ -99,6 +99,7 @@ class ChatWebSocketServer {
 
             ws.userId = userId;
             ws.userName = decoded.name || decoded.username || decoded.email || 'User';
+            ws.userRole = String(decoded.role || '').trim().toLowerCase();
             ws.isAlive = true;
             ws.on('pong', () => { ws.isAlive = true; });
 

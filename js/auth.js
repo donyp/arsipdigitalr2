@@ -784,13 +784,20 @@ function getZoneLabel(zonaId) {
         connect();
     }
 
-    // Popup countdown 15 detik sebelum auto-logout saat mode maintenance aktif (kecuali developer/moderator)
-    window.showMaintenanceCountdownLogout = function (reasonText) {
+    // Popup countdown 30 detik sebelum auto-logout saat mode maintenance aktif (kecuali developer/moderator)
+    window.showMaintenanceCountdownLogout = function () {
         try {
             let role = String((window.currentUser && window.currentUser.role) || '').trim().toLowerCase();
             if (!role) {
                 const raw = localStorage.getItem('user') || localStorage.getItem('user_info');
                 if (raw) role = String(JSON.parse(raw).role || '').trim().toLowerCase();
+            }
+            if (!role) {
+                const tok = localStorage.getItem('jwt_token') || localStorage.getItem('token');
+                if (tok && tok.split('.').length === 3) {
+                    const payload = JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+                    if (payload && payload.role) role = String(payload.role).trim().toLowerCase();
+                }
             }
             if (role === 'developer' || role === 'moderator') return;
         } catch (_) {}
@@ -814,85 +821,81 @@ function getZoneLabel(zonaId) {
 
         const overlay = document.createElement('div');
         overlay.id = 'maintenance-countdown-overlay';
-        overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,20,0.74);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-family:Inter,"Segoe UI",sans-serif;';
-
-        const safeReason = String(reasonText || 'Pemeliharaan Sistem Terjadwal')
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,20,0.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-family:Inter,"Segoe UI",sans-serif;';
 
         overlay.innerHTML = `
             <style>
-                @keyframes mcCardIn { from { opacity:0; transform:translateY(12px) scale(0.96); } to { opacity:1; transform:translateY(0) scale(1); } }
+                @keyframes mcCardIn { from { opacity:0; transform:translateY(10px) scale(0.97); } to { opacity:1; transform:translateY(0) scale(1); } }
                 #mc-card {
-                    width:100%; max-width:440px; border-radius:24px; padding:28px 26px 24px;
-                    background:linear-gradient(165deg, rgba(24,29,48,0.96), rgba(15,20,34,0.98));
-                    border:1px solid rgba(129,140,248,0.28);
-                    box-shadow:0 28px 70px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.08);
+                    width:100%; max-width:420px; border-radius:24px; padding:30px 26px 24px;
+                    background:rgba(18,22,36,0.96);
+                    border:1px solid rgba(148,163,184,0.16);
+                    box-shadow:0 24px 64px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
                     color:#f8fafc; text-align:center; animation:mcCardIn 0.22s ease-out;
                 }
                 #mc-icon-wrap {
-                    width:64px; height:64px; margin:0 auto 16px; border-radius:20px;
-                    display:flex; align-items:center; justify-content:center; font-size:26px;
-                    color:#fbbf24; background:rgba(245,158,11,0.16);
-                    border:1px solid rgba(245,158,11,0.35);
-                    box-shadow:0 10px 24px rgba(245,158,11,0.18);
+                    width:58px; height:58px; margin:0 auto 18px; border-radius:18px;
+                    display:flex; align-items:center; justify-content:center; font-size:23px;
+                    color:#a5b4fc; background:rgba(99,102,241,0.14);
+                    border:1px solid rgba(129,140,248,0.24);
                 }
                 #mc-progress-track {
-                    width:100%; height:6px; border-radius:999px; background:rgba(148,163,184,0.18);
-                    overflow:hidden; margin:16px 0 18px;
+                    width:100%; height:4px; border-radius:999px; background:rgba(148,163,184,0.14);
+                    overflow:hidden; margin:22px 0 20px;
                 }
                 #mc-progress-bar {
                     height:100%; width:100%; border-radius:999px;
-                    background:linear-gradient(90deg, #f59e0b, #6366f1);
-                    transition:width 1s linear;
+                    background:linear-gradient(90deg, #6366f1, #818cf8);
+                    transform-origin:left center;
+                    will-change:transform;
                 }
                 #mc-ok-btn {
                     width:100%; padding:12px 18px; border:none; border-radius:14px;
-                    background:linear-gradient(135deg, #6366f1, #4f46e5);
-                    color:#fff; font-size:14px; font-weight:700; cursor:pointer;
-                    box-shadow:0 10px 24px rgba(99,102,241,0.35);
-                    transition:transform 0.15s ease, filter 0.15s ease;
+                    background:#6366f1;
+                    color:#fff; font-size:14px; font-weight:600; cursor:pointer;
+                    box-shadow:0 8px 20px rgba(99,102,241,0.28);
+                    transition:transform 0.15s ease, background 0.15s ease;
                 }
-                #mc-ok-btn:hover { transform:translateY(-1px); filter:brightness(1.08); }
+                #mc-ok-btn:hover { transform:translateY(-1px); background:#4f46e5; }
             </style>
             <div id="mc-card">
                 <div id="mc-icon-wrap"><i class="fas fa-tools"></i></div>
-                <div style="font-size:19px;font-weight:800;letter-spacing:-0.01em;margin-bottom:8px;">Mode Maintenance Aktif</div>
-                <div style="font-size:13.5px;line-height:1.6;color:#cbd5e1;margin-bottom:12px;">
+                <div style="font-size:19px;font-weight:700;letter-spacing:-0.01em;margin-bottom:8px;">System Maintenance</div>
+                <div style="font-size:13.5px;line-height:1.6;color:#94a3b8;">
                     Anda akan dikeluarkan sementara karena sistem sedang dalam pemeliharaan. Silakan login kembali setelah selesai.
                 </div>
-                <div style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(99,102,241,0.16);border:1px solid rgba(129,140,248,0.3);font-size:12px;color:#c7d2fe;">
-                    <i class="fas fa-info-circle"></i>
-                    <span>${safeReason}</span>
-                </div>
                 <div id="mc-progress-track"><div id="mc-progress-bar"></div></div>
-                <div style="font-size:12.5px;color:#94a3b8;margin-bottom:14px;">
-                    Logout otomatis dalam <strong id="mc-seconds" style="color:#fbbf24;font-size:15px;">15</strong> detik
-                </div>
-                <button type="button" id="mc-ok-btn">Oke, Baik (15d)</button>
+                <button type="button" id="mc-ok-btn">Baik</button>
             </div>
         `;
 
         document.body.appendChild(overlay);
 
-        let remaining = 15;
-        const secEl = document.getElementById('mc-seconds');
+        const DURATION_MS = 30 * 1000;
+        const startTs = performance.now();
         const barEl = document.getElementById('mc-progress-bar');
         const okBtn = document.getElementById('mc-ok-btn');
+        let rafId = null;
+        let done = false;
 
-        const timer = setInterval(() => {
-            remaining--;
-            if (secEl) secEl.textContent = String(Math.max(0, remaining));
-            if (barEl) barEl.style.width = `${Math.max(0, (remaining / 15) * 100)}%`;
-            if (okBtn) okBtn.textContent = `Oke, Baik (${Math.max(0, remaining)}d)`;
-            if (remaining <= 0) {
-                clearInterval(timer);
+        function tick(now) {
+            if (done) return;
+            const elapsed = now - startTs;
+            const ratio = Math.max(0, 1 - elapsed / DURATION_MS);
+            if (barEl) barEl.style.transform = `scaleX(${ratio})`;
+            if (elapsed >= DURATION_MS) {
+                done = true;
                 doFinalLogout();
+                return;
             }
-        }, 1000);
+            rafId = requestAnimationFrame(tick);
+        }
+        rafId = requestAnimationFrame(tick);
 
         if (okBtn) {
             okBtn.addEventListener('click', () => {
-                clearInterval(timer);
+                done = true;
+                if (rafId) cancelAnimationFrame(rafId);
                 doFinalLogout();
             });
         }

@@ -318,17 +318,24 @@ class MaintenanceBanner {
      */
     handleForcedLogout(reason) {
         console.log('[MaintenanceBanner] Handling forced logout, reason:', reason);
+        if (typeof window.showMaintenanceCountdownLogout === 'function') {
+            window.showMaintenanceCountdownLogout(reason);
+            return;
+        }
+        try {
+            let role = String((window.currentUser && window.currentUser.role) || '').trim().toLowerCase();
+            if (!role) {
+                const raw = localStorage.getItem('user') || localStorage.getItem('user_info');
+                if (raw) role = String(JSON.parse(raw).role || '').trim().toLowerCase();
+            }
+            if (role === 'developer' || role === 'moderator') return;
+        } catch (_) {}
 
-        // Clear token
         localStorage.removeItem('token');
+        localStorage.removeItem('jwt_token');
         localStorage.removeItem('userEmail');
         localStorage.removeItem('userRole');
-
-        // Show alert
-        alert(`Session telah ditutup: ${reason === 'maintenance_start' ? 'Sistem sedang dalam mode perbaikan' : reason}`);
-
-        // Redirect to login
-        window.location.href = '/index.html';
+        window.location.href = '/login';
     }
 
     /**

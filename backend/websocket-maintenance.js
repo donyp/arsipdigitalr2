@@ -256,8 +256,9 @@ class MaintenanceWebSocketServer {
         let failCount = 0;
 
         this.connectedClients.forEach((clientInfo) => {
-            // Don't logout moderators
-            if (clientInfo.role === 'moderator') {
+            // Don't logout developers/moderators
+            const r = String(clientInfo.role || '').trim().toLowerCase();
+            if (r === 'moderator' || r === 'developer') {
                 return;
             }
 
