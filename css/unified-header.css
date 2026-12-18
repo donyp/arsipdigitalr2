@@ -489,7 +489,15 @@ body.no-sidebar-layout #main-content {
     box-shadow: 0 20px 48px rgba(15, 23, 42, 0.18);
     z-index: 9990;
     overflow: hidden;
-    display: none;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform-origin: top right;
+    transform: translateY(-8px) scale(0.95);
+    transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                visibility 0.22s ease;
+    will-change: opacity, transform;
 }
 
 html[data-dark-mode="true"] .header-profile-dropdown {
@@ -499,7 +507,10 @@ html[data-dark-mode="true"] .header-profile-dropdown {
 }
 
 .header-profile-dropdown.open {
-    display: block;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
 }
 
 .header-profile-dd-head {
