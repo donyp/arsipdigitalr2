@@ -7,7 +7,7 @@
 class MaintenanceBanner {
     constructor(options = {}) {
         this.options = {
-            pollInterval: 60000, // Check every 60 seconds
+            pollInterval: 5000, // Check every 5 seconds for near-instant banner hide/show
             showBanner: true,
             autoHideAfterEnd: true,
             ...options
@@ -42,6 +42,7 @@ class MaintenanceBanner {
         try {
             const response = await fetch('/api/maintenance/status', {
                 method: 'GET',
+                cache: 'no-store',
                 headers: {
                     'Content-Type': 'application/json'
                 }
@@ -51,8 +52,13 @@ class MaintenanceBanner {
             
             if (data.isActive) {
                 this.showMaintenanceBanner(data);
-            } else if (this.maintenanceActive) {
+            } else {
                 this.hideMaintenanceBanner();
+                const loginNotice = document.getElementById('maintenance-notice');
+                if (loginNotice) {
+                    loginNotice.style.display = 'none';
+                    loginNotice.classList.add('hidden');
+                }
             }
 
             this.maintenanceActive = data.isActive;
