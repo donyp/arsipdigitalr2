@@ -3014,7 +3014,7 @@
     <script src="/js/auto-logout.js?t=1790610773"></script>
     <script src="/js/utils.js?t=1790610773"></script>
     <script src="/js/unified-header.js?v=5"></script>
-    <script src="/js/sidebar.js?v=20261218_01"></script>
+    <script src="/js/sidebar.js?v=20261218_02"></script>
     <script src="/js/spa-router.js?v=36"></script>
     <script src="/js/invoice-stats-cache.js"></script>
     <script src="/js/invoice-table-utils.js?v=2"></script>
@@ -3098,8 +3098,10 @@
                         announcementBtn.id = 'announcementManageBtn';
                         announcementBtn.setAttribute('data-announcement-manage', '1');
                         announcementBtn.title = 'Kelola Pengumuman';
+                        announcementBtn.style.position = 'relative';
+                        announcementBtn.style.overflow = 'visible';
                         announcementBtn.onclick = () => window.location.href = '/pengumuman.html';
-                        announcementBtn.innerHTML = '<i class="fas fa-bell"></i>';
+                        announcementBtn.innerHTML = '<i class="fas fa-bell"></i><span id="announcementBadge" data-badge-dashboard="true" hidden style="display:none;position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9999px;background:#ef4444;color:#ffffff;font-size:10px;font-weight:700;align-items:center;justify-content:center;line-height:1;box-sizing:border-box;box-shadow:0 2px 6px rgba(239,68,68,0.45);"></span>';
 
                         const logoutBtn = headerRight.querySelector('.logout-btn');
                         if (logoutBtn) {
@@ -3107,6 +3109,35 @@
                         } else {
                             headerRight.appendChild(announcementBtn);
                         }
+                    }
+                    const syncDashboardAnnBadge = async () => {
+                        try {
+                            const token = localStorage.getItem('jwt_token');
+                            const badge = document.querySelector('#announcementBadge[data-badge-dashboard="true"]');
+                            if (!token || !badge) return;
+                            const res = await fetch('/api/announcements/unread/count', {
+                                cache: 'no-store',
+                                headers: { 'Authorization': `Bearer ${token}` }
+                            });
+                            if (!res.ok) return;
+                            const d = await res.json();
+                            const n = Math.max(0, parseInt(d && d.unread_count, 10) || 0);
+                            if (n > 0) {
+                                badge.textContent = n > 99 ? '99+' : String(n);
+                                badge.hidden = false;
+                                badge.style.display = 'inline-flex';
+                            } else {
+                                badge.textContent = '';
+                                badge.hidden = true;
+                                badge.style.display = 'none';
+                            }
+                        } catch (_) {}
+                    };
+                    if (!window.__dashboardAnnBadgeBound) {
+                        window.__dashboardAnnBadgeBound = true;
+                        syncDashboardAnnBadge();
+                        setInterval(syncDashboardAnnBadge, 10000);
+                        window.addEventListener('focus', syncDashboardAnnBadge);
                     }
                 }
 

@@ -109,64 +109,47 @@ module.exports = (app, supabase, verifyToken, authorizeRole) => {
         }
     }
 
+    async function getVisibleAnnouncementsForUser(userId, userZonaId) {
+        const { data, error } = await supabase
+            .from('announcements')
+            .select(`
+                *,
+                announcement_reads!inner(is_read)
+            `)
+            .eq('is_active', true)
+            .eq('announcement_reads.user_id', userId)
+            .order('created_at', { ascending: false })
+            .limit(50);
+
+        if (error) throw error;
+
+        const seenIds = new Set();
+        const announcements = [];
+        for (const a of (data || [])) {
+            if (seenIds.has(a.id)) continue;
+            const visible = a.recipient_type === 'all_users' ||
+                (a.recipient_type === 'all_zonas' && Boolean(userZonaId)) ||
+                a.recipient_type === 'specific_zonas' ||
+                a.recipient_type === 'specific_users';
+            if (!visible) continue;
+
+            seenIds.add(a.id);
+            const isRead = Array.isArray(a.announcement_reads) && a.announcement_reads.some(r => r && r.is_read === true);
+            announcements.push({
+                ...a,
+                current_user_read: isRead,
+                announcement_reads: undefined
+            });
+        }
+        const unreadCount = announcements.filter(a => !a.current_user_read).length;
+        return { announcements, unreadCount };
+    }
+
     // GET: List announcements for current user
     app.get('/api/announcements', verifyToken, async (req, res) => {
         try {
-            const userId = req.user.id;
-            const userZonaId = req.user.zona_id;
-
-            console.log('[Announcements] Fetching announcements - userId:', userId, 'userZonaId:', userZonaId);
-
-            // Get announcements with read status in ONE query.
-            // PAKAI INNER JOIN ke announcement_reads: pengumuman HANYA muncul
-            // untuk user yang punya read record -> ini yang membatasi
-            // visibility per zona / per user (announcement_reads dibuat hanya
-            // untuk penerima yang dituju).
-            // Catatan: dengan LEFT JOIN, pengumuman milik zona lain ikut
-            // terlihat karena tidak ada record read untuk user tersebut.
-            const { data, error } = await supabase
-                .from('announcements')
-                .select(`
-                    *,
-                    announcement_reads!inner(is_read)
-                `)
-                .eq('is_active', true)
-                .eq('announcement_reads.user_id', userId)
-                .order('created_at', { ascending: false })
-                .limit(50);
-
-            if (error) throw error;
-
-            console.log('[Announcements] Total fetched announcements:', data?.length);
-
-            // Filter basic types. Scope per user/per zona sudah dijamin oleh
-            // INNER JOIN announcement_reads (hanya user penerima yg punya read
-            // record), jadi pengumuman 'specific_zonas' / 'specific_users'
-            // pun otomatis benar.
-            let announcements = [];
-            for (const a of data) {
-                if (a.recipient_type === 'all_users') {
-                    announcements.push(a);
-                } else if (a.recipient_type === 'all_zonas' && userZonaId) {
-                    announcements.push(a);
-                } else if (a.recipient_type === 'specific_zonas' || a.recipient_type === 'specific_users') {
-                    //-user ini punya read record (INNER JOIN) -> dia adalah
-                    // penerima yang dituju
-                    announcements.push(a);
-                }
-            }
-
-            // Flatten read status
-            announcements = announcements.map(a => ({
-                ...a,
-                current_user_read: a.announcement_reads && a.announcement_reads.length > 0 
-                    ? a.announcement_reads[0].is_read 
-                    : false,
-                announcement_reads: undefined
-            }));
-
-            console.log('[Announcements] Final announcements count:', announcements.length);
-            res.json({ announcements });
+            const { announcements, unreadCount } = await getVisibleAnnouncementsForUser(req.user.id, req.user.zona_id);
+            res.json({ announcements, unread_count: unreadCount });
         } catch (error) {
             console.error('[Announcements] Error fetching announcements:', error);
             res.status(500).json({ error: 'Failed to fetch announcements' });
@@ -342,22 +325,7 @@ module.exports = (app, supabase, verifyToken, authorizeRole) => {
     // GET: Unread count for current user
     app.get('/api/announcements/unread/count', verifyToken, async (req, res) => {
         try {
-            const userId = req.user.id;
-
-            // Pengumuman "belum dibaca" = pengumuman aktif yang punya read
-            // record untuk user ini dengan is_read = false.
-            // Read record hanya dibuat untuk PENERIMA yang dituju (mis. hanya
-            // user zona tsb) -> hitungannya otomatis tidak bocor ke zona lain.
-            const { data: unread, error: countError } = await supabase
-                .from('announcements')
-                .select('id, announcement_reads!inner(is_read)')
-                .eq('is_active', true)
-                .eq('announcement_reads.user_id', userId)
-                .eq('announcement_reads.is_read', false);
-
-            if (countError) throw countError;
-
-            const unreadCount = unread?.length || 0;
+            const { unreadCount } = await getVisibleAnnouncementsForUser(req.user.id, req.user.zona_id);
             res.json({ unread_count: unreadCount });
         } catch (error) {
             console.error('[Announcements] Error checking unread count:', error);

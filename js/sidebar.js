@@ -847,10 +847,9 @@
                 outline-offset: 2px;
             }
 
-            /* Active menu item */
+            /* Active menu item (parent only) */
 
-            .sidebar-item.active,
-            .sidebar-child-item.active {
+            .sidebar-item.active {
                 position: relative;
                 font-weight: 600;
                 background: ${colors.isDark
@@ -865,8 +864,7 @@
 
             /* Smooth hover animation - only for non-active items */
             .sidebar-item:hover:not(.active),
-            .sidebar-dropdown-btn:hover,
-            .sidebar-child-item:hover:not(.active) {
+            .sidebar-dropdown-btn:hover {
                 background: ${colors.isDark
                     ? 'rgba(255, 255, 255, 0.07)'
                     : 'rgba(59, 130, 246, 0.08)'} !important;
@@ -1004,13 +1002,16 @@
 
             /* Submenu items: transparan tanpa pill, hover halus */
             .sidebar-child-item.active {
-                background-color: transparent !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                font-weight: 600;
                 border-left-color: transparent !important;
                 color: var(--sidebar-active-color, ${colors.activeTextColor}) !important;
             }
 
             .sidebar-child-item:hover:not(.active) {
-                background-color: ${colors.isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(15, 23, 42, 0.04)'} !important;
+                background: ${colors.isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(15, 23, 42, 0.04)'} !important;
+                box-shadow: none !important;
                 color: var(--sidebar-active-color, ${colors.activeTextColor}) !important;
             }
 

@@ -501,39 +501,30 @@ class AnnouncementNotification {
         const token = localStorage.getItem('jwt_token');
         try {
             const response = await fetch('/api/announcements/unread/count', {
+                cache: 'no-store',
                 headers: { 'Authorization': `Bearer ${token}` }
             });
 
             if (!response.ok) throw new Error('Failed to load unread count');
             const data = await response.json();
 
-            // Update badge in main dashboard
-            // Use querySelector with data attribute for specificity (matches dashboard-admin-zona.html)
             let badge = document.querySelector('#announcementBadge[data-badge-admin-zona="true"]');
-            
-            // Fallback to getElementById if specific selector not found (for other dashboard pages)
             if (!badge) {
                 badge = document.getElementById('announcementBadge');
             }
-            
-            this.unreadCount = data.unread_count;
 
-            // Update badge halaman (jika ada).
-            //
-            // PENTING: jangan set badge.style.display langsung — menulis
-            // lewat property akan MENGHAPUS prioritas !important dari inline
-            // style, sehingga rule CSS `.notification-badge { display:
-            // inline-flex !important }` menang dan badge "0" muncul sekejap.
-            // Karena itu pakai setProperty(..., 'important') atau helper
-            // halaman (applyAnnouncementBadge) bila tersedia.
+            this.unreadCount = Math.max(0, parseInt(data.unread_count, 10) || 0);
+
             if (typeof window.applyAnnouncementBadge === 'function') {
                 window.applyAnnouncementBadge(this.unreadCount);
             } else if (badge) {
                 if (this.unreadCount > 0) {
-                    badge.textContent = this.unreadCount > 99 ? '99+' : this.unreadCount;
+                    badge.textContent = this.unreadCount > 99 ? '99+' : String(this.unreadCount);
+                    badge.hidden = false;
                     badge.style.setProperty('display', 'inline-flex', 'important');
                 } else {
                     badge.textContent = '';
+                    badge.hidden = true;
                     badge.style.setProperty('display', 'none', 'important');
                 }
             }
@@ -558,12 +549,20 @@ class AnnouncementNotification {
 
         try {
             const response = await fetch('/api/announcements', {
+                cache: 'no-store',
                 headers: { 'Authorization': `Bearer ${token}` }
             });
 
             if (!response.ok) throw new Error('Failed to load announcements');
             const data = await response.json();
-            this.announcements = data.announcements;
+            this.announcements = Array.isArray(data.announcements) ? data.announcements : [];
+            const exactUnread = typeof data.unread_count === 'number'
+                ? data.unread_count
+                : this.announcements.filter(a => !a.current_user_read).length;
+            this.unreadCount = Math.max(0, exactUnread);
+            if (typeof window.applyAnnouncementBadge === 'function') {
+                window.applyAnnouncementBadge(this.unreadCount);
+            }
 
             if (this.announcements.length === 0) {
                 list.innerHTML = `
@@ -664,6 +663,7 @@ class AnnouncementNotification {
             const token = localStorage.getItem('jwt_token');
             const response = await fetch(`/api/announcements/${announcementId}`, {
                 method: 'GET',
+                cache: 'no-store',
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             if (response.ok) {
