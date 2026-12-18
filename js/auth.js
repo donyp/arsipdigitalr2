@@ -757,14 +757,10 @@ function getZoneLabel(zonaId) {
                 try {
                     const data = JSON.parse(evt.data);
                     if (data && data.type === 'maintenance_force_logout') {
-                        const r = String((window.currentUser && window.currentUser.role) || '').trim().toLowerCase();
-                        if (r !== 'developer' && r !== 'moderator') {
-                            ['jwt_token', 'token', 'sessionToken', 'user', 'current_session_id', 'user_password'].forEach((k) => {
-                                try { localStorage.removeItem(k); } catch (_) {}
-                            });
-                            window.location.href = '/login';
-                            return;
+                        if (typeof window.showMaintenanceCountdownLogout === 'function') {
+                            window.showMaintenanceCountdownLogout(data.reason);
                         }
+                        return;
                     }
                     if (data && data.type === 'presence' && Array.isArray(data.userIds)) {
                         window.__chatOnlineUserIds = data.userIds.map(String);
@@ -788,12 +784,126 @@ function getZoneLabel(zonaId) {
         connect();
     }
 
+    // Popup countdown 15 detik sebelum auto-logout saat mode maintenance aktif (kecuali developer/moderator)
+    window.showMaintenanceCountdownLogout = function (reasonText) {
+        try {
+            let role = String((window.currentUser && window.currentUser.role) || '').trim().toLowerCase();
+            if (!role) {
+                const raw = localStorage.getItem('user') || localStorage.getItem('user_info');
+                if (raw) role = String(JSON.parse(raw).role || '').trim().toLowerCase();
+            }
+            if (role === 'developer' || role === 'moderator') return;
+        } catch (_) {}
+
+        if (window.__maintenanceCountdownActive) return;
+        window.__maintenanceCountdownActive = true;
+
+        if (typeof window.stopSessionStatusChecker === 'function') {
+            try { window.stopSessionStatusChecker(); } catch (_) {}
+        }
+
+        function doFinalLogout() {
+            ['jwt_token', 'token', 'sessionToken', 'user', 'current_session_id', 'user_password'].forEach((k) => {
+                try { localStorage.removeItem(k); } catch (_) {}
+            });
+            window.location.href = '/login';
+        }
+
+        const existing = document.getElementById('maintenance-countdown-overlay');
+        if (existing) existing.remove();
+
+        const overlay = document.createElement('div');
+        overlay.id = 'maintenance-countdown-overlay';
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,20,0.74);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-family:Inter,"Segoe UI",sans-serif;';
+
+        const safeReason = String(reasonText || 'Pemeliharaan Sistem Terjadwal')
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+        overlay.innerHTML = `
+            <style>
+                @keyframes mcCardIn { from { opacity:0; transform:translateY(12px) scale(0.96); } to { opacity:1; transform:translateY(0) scale(1); } }
+                #mc-card {
+                    width:100%; max-width:440px; border-radius:24px; padding:28px 26px 24px;
+                    background:linear-gradient(165deg, rgba(24,29,48,0.96), rgba(15,20,34,0.98));
+                    border:1px solid rgba(129,140,248,0.28);
+                    box-shadow:0 28px 70px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.08);
+                    color:#f8fafc; text-align:center; animation:mcCardIn 0.22s ease-out;
+                }
+                #mc-icon-wrap {
+                    width:64px; height:64px; margin:0 auto 16px; border-radius:20px;
+                    display:flex; align-items:center; justify-content:center; font-size:26px;
+                    color:#fbbf24; background:rgba(245,158,11,0.16);
+                    border:1px solid rgba(245,158,11,0.35);
+                    box-shadow:0 10px 24px rgba(245,158,11,0.18);
+                }
+                #mc-progress-track {
+                    width:100%; height:6px; border-radius:999px; background:rgba(148,163,184,0.18);
+                    overflow:hidden; margin:16px 0 18px;
+                }
+                #mc-progress-bar {
+                    height:100%; width:100%; border-radius:999px;
+                    background:linear-gradient(90deg, #f59e0b, #6366f1);
+                    transition:width 1s linear;
+                }
+                #mc-ok-btn {
+                    width:100%; padding:12px 18px; border:none; border-radius:14px;
+                    background:linear-gradient(135deg, #6366f1, #4f46e5);
+                    color:#fff; font-size:14px; font-weight:700; cursor:pointer;
+                    box-shadow:0 10px 24px rgba(99,102,241,0.35);
+                    transition:transform 0.15s ease, filter 0.15s ease;
+                }
+                #mc-ok-btn:hover { transform:translateY(-1px); filter:brightness(1.08); }
+            </style>
+            <div id="mc-card">
+                <div id="mc-icon-wrap"><i class="fas fa-tools"></i></div>
+                <div style="font-size:19px;font-weight:800;letter-spacing:-0.01em;margin-bottom:8px;">Mode Maintenance Aktif</div>
+                <div style="font-size:13.5px;line-height:1.6;color:#cbd5e1;margin-bottom:12px;">
+                    Anda akan dikeluarkan sementara karena sistem sedang dalam pemeliharaan. Silakan login kembali setelah selesai.
+                </div>
+                <div style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(99,102,241,0.16);border:1px solid rgba(129,140,248,0.3);font-size:12px;color:#c7d2fe;">
+                    <i class="fas fa-info-circle"></i>
+                    <span>${safeReason}</span>
+                </div>
+                <div id="mc-progress-track"><div id="mc-progress-bar"></div></div>
+                <div style="font-size:12.5px;color:#94a3b8;margin-bottom:14px;">
+                    Logout otomatis dalam <strong id="mc-seconds" style="color:#fbbf24;font-size:15px;">15</strong> detik
+                </div>
+                <button type="button" id="mc-ok-btn">Oke, Baik (15d)</button>
+            </div>
+        `;
+
+        document.body.appendChild(overlay);
+
+        let remaining = 15;
+        const secEl = document.getElementById('mc-seconds');
+        const barEl = document.getElementById('mc-progress-bar');
+        const okBtn = document.getElementById('mc-ok-btn');
+
+        const timer = setInterval(() => {
+            remaining--;
+            if (secEl) secEl.textContent = String(Math.max(0, remaining));
+            if (barEl) barEl.style.width = `${Math.max(0, (remaining / 15) * 100)}%`;
+            if (okBtn) okBtn.textContent = `Oke, Baik (${Math.max(0, remaining)}d)`;
+            if (remaining <= 0) {
+                clearInterval(timer);
+                doFinalLogout();
+            }
+        }, 1000);
+
+        if (okBtn) {
+            okBtn.addEventListener('click', () => {
+                clearInterval(timer);
+                doFinalLogout();
+            });
+        }
+    };
+
     // Watchdog sesi per-device (fallback jika halaman tidak memuat session-status-checker.js)
     if (!window.__authSessionWatchdogStarted) {
         window.__authSessionWatchdogStarted = true;
         let checking = false;
         async function verifyActiveSession() {
-            if (checking || typeof window.initializeSessionStatusChecker === 'function') return;
+            if (checking || window.__maintenanceCountdownActive || typeof window.initializeSessionStatusChecker === 'function') return;
             const tok = getJwt();
             if (!tok) return;
             checking = true;
@@ -802,8 +912,13 @@ function getZoneLabel(zonaId) {
                     headers: { 'Authorization': `Bearer ${tok}` }
                 });
                 const curRole = String((window.currentUser && window.currentUser.role) || '').trim().toLowerCase();
-                const isMaintBlock = res.status === 503 && curRole !== 'developer' && curRole !== 'moderator';
-                if (res.status === 401 || res.status === 403 || isMaintBlock) {
+                if (curRole === 'developer' || curRole === 'moderator') return;
+                if (res.status === 503) {
+                    const body = await res.json().catch(() => ({}));
+                    window.showMaintenanceCountdownLogout(body.message || body.error);
+                    return;
+                }
+                if (res.status === 401 || res.status === 403) {
                     ['jwt_token', 'token', 'sessionToken', 'user', 'current_session_id', 'user_password'].forEach((k) => {
                         try { localStorage.removeItem(k); } catch (_) {}
                     });

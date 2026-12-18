@@ -19,7 +19,7 @@
      * Check if current session is still valid on the server
      */
     async function checkSessionValidity() {
-        if (isCheckingSession) return;
+        if (isCheckingSession || window.__maintenanceCountdownActive) return;
         
         try {
             isCheckingSession = true;
@@ -42,7 +42,17 @@
                 })
             });
 
-            if (response.status === 401 || response.status === 403 || response.status === 503) {
+            if (response.status === 503) {
+                const body = await response.json().catch(() => ({}));
+                if (typeof window.showMaintenanceCountdownLogout === 'function') {
+                    window.showMaintenanceCountdownLogout(body.message || body.error);
+                } else {
+                    handleSessionInvalidated('Maintenance mode active');
+                }
+                return;
+            }
+
+            if (response.status === 401 || response.status === 403) {
                 handleSessionInvalidated('Server returned ' + response.status);
                 return;
             }
@@ -54,7 +64,11 @@
             const data = await response.json();
             
             if (!data.isValid) {
-                handleSessionInvalidated('Server marked session invalid');
+                if (data.maintenanceForcedLogout && typeof window.showMaintenanceCountdownLogout === 'function') {
+                    window.showMaintenanceCountdownLogout();
+                } else {
+                    handleSessionInvalidated('Server marked session invalid');
+                }
                 return;
             }
         } catch (error) {

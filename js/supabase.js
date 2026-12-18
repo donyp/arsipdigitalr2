@@ -95,11 +95,15 @@ const API = {
 
         // Handle Maintenance Mode (503)
         if (res.status === 503) {
-            this.clearAuth();
-            if (!window.location.pathname.endsWith('index') && window.location.pathname !== '/') {
-                window.location.href = '/?reason=maintenance';
-            }
             const errBody = await res.json().catch(() => ({}));
+            if (typeof window.showMaintenanceCountdownLogout === 'function') {
+                window.showMaintenanceCountdownLogout(errBody.message || errBody.error);
+            } else {
+                this.clearAuth();
+                if (!window.location.pathname.endsWith('index') && window.location.pathname !== '/') {
+                    window.location.href = '/?reason=maintenance';
+                }
+            }
             const error = new Error(errBody.message || 'Sistem sedang dalam perbaikan.');
             error.status = 503;
             error.data = errBody;
