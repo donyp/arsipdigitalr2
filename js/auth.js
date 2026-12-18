@@ -60,14 +60,21 @@ async function initAuth(requiredRole = null) {
             return null;
         }
 
-        // BYPASS CONSTRAINT CHECK: Elevate to moderator dynamically
-        if (user.permissions && user.permissions.includes('IS_MODERATOR')) {
+        // BYPASS CONSTRAINT CHECK: Elevate to moderator dynamically (jangan timpa role developer)
+        if (String(user.role || '').toLowerCase() !== 'developer' && user.permissions && user.permissions.includes('IS_MODERATOR')) {
             user.role = 'moderator';
         }
 
         currentUser = user;
         window.currentUser = user;  // Expose globally for other pages
+        try {
+            const prev = JSON.parse(localStorage.getItem('user') || '{}');
+            localStorage.setItem('user', JSON.stringify(Object.assign(prev, user)));
+        } catch (_) {}
         updateUserUI();
+        if (typeof window.loadSidebar === 'function') {
+            try { window.loadSidebar(); } catch (_) {}
+        }
         // Refresh greeting with real name now that user info is loaded
         if (typeof loadUserGreeting === 'function') {
             try { loadUserGreeting(); } catch (e) { console.warn('loadUserGreeting error:', e); }
