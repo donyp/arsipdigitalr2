@@ -290,7 +290,7 @@
             bgGradient: 'rgba(17, 21, 30, 0.52)',
             textColor: '#f1f5f9',
             textMutedColor: '#9ca3af',
-            hoverBg: '#2e2f40',
+            hoverBg: 'rgba(99, 102, 241, 0.22)',
             borderColor: 'rgba(255, 255, 255, 0.09)',
             activeTextColor: '#ffffff',
             indicatorColor: '#a78bfa',
@@ -448,7 +448,7 @@
     function applyItemActiveStyle(item, isActive, colors, isChild) {
         if (!item) return;
         const c = colors || (localStorage.getItem('dark_mode_enabled') === 'true'
-            ? { hoverBg: '#2e2f40', activeTextColor: '#ffffff', textColor: '#f1f5f9', textMutedColor: '#9ca3af' }
+            ? { hoverBg: 'rgba(99, 102, 241, 0.22)', activeTextColor: '#ffffff', textColor: '#f1f5f9', textMutedColor: '#9ca3af' }
             : STYLES);
 
         if (isActive) {
@@ -853,7 +853,12 @@
             .sidebar-child-item.active {
                 position: relative;
                 font-weight: 600;
-                background-color: var(--sidebar-hover-bg) !important;
+                background: ${colors.isDark
+                    ? 'linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(59, 130, 246, 0.16))'
+                    : 'linear-gradient(135deg, rgba(79, 70, 229, 0.15), rgba(59, 130, 246, 0.09))'} !important;
+                box-shadow: ${colors.isDark
+                    ? 'inset 0 0 0 1px rgba(129, 140, 248, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 14px rgba(59, 130, 246, 0.16)'
+                    : 'inset 0 0 0 1px rgba(79, 70, 229, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 4px 12px rgba(59, 130, 246, 0.10)'} !important;
                 color: var(--sidebar-active-color) !important;
                 border-left-color: transparent !important;
             }
@@ -862,7 +867,12 @@
             .sidebar-item:hover:not(.active),
             .sidebar-dropdown-btn:hover,
             .sidebar-child-item:hover:not(.active) {
-                background-color: var(--sidebar-hover-bg) !important;
+                background: ${colors.isDark
+                    ? 'rgba(255, 255, 255, 0.07)'
+                    : 'rgba(59, 130, 246, 0.08)'} !important;
+                box-shadow: ${colors.isDark
+                    ? 'inset 0 0 0 1px rgba(255, 255, 255, 0.09)'
+                    : 'inset 0 0 0 1px rgba(59, 130, 246, 0.14)'} !important;
                 color: var(--sidebar-active-color) !important;
                 border-left-color: transparent !important;
             }
@@ -886,7 +896,12 @@
 
             /* Dropdown button expanded state */
             .sidebar-dropdown-btn.expanded {
-                background-color: var(--sidebar-hover-bg) !important;
+                background: ${colors.isDark
+                    ? 'rgba(99, 102, 241, 0.18)'
+                    : 'rgba(79, 70, 229, 0.10)'} !important;
+                box-shadow: ${colors.isDark
+                    ? 'inset 0 0 0 1px rgba(129, 140, 248, 0.22)'
+                    : 'inset 0 0 0 1px rgba(79, 70, 229, 0.14)'} !important;
                 color: var(--sidebar-active-color) !important;
                 border-left-color: transparent !important;
             }
