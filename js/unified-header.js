@@ -154,6 +154,16 @@ function ensureUnifiedHeaderStyles() {
             .swal2-container .swal2-popup.swal2-toast.swal2-icon-error { border-left:3px solid #ef4444 !important; }
             .swal2-container .swal2-popup.swal2-toast.swal2-icon-warning { border-left:3px solid #f59e0b !important; }
             .swal2-container .swal2-popup.swal2-toast.swal2-icon-info { border-left:3px solid #6366f1 !important; }
+            @keyframes unifiedToastSlideIn {
+                from { opacity:0; transform:translate3d(56px,0,0) scale(0.98); }
+                to { opacity:1; transform:translate3d(0,0,0) scale(1); }
+            }
+            @keyframes unifiedToastSlideOut {
+                from { opacity:1; transform:translate3d(0,0,0) scale(1); }
+                to { opacity:0; transform:translate3d(56px,0,0) scale(0.98); }
+            }
+            .swal2-container .swal2-popup.swal2-toast.swal2-show { animation:unifiedToastSlideIn 0.28s cubic-bezier(0.16,1,0.3,1) forwards !important; }
+            .swal2-container .swal2-popup.swal2-toast.swal2-hide { animation:unifiedToastSlideOut 0.22s cubic-bezier(0.4,0,1,1) forwards !important; }
         `;
         document.head.appendChild(st);
     }
