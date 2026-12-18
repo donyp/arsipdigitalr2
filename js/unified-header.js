@@ -1555,7 +1555,7 @@ async function openAnnouncementInboxModal() {
             .aim-item { contain:layout style; }
             .aim-delete-btn:hover { background:rgba(239,68,68,0.22) !important; color:#fca5a5 !important; border-color:rgba(239,68,68,0.4) !important; }
         </style>
-        <div style="width:100%;max-width:560px;max-height:84vh;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--ds-surface-card,rgba(20,24,36,0.98));border:1px solid rgba(148,163,184,0.2);box-shadow:0 24px 60px rgba(0,0,0,0.6);color:#f8fafc;font-family:inherit;">
+        <div style="width:100%;max-width:560px;max-height:84vh;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:#131826;border:1px solid rgba(148,163,184,0.22);box-shadow:0 24px 64px rgba(0,0,0,0.72);color:#f8fafc;font-family:inherit;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;border-bottom:1px solid rgba(148,163,184,0.14);">
                 <div>
                     <div style="font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px;">
@@ -1600,7 +1600,7 @@ async function openAnnouncementInboxModal() {
         const isWarn = ['peringatan', 'penting'].includes(String(item.announcement_type || '').toLowerCase());
 
         dOverlay.innerHTML = `
-            <div style="width:100%;max-width:500px;border-radius:20px;overflow:hidden;background:var(--ds-surface-card,rgba(24,28,42,0.98));border:1px solid rgba(148,163,184,0.22);box-shadow:0 28px 70px rgba(0,0,0,0.65);color:#f8fafc;">
+            <div style="width:100%;max-width:500px;border-radius:20px;overflow:hidden;background:#131826;border:1px solid rgba(148,163,184,0.24);box-shadow:0 28px 70px rgba(0,0,0,0.75);color:#f8fafc;">
                 <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid rgba(148,163,184,0.14);">
                     <div style="display:flex;align-items:center;gap:8px;">
                         <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:${isWarn ? 'rgba(245,158,11,0.18)' : 'rgba(99,102,241,0.18)'};color:${isWarn ? '#fbbf24' : '#a5b4fc'};">${typeBadge}</span>
@@ -1647,7 +1647,7 @@ async function openAnnouncementInboxModal() {
             const spoiler = firstLine.length > 90 ? firstLine.slice(0, 90) + '...' : firstLine;
 
             return `
-                <div class="aim-item" data-idx="${idx}" data-id="${escapeSessionHtml(item.id)}" style="position:relative;padding:13px 15px;margin-bottom:10px;border-radius:14px;cursor:pointer;background:${isRead ? 'rgba(15,23,42,0.34)' : 'rgba(99,102,241,0.16)'};border:1px solid ${isRead ? 'rgba(148,163,184,0.12)' : 'rgba(129,140,248,0.45)'};border-left:3px solid ${isRead ? 'rgba(148,163,184,0.28)' : '#6366f1'};opacity:${isRead ? '0.78' : '1'};">
+                <div class="aim-item" data-idx="${idx}" data-id="${escapeSessionHtml(item.id)}" style="position:relative;padding:13px 15px;margin-bottom:10px;border-radius:14px;cursor:pointer;background:${isRead ? '#1a2033' : '#1e2542'};border:1px solid ${isRead ? 'rgba(148,163,184,0.14)' : 'rgba(129,140,248,0.48)'};border-left:3px solid ${isRead ? 'rgba(148,163,184,0.32)' : '#6366f1'};opacity:${isRead ? '0.84' : '1'};">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
                         <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
                             <span style="font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:${isWarn ? 'rgba(245,158,11,0.18)' : 'rgba(99,102,241,0.18)'};color:${isWarn ? '#fbbf24' : '#a5b4fc'};">${typeBadge}</span>
@@ -1760,6 +1760,13 @@ async function openAnnouncementInboxModal() {
                 didOpen: () => {
                     const c = Swal.getContainer();
                     if (c) c.style.zIndex = '20000';
+                    const p = Swal.getPopup();
+                    if (p) {
+                        p.style.background = '#131826';
+                        p.style.backdropFilter = 'none';
+                        p.style.border = '1px solid rgba(148,163,184,0.24)';
+                        p.style.borderRadius = '20px';
+                    }
                 }
             });
             if (!ok.isConfirmed) return;
