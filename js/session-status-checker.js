@@ -42,8 +42,8 @@
                 })
             });
 
-            if (response.status === 401 || response.status === 403) {
-                handleSessionInvalidated('Server returned 401/403');
+            if (response.status === 401 || response.status === 403 || response.status === 503) {
+                handleSessionInvalidated('Server returned ' + response.status);
                 return;
             }
 

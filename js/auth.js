@@ -756,6 +756,16 @@ function getZoneLabel(zonaId) {
             ws.onmessage = (evt) => {
                 try {
                     const data = JSON.parse(evt.data);
+                    if (data && data.type === 'maintenance_force_logout') {
+                        const r = String((window.currentUser && window.currentUser.role) || '').trim().toLowerCase();
+                        if (r !== 'developer' && r !== 'moderator') {
+                            ['jwt_token', 'token', 'sessionToken', 'user', 'current_session_id', 'user_password'].forEach((k) => {
+                                try { localStorage.removeItem(k); } catch (_) {}
+                            });
+                            window.location.href = '/login';
+                            return;
+                        }
+                    }
                     if (data && data.type === 'presence' && Array.isArray(data.userIds)) {
                         window.__chatOnlineUserIds = data.userIds.map(String);
                     }
@@ -791,7 +801,9 @@ function getZoneLabel(zonaId) {
                 const res = await fetch('/api/auth/me', {
                     headers: { 'Authorization': `Bearer ${tok}` }
                 });
-                if (res.status === 401 || res.status === 403) {
+                const curRole = String((window.currentUser && window.currentUser.role) || '').trim().toLowerCase();
+                const isMaintBlock = res.status === 503 && curRole !== 'developer' && curRole !== 'moderator';
+                if (res.status === 401 || res.status === 403 || isMaintBlock) {
                     ['jwt_token', 'token', 'sessionToken', 'user', 'current_session_id', 'user_password'].forEach((k) => {
                         try { localStorage.removeItem(k); } catch (_) {}
                     });

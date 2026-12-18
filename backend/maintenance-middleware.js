@@ -248,48 +248,49 @@ function watchMaintenanceStatusFile(onChangeCallback) {
  */
 async function forcedLogoutNonModerators(supabase, reason = 'maintenance_start') {
     try {
-        // Query all active sessions that are NOT moderators
+        // Query all active sessions, lalu filter di JS agar user_role NULL juga ikut ter-logout
         const { data: sessions, error } = await supabase
             .from('active_sessions')
-            .select('*')
-            .eq('is_valid', true)
-            .not('user_role', 'in', `(${DEVELOPER_ONLY_ROLES.join(',')})`);
+            .select('session_id, user_role')
+            .eq('is_valid', true);
 
         if (error) {
             console.error('[Maintenance] Error querying active sessions:', error.message);
             return 0;
         }
 
-        if (!sessions || sessions.length === 0) {
-            console.log('[Maintenance] No non-moderator sessions to logout');
+        const targetSessions = (sessions || []).filter(s => !isDeveloperOnly(s.user_role));
+        if (targetSessions.length === 0) {
+            console.log('[Maintenance] No non-developer sessions to logout');
             return 0;
         }
 
-        // Add all tokens to forced logout list
-        let logoutCount = 0;
-        sessions.forEach(session => {
-            if (session.token_jti) {
-                addToForcedLogoutList(session.token_jti);
-                logoutCount++;
+        const targetIds = [];
+        targetSessions.forEach(session => {
+            if (session.session_id) {
+                addToForcedLogoutList(session.session_id);
+                targetIds.push(session.session_id);
             }
         });
 
-        // Update sessions in database
-        const { error: updateError } = await supabase
-            .from('active_sessions')
-            .update({ 
-                is_valid: false,
-                maintenance_forced_logout: true 
-            })
-            .not('user_role', 'in', `(${DEVELOPER_ONLY_ROLES.join(',')})`)
-            .eq('is_valid', true);
+        if (targetIds.length > 0) {
+            const staleIso = new Date(Date.now() - 120 * 1000).toISOString();
+            const { error: updateError } = await supabase
+                .from('active_sessions')
+                .update({
+                    is_valid: false,
+                    maintenance_forced_logout: true,
+                    last_activity: staleIso
+                })
+                .in('session_id', targetIds);
 
-        if (updateError) {
-            console.error('[Maintenance] Error invalidating sessions:', updateError.message);
+            if (updateError) {
+                console.error('[Maintenance] Error invalidating sessions:', updateError.message);
+            }
         }
 
-        console.log(`[Maintenance] Forced logout completed for ${logoutCount} non-moderator sessions`);
-        return logoutCount;
+        console.log(`[Maintenance] Forced logout completed for ${targetIds.length} non-developer sessions`);
+        return targetIds.length;
 
     } catch (err) {
         console.error('[Maintenance] Forced logout error:', err.message);

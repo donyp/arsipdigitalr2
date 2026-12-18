@@ -226,6 +226,21 @@ class ChatWebSocketServer {
             });
         });
     }
+
+    broadcastMaintenanceForceLogout(reason = 'System Maintenance') {
+        const payload = JSON.stringify({
+            type: 'maintenance_force_logout',
+            reason
+        });
+        this.wss.clients.forEach((client) => {
+            const role = String(client.userRole || '').trim().toLowerCase();
+            if (role === 'developer' || role === 'moderator') return;
+            if (client.readyState === WebSocket.OPEN) {
+                try { client.send(payload); } catch (_) {}
+                try { setTimeout(() => client.close(4001, 'Maintenance Mode'), 150); } catch (_) {}
+            }
+        });
+    }
 }
 
 module.exports = ChatWebSocketServer;

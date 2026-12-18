@@ -1714,9 +1714,11 @@ function authenticateToken(req, res, next) {
 
             // MAINTENANCE MODE ENFORCEMENT (Developer only)
             const sys = await getMaintenanceStatus();
-            if (sys && sys.isMaintenance && !isDeveloperOnly(user.role)) {
+            const maintenanceActive = Boolean(sys && (sys.isMaintenance || sys.isActive));
+            if (maintenanceActive && !isDeveloperOnly(user.role)) {
                 return res.status(503).json({
                     error: 'Sistem Sedang Perbaikan',
+                    reason: 'maintenance_mode',
                     message: 'Akses ditangguhkan sementara untuk pemeliharaan teknis. Hanya Developer yang dapat mengakses.'
                 });
             }

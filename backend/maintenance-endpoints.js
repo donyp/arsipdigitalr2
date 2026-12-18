@@ -273,11 +273,18 @@ router.post('/start', authenticateToken, async (req, res) => {
                 global.maintenanceWebSocket.broadcastMaintenanceStatus();
                 global.maintenanceWebSocket.broadcastNotification(
                     'Maintenance Mode Started',
-                    reason,
+                    maintenanceReason,
                     'warning'
                 );
             } catch (err) {
                 console.error('[Maintenance] WebSocket broadcast error:', err.message);
+            }
+        }
+        if (global.chatWebSocket && typeof global.chatWebSocket.broadcastMaintenanceForceLogout === 'function') {
+            try {
+                global.chatWebSocket.broadcastMaintenanceForceLogout(maintenanceReason);
+            } catch (err) {
+                console.error('[Maintenance] ChatWS force logout broadcast error:', err.message);
             }
         }
 
@@ -767,9 +774,9 @@ router.get('/forced-logouts', authenticateToken, async (req, res) => {
  */
 router.post('/logout-non-moderators', authenticateToken, async (req, res) => {
     try {
-        if (req.user?.role !== 'admin' && req.user?.role !== 'super_admin' && req.user?.role !== 'moderator') {
+        if (!isDeveloperOnly(req.user?.role) && req.user?.role !== 'super_admin' && req.user?.role !== 'admin') {
             return res.status(403).json({
-                error: 'Only admins and moderators can trigger forced logouts'
+                error: 'Only developers and admins can trigger forced logouts'
             });
         }
 
