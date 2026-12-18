@@ -57,11 +57,16 @@
         var host = $('affHost');
         var accent = f.theme_color || '#6366f1';
 
-        if (!f.is_published) {
+        if (!f.is_published || f.is_open === false) {
             host.innerHTML = '<div class="aff-card aff-accent-card">' +
                 '<div class="aff-accent" style="background:' + esc(accent) + '"></div>' +
+                '<div class="aff-brand-row">' +
+                    '<img src="/logo/ANKABIRU.svg" alt="ANKA" class="aff-logo-img aff-logo-light">' +
+                    '<img src="/logo/ANKAPUTIH.svg" alt="ANKA" class="aff-logo-img aff-logo-dark">' +
+                    '<span class="aff-brand">ANKA FORM</span>' +
+                '</div>' +
                 '<h1>' + esc(f.title) + '</h1>' +
-                '<p class="aff-desc">Formulir ini sudah ditutup dan tidak lagi menerima tanggapan.</p>' +
+                '<p class="aff-desc">' + esc(f.closed_reason || 'Formulir ini sudah ditutup dan tidak lagi menerima tanggapan.') + '</p>' +
             '</div>';
             return;
         }

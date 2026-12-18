@@ -73,6 +73,23 @@ function getOptionalUser(req) {
     }
 }
 
+function getFormAvailability(form, responseCount) {
+    if (!form || !form.is_published) {
+        return { open: false, reason: 'Formulir ini sedang dinonaktifkan dan tidak menerima tanggapan.' };
+    }
+    if (form.close_at) {
+        const ts = new Date(form.close_at).getTime();
+        if (!Number.isNaN(ts) && Date.now() >= ts) {
+            return { open: false, reason: 'Batas waktu pengisian formulir ini telah berakhir.' };
+        }
+    }
+    const maxR = Number(form.max_responses || 0);
+    if (maxR > 0 && Number(responseCount || 0) >= maxR) {
+        return { open: false, reason: 'Kuota tanggapan untuk formulir ini sudah penuh.' };
+    }
+    return { open: true, reason: '' };
+}
+
 function sanitizeFields(fields) {
     if (!Array.isArray(fields)) return [];
     const allowedTypes = new Set([
@@ -360,6 +377,8 @@ module.exports = (app, supabase, authenticateToken) => {
                 description: String(body.description || '').slice(0, 2000),
                 theme_color: String(body.theme_color || '#6366f1').slice(0, 20),
                 is_published: body.is_published !== undefined ? Boolean(body.is_published) : true,
+                close_at: body.close_at ? new Date(body.close_at).toISOString() : null,
+                max_responses: Number(body.max_responses) > 0 ? Math.floor(Number(body.max_responses)) : null,
                 require_login: Boolean(body.require_login),
                 collect_name: body.collect_name !== undefined ? Boolean(body.collect_name) : true,
                 confirmation_message: String(body.confirmation_message || 'Terima kasih, tanggapan Anda telah tercatat.').slice(0, 500),
@@ -404,6 +423,8 @@ module.exports = (app, supabase, authenticateToken) => {
             if (body.description !== undefined) patch.description = String(body.description || '').slice(0, 2000);
             if (body.theme_color !== undefined) patch.theme_color = String(body.theme_color || '#6366f1').slice(0, 20);
             if (body.is_published !== undefined) patch.is_published = Boolean(body.is_published);
+            if (body.close_at !== undefined) patch.close_at = body.close_at ? new Date(body.close_at).toISOString() : null;
+            if (body.max_responses !== undefined) patch.max_responses = Number(body.max_responses) > 0 ? Math.floor(Number(body.max_responses)) : null;
             if (body.require_login !== undefined) patch.require_login = Boolean(body.require_login);
             if (body.collect_name !== undefined) patch.collect_name = Boolean(body.collect_name);
             if (body.confirmation_message !== undefined) {
@@ -539,6 +560,8 @@ module.exports = (app, supabase, authenticateToken) => {
         try {
             const form = await dbGetFormBySlug(req.params.slug);
             if (!form) return res.status(404).json({ success: false, error: 'Formulir tidak ditemukan' });
+            const responses = await dbListResponses(form.id);
+            const avail = getFormAvailability(form, responses.length);
 
             res.json({
                 success: true,
@@ -549,6 +572,11 @@ module.exports = (app, supabase, authenticateToken) => {
                     description: form.description,
                     theme_color: form.theme_color,
                     is_published: form.is_published,
+                    is_open: avail.open,
+                    closed_reason: avail.reason,
+                    close_at: form.close_at || null,
+                    max_responses: form.max_responses || null,
+                    response_count: responses.length,
                     require_login: false,
                     collect_name: form.collect_name !== undefined ? Boolean(form.collect_name) : true,
                     confirmation_message: form.confirmation_message,
@@ -567,8 +595,10 @@ module.exports = (app, supabase, authenticateToken) => {
         try {
             const form = await dbGetFormBySlug(req.params.slug);
             if (!form) return res.status(404).json({ success: false, error: 'Formulir tidak ditemukan' });
-            if (!form.is_published) {
-                return res.status(403).json({ success: false, error: 'Formulir ini sudah ditutup dan tidak lagi menerima tanggapan.' });
+            const existingResponses = await dbListResponses(form.id);
+            const avail = getFormAvailability(form, existingResponses.length);
+            if (!avail.open) {
+                return res.status(403).json({ success: false, error: avail.reason });
             }
 
             const body = req.body || {};

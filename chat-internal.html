@@ -637,19 +637,108 @@
             transition: opacity 0.15s ease, transform 0.15s ease;
         }
 
+        .chat-msg-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            position: relative;
+            flex-shrink: 0;
+        }
+
         .chat-msg-row:hover .chat-reply-btn,
         .chat-reply-btn:focus-visible {
             opacity: 1;
         }
 
         @media (hover: none) {
-            .chat-reply-btn { opacity: 0.75; }
+            .chat-reply-btn { opacity: 0.78; }
         }
 
         .chat-reply-btn:hover {
             color: #3b82f6;
             border-color: rgba(59, 130, 246, 0.35);
             transform: scale(1.06);
+        }
+
+        .chat-reply-btn.danger:hover {
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.35);
+        }
+
+        .chat-bubble.deleted {
+            font-style: italic;
+            opacity: 0.7;
+        }
+
+        .chat-edited-tag {
+            font-size: 10px;
+            opacity: 0.72;
+            margin-left: 5px;
+        }
+
+        .chat-reactions-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 4px;
+        }
+
+        .chat-reaction-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            border: 1px solid var(--ds-border-subtle);
+            background: var(--ds-surface-card);
+            color: var(--color-text-primary);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .chat-reaction-pill.active {
+            background: rgba(59, 130, 246, 0.18);
+            border-color: rgba(59, 130, 246, 0.45);
+        }
+
+        .chat-react-picker {
+            position: absolute;
+            bottom: 32px;
+            left: 0;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 6px;
+            border-radius: 999px;
+            background: var(--ds-surface-card);
+            backdrop-filter: blur(18px) saturate(150%);
+            border: 1px solid var(--ds-border-subtle);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+        }
+
+        .chat-msg-row.mine .chat-react-picker {
+            left: auto;
+            right: 0;
+        }
+
+        .chat-react-opt {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: transparent;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 15px;
+            display: grid;
+            place-items: center;
+            transition: transform 0.12s ease, background 0.12s ease;
+        }
+
+        .chat-react-opt:hover {
+            background: rgba(59, 130, 246, 0.16);
+            transform: scale(1.18);
         }
 
         .chat-quote-box {
@@ -962,6 +1051,8 @@
                 pendingImageFile: null,
                 pendingImagePreviewUrl: null,
                 replyTo: null,
+                editingMsgId: null,
+                openReactPickerMsgId: null,
                 isSending: false,
                 messagesByConv: new Map(),
                 typingUsersByConv: new Map(),
@@ -1056,19 +1147,51 @@
 
             function parseChatImageContent(content) {
                 let raw = String(content || '');
-                let reply = null;
-                const replyMatch = /^\[\[REPLY:(\{[^\n]*\})\]\]\n?([\s\S]*)$/.exec(raw);
-                if (replyMatch) {
-                    try { reply = JSON.parse(replyMatch[1]); } catch (_) {}
-                    raw = replyMatch[2] || '';
+                if (raw === '[[DELETED]]') {
+                    return { deleted: true, edited: false, reactions: {}, reply: null, imageUrl: null, text: '' };
                 }
-                const match = /^\[\[CHAT_IMAGE:([^\]]+)\]\]\n?([\s\S]*)$/.exec(raw);
-                if (!match) return { reply, imageUrl: null, text: raw };
-                return { reply, imageUrl: match[1], text: match[2] || '' };
+                let edited = false;
+                let reactions = {};
+                let reply = null;
+                let imageUrl = null;
+
+                let matched = true;
+                while (matched) {
+                    matched = false;
+                    if (raw.startsWith('[[EDITED]]\n') || raw === '[[EDITED]]') {
+                        edited = true;
+                        raw = raw.startsWith('[[EDITED]]\n') ? raw.slice(11) : '';
+                        matched = true;
+                    } else {
+                        const reactMatch = /^\[\[REACT:(\{[^\n]*\})\]\]\n?([\s\S]*)$/.exec(raw);
+                        if (reactMatch) {
+                            try { reactions = JSON.parse(reactMatch[1]) || {}; } catch (_) { reactions = {}; }
+                            raw = reactMatch[2] || '';
+                            matched = true;
+                            continue;
+                        }
+                        const replyMatch = /^\[\[REPLY:(\{[^\n]*\})\]\]\n?([\s\S]*)$/.exec(raw);
+                        if (replyMatch) {
+                            try { reply = JSON.parse(replyMatch[1]); } catch (_) {}
+                            raw = replyMatch[2] || '';
+                            matched = true;
+                            continue;
+                        }
+                        const imgMatch = /^\[\[CHAT_IMAGE:([^\]]+)\]\]\n?([\s\S]*)$/.exec(raw);
+                        if (imgMatch) {
+                            imageUrl = imgMatch[1];
+                            raw = imgMatch[2] || '';
+                            matched = true;
+                            continue;
+                        }
+                    }
+                }
+                return { deleted: false, edited, reactions, reply, imageUrl, text: raw };
             }
 
             function formatMessagePreview(content) {
                 const parsed = parseChatImageContent(content);
+                if (parsed.deleted) return 'Pesan telah ditarik';
                 if (parsed.imageUrl) {
                     return parsed.text ? `📷 Foto: ${parsed.text}` : '📷 Foto';
                 }
@@ -1275,7 +1398,8 @@
                 const reqKey = existingReqKey || ++state.openingKey;
                 const cid = String(convId);
                 state.activeConversationId = cid;
-                clearReplyTarget();
+                state.openReactPickerMsgId = null;
+                clearComposerModes();
                 document.getElementById('chatShell').classList.add('mobile-chat-open');
                 document.getElementById('chatEmptyState').style.display = 'none';
                 document.getElementById('chatActiveView').style.display = 'flex';
@@ -1337,10 +1461,12 @@
 
             function setReplyTarget(msg) {
                 if (!msg) return;
+                clearEditTarget();
                 const isMine = String(msg.sender_id) === String(state.currentUserId);
                 const sender = getUserById(msg.sender_id);
                 const senderName = isMine ? 'Anda' : (sender ? sender.name : 'User');
                 const parsed = parseChatImageContent(msg.content);
+                if (parsed.deleted) return;
                 const snippet = parsed.imageUrl
                     ? (parsed.text ? `Foto: ${parsed.text}` : 'Foto')
                     : (parsed.text || '').slice(0, 120);
@@ -1357,6 +1483,48 @@
 
             function clearReplyTarget() {
                 state.replyTo = null;
+                if (!state.editingMsgId) {
+                    const bar = document.getElementById('chatReplyPreviewBar');
+                    if (bar) bar.classList.remove('open');
+                }
+            }
+
+            function startEditTarget(msg) {
+                if (!msg) return;
+                const parsed = parseChatImageContent(msg.content);
+                if (parsed.deleted) return;
+                state.replyTo = null;
+                state.editingMsgId = String(msg.id);
+                const bar = document.getElementById('chatReplyPreviewBar');
+                const sEl = document.getElementById('chatReplyPreviewSender');
+                const tEl = document.getElementById('chatReplyPreviewText');
+                const input = document.getElementById('chatMessageInput');
+                if (sEl) sEl.textContent = 'Mengedit pesan';
+                if (tEl) tEl.textContent = parsed.text || '(Foto)';
+                if (bar) bar.classList.add('open');
+                if (input) {
+                    input.value = parsed.text || '';
+                    input.style.height = 'auto';
+                    input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+                    input.focus();
+                }
+            }
+
+            function clearEditTarget() {
+                if (!state.editingMsgId) return;
+                state.editingMsgId = null;
+                const bar = document.getElementById('chatReplyPreviewBar');
+                const input = document.getElementById('chatMessageInput');
+                if (!state.replyTo && bar) bar.classList.remove('open');
+                if (input) {
+                    input.value = '';
+                    input.style.height = 'auto';
+                }
+            }
+
+            function clearComposerModes() {
+                state.replyTo = null;
+                state.editingMsgId = null;
                 const bar = document.getElementById('chatReplyPreviewBar');
                 if (bar) bar.classList.remove('open');
             }
@@ -1397,22 +1565,49 @@
                     const sender = getUserById(m.sender_id);
                     const senderName = sender ? sender.name : 'User';
                     const parsed = parseChatImageContent(m.content);
-                    const quoteHtml = parsed.reply
+                    const isDeleted = parsed.deleted;
+                    const quoteHtml = !isDeleted && parsed.reply
                         ? `<div class="chat-quote-box" data-quote-id="${escapeHtml(parsed.reply.id || '')}"><div class="chat-quote-sender">${escapeHtml(parsed.reply.sender || 'Pesan')}</div><div class="chat-quote-text">${escapeHtml(parsed.reply.snippet || '')}</div></div>`
                         : '';
-                    const imgHtml = parsed.imageUrl
+                    const imgHtml = !isDeleted && parsed.imageUrl
                         ? `<img src="${escapeHtml(parsed.imageUrl)}" class="chat-msg-img" alt="Foto" loading="lazy" data-lightbox-src="${escapeHtml(parsed.imageUrl)}">`
                         : '';
-                    const textHtml = parsed.text ? `<div>${escapeHtml(parsed.text)}</div>` : '';
+                    const textHtml = isDeleted
+                        ? `<div><i class="fas fa-ban" style="margin-right:5px;font-size:11px;"></i>Pesan telah ditarik</div>`
+                        : (parsed.text ? `<div>${escapeHtml(parsed.text)}</div>` : '');
+
+                    const reactEntries = !isDeleted && parsed.reactions ? Object.entries(parsed.reactions).filter(([, arr]) => Array.isArray(arr) && arr.length > 0) : [];
+                    const reactionsHtml = reactEntries.length > 0
+                        ? `<div class="chat-reactions-row">${reactEntries.map(([emoji, arr]) => {
+                            const mineReacted = arr.map(String).includes(String(state.currentUserId));
+                            return `<button type="button" class="chat-reaction-pill${mineReacted ? ' active' : ''}" data-react-id="${escapeHtml(m.id)}" data-emoji="${escapeHtml(emoji)}"><span>${escapeHtml(emoji)}</span><span>${arr.length}</span></button>`;
+                        }).join('')}</div>`
+                        : '';
+
+                    const pickerOpen = !isDeleted && String(state.openReactPickerMsgId) === String(m.id);
+                    const pickerHtml = pickerOpen
+                        ? `<div class="chat-react-picker">${['👍', '✅', '🙏', '❤️', '😂'].map((em) => `<button type="button" class="chat-react-opt" data-react-id="${escapeHtml(m.id)}" data-emoji="${em}">${em}</button>`).join('')}</div>`
+                        : '';
+
+                    const actionsHtml = !isDeleted && !String(m.id).startsWith('temp-')
+                        ? `<div class="chat-msg-actions">
+                            <button type="button" class="chat-reply-btn" data-reply-id="${escapeHtml(m.id)}" title="Balas pesan"><i class="fas fa-reply"></i></button>
+                            <button type="button" class="chat-reply-btn" data-react-toggle="${escapeHtml(m.id)}" title="Beri reaksi"><i class="far fa-face-smile"></i></button>
+                            ${isMine ? `<button type="button" class="chat-reply-btn" data-edit-id="${escapeHtml(m.id)}" title="Edit pesan"><i class="fas fa-pen"></i></button>` : ''}
+                            ${isMine ? `<button type="button" class="chat-reply-btn danger" data-delete-id="${escapeHtml(m.id)}" title="Tarik pesan"><i class="fas fa-trash"></i></button>` : ''}
+                            ${pickerHtml}
+                        </div>`
+                        : '';
 
                     html += `
                         <div class="chat-msg-row ${isMine ? 'mine' : 'theirs'}" data-msg-id="${escapeHtml(m.id)}">
                             ${!isMine && conv && conv.type === 'group' ? `<div class="chat-msg-sender">${escapeHtml(senderName)}</div>` : ''}
                             <div class="chat-msg-body-wrap">
-                                <div class="chat-bubble">${quoteHtml}${imgHtml}${textHtml}</div>
-                                <button type="button" class="chat-reply-btn" data-reply-id="${escapeHtml(m.id)}" title="Balas pesan"><i class="fas fa-reply"></i></button>
+                                <div class="chat-bubble${isDeleted ? ' deleted' : ''}">${quoteHtml}${imgHtml}${textHtml}</div>
+                                ${actionsHtml}
                             </div>
-                            <div class="chat-msg-time">${formatShortTime(m.created_at)}</div>
+                            ${reactionsHtml}
+                            <div class="chat-msg-time">${formatShortTime(m.created_at)}${!isDeleted && parsed.edited ? '<span class="chat-edited-tag">(diedit)</span>' : ''}</div>
                         </div>
                     `;
                 });
@@ -1449,6 +1644,30 @@
                 const convId = state.activeConversationId;
                 const pendingFile = state.pendingImageFile;
                 if (state.isSending || !convId || (!content && !pendingFile)) return;
+
+                if (state.editingMsgId) {
+                    const editId = state.editingMsgId;
+                    if (!content) {
+                        showChatNotice('Pesan tidak boleh kosong.');
+                        return;
+                    }
+                    state.isSending = true;
+                    try {
+                        const res = await apiFetch(`/api/chat/conversations/${convId}/messages/${editId}`, {
+                            method: 'PATCH',
+                            body: JSON.stringify({ content })
+                        });
+                        clearEditTarget();
+                        if (res && res.message) {
+                            handleWsPayload({ type: 'chat:message_updated', conversationId: convId, message: res.message });
+                        }
+                    } catch (err) {
+                        showChatNotice(err.message || 'Gagal mengedit pesan.');
+                    } finally {
+                        state.isSending = false;
+                    }
+                    return;
+                }
 
                 if (pendingFile) {
                     state.isSending = true;
@@ -1611,6 +1830,23 @@
                         conv.unread_count = (conv.unread_count || 0) + 1;
                     }
                     renderContactList();
+                } else if (data.type === 'chat:message_updated') {
+                    const cid = String(data.conversationId);
+                    const updated = data.message;
+                    if (!updated) return;
+                    const arr = state.messagesByConv.get(cid);
+                    if (arr) {
+                        const idx = arr.findIndex((m) => String(m.id) === String(updated.id));
+                        if (idx !== -1) arr[idx] = updated;
+                    }
+                    const conv = state.conversations.find((c) => String(c.id) === cid);
+                    if (conv && conv.last_message && String(conv.last_message.id) === String(updated.id)) {
+                        conv.last_message = updated;
+                        renderContactList();
+                    }
+                    if (String(state.activeConversationId) === cid) {
+                        renderMessages();
+                    }
                 } else if (data.type === 'chat:typing') {
                     const cid = String(data.conversationId);
                     if (!state.typingUsersByConv.has(cid)) state.typingUsersByConv.set(cid, new Map());
@@ -1731,10 +1967,59 @@
                 document.getElementById('chatShell').classList.remove('mobile-chat-open');
             });
 
-            document.getElementById('chatReplyPreviewCancel').addEventListener('click', clearReplyTarget);
+            document.getElementById('chatReplyPreviewCancel').addEventListener('click', clearComposerModes);
 
             const messagesFeed = document.getElementById('chatMessagesFeed');
-            messagesFeed.addEventListener('click', (e) => {
+            messagesFeed.addEventListener('click', async (e) => {
+                const reactOpt = e.target.closest('[data-react-id][data-emoji]');
+                if (reactOpt) {
+                    const msgId = reactOpt.getAttribute('data-react-id');
+                    const emoji = reactOpt.getAttribute('data-emoji');
+                    state.openReactPickerMsgId = null;
+                    try {
+                        const res = await apiFetch(`/api/chat/conversations/${state.activeConversationId}/messages/${msgId}/react`, {
+                            method: 'POST',
+                            body: JSON.stringify({ emoji })
+                        });
+                        if (res && res.message) {
+                            handleWsPayload({ type: 'chat:message_updated', conversationId: state.activeConversationId, message: res.message });
+                        }
+                    } catch (err) { showChatNotice(err.message || 'Gagal memberi reaksi.'); }
+                    return;
+                }
+
+                const reactToggle = e.target.closest('[data-react-toggle]');
+                if (reactToggle) {
+                    const msgId = reactToggle.getAttribute('data-react-toggle');
+                    state.openReactPickerMsgId = String(state.openReactPickerMsgId) === String(msgId) ? null : msgId;
+                    renderMessages();
+                    return;
+                }
+
+                const editBtn = e.target.closest('[data-edit-id]');
+                if (editBtn) {
+                    const msgId = editBtn.getAttribute('data-edit-id');
+                    const msgs = state.messagesByConv.get(String(state.activeConversationId || '')) || [];
+                    const targetMsg = msgs.find((m) => String(m.id) === String(msgId));
+                    if (targetMsg) startEditTarget(targetMsg);
+                    return;
+                }
+
+                const delBtn = e.target.closest('[data-delete-id]');
+                if (delBtn) {
+                    const msgId = delBtn.getAttribute('data-delete-id');
+                    if (!window.confirm('Tarik pesan ini?')) return;
+                    try {
+                        const res = await apiFetch(`/api/chat/conversations/${state.activeConversationId}/messages/${msgId}`, {
+                            method: 'DELETE'
+                        });
+                        if (res && res.message) {
+                            handleWsPayload({ type: 'chat:message_updated', conversationId: state.activeConversationId, message: res.message });
+                        }
+                    } catch (err) { showChatNotice(err.message || 'Gagal menarik pesan.'); }
+                    return;
+                }
+
                 const replyBtn = e.target.closest('[data-reply-id]');
                 if (replyBtn) {
                     const msgId = replyBtn.getAttribute('data-reply-id');
@@ -1747,6 +2032,11 @@
                 if (quoteBox) {
                     const qid = quoteBox.getAttribute('data-quote-id');
                     if (qid) scrollToMessageById(qid);
+                    return;
+                }
+                if (state.openReactPickerMsgId) {
+                    state.openReactPickerMsgId = null;
+                    renderMessages();
                 }
             });
 

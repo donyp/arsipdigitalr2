@@ -184,6 +184,8 @@
                 description: f.description,
                 theme_color: f.theme_color,
                 is_published: f.is_published,
+                close_at: f.close_at || null,
+                max_responses: Number(f.max_responses) > 0 ? Math.floor(Number(f.max_responses)) : null,
                 require_login: f.require_login,
                 collect_name: f.collect_name,
                 confirmation_message: f.confirmation_message,
@@ -265,6 +267,7 @@
                     '<div class="af-form-card-actions">' +
                         '<button type="button" class="af-btn af-btn-sm af-btn-primary" data-act="open-form"><i class="fas fa-pen"></i> Edit</button>' +
                         '<button type="button" class="af-btn af-btn-sm" data-act="open-responses"><i class="fas fa-chart-pie"></i> Tanggapan</button>' +
+                        '<button type="button" class="af-btn af-btn-sm" data-act="toggle-publish" title="' + (f.is_published ? 'Nonaktifkan formulir' : 'Aktifkan formulir') + '"><i class="fas fa-power-off"></i> ' + (f.is_published ? 'Nonaktifkan' : 'Aktifkan') + '</button>' +
                         '<button type="button" class="af-btn af-btn-sm" data-act="copy-link" title="Salin link formulir"><i class="fas fa-link"></i></button>' +
                         '<button type="button" class="af-btn af-btn-sm" data-act="preview-form" title="Buka formulir"><i class="fas fa-arrow-up-right-from-square"></i></button>' +
                         '<button type="button" class="af-btn af-btn-sm" data-act="dup-form" title="Duplikat"><i class="fas fa-copy"></i></button>' +
@@ -387,6 +390,14 @@
         if (titleInput && titleInput.value !== f.title) titleInput.value = f.title || '';
         var respBadge = $('afRespCountBadge');
         if (respBadge) respBadge.textContent = String(f.response_count || 0);
+        var pubBtn = $('afTogglePublishBtn');
+        if (pubBtn) {
+            var pubSpan = pubBtn.querySelector('span');
+            if (pubSpan) pubSpan.textContent = f.is_published ? 'Aktif' : 'Nonaktif';
+            pubBtn.classList.toggle('af-btn-success', Boolean(f.is_published));
+            pubBtn.classList.toggle('af-btn-danger-ghost', !f.is_published);
+            pubBtn.title = f.is_published ? 'Klik untuk nonaktifkan formulir' : 'Klik untuk aktifkan formulir';
+        }
         document.documentElement.style.setProperty('--af-accent', f.theme_color || '#6366f1');
     }
 
@@ -656,6 +667,15 @@
             return '<button type="button" class="af-swatch' + (active ? ' active' : '') + '" data-color="' + t.color + '" style="background:' + t.color + '" title="' + esc(t.name) + '"></button>';
         }).join('');
 
+        var closeLocalVal = '';
+        if (f.close_at) {
+            var cd = new Date(f.close_at);
+            if (!isNaN(cd.getTime())) {
+                var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+                closeLocalVal = cd.getFullYear() + '-' + pad(cd.getMonth() + 1) + '-' + pad(cd.getDate()) + 'T' + pad(cd.getHours()) + ':' + pad(cd.getMinutes());
+            }
+        }
+
         host.innerHTML = '<div class="af-settings-card">' +
             '<h3>Tampilan &amp; Tema</h3>' +
             '<div class="af-setting-row">' +
@@ -676,6 +696,20 @@
             '<div class="af-setting-row">' +
                 '<div><div class="af-setting-lbl">Pesan Konfirmasi</div><div class="af-setting-sub">Ditampilkan setelah responden mengirim tanggapan</div></div>' +
                 '<input id="afSetConfirmMsg" class="af-setting-input" value="' + esc(f.confirmation_message || '') + '">' +
+            '</div>' +
+        '</div>' +
+        '<div class="af-settings-card">' +
+            '<h3>Batas Waktu &amp; Kuota Responden</h3>' +
+            '<div class="af-setting-row">' +
+                '<div><div class="af-setting-lbl">Batas Waktu Tutup Otomatis</div><div class="af-setting-sub">Formulir otomatis berhenti menerima tanggapan setelah tanggal &amp; jam ini</div></div>' +
+                '<div class="af-link-box">' +
+                    '<input id="afSetCloseAt" type="datetime-local" class="af-setting-input" style="min-width:210px" value="' + esc(closeLocalVal) + '">' +
+                    (closeLocalVal ? '<button type="button" class="af-btn af-btn-sm" id="afClearCloseAtBtn">Reset</button>' : '') +
+                '</div>' +
+            '</div>' +
+            '<div class="af-setting-row">' +
+                '<div><div class="af-setting-lbl">Kuota Maksimal Tanggapan</div><div class="af-setting-sub">Kosongkan untuk tanpa batas responden</div></div>' +
+                '<input id="afSetMaxResp" type="number" min="1" class="af-setting-input" style="max-width:160px;min-width:120px" placeholder="Tanpa batas" value="' + esc(f.max_responses || '') + '">' +
             '</div>' +
         '</div>' +
         '<div class="af-settings-card">' +
@@ -827,6 +861,18 @@
 
                 if (act === 'open-form') openEditor(id, 'questions');
                 else if (act === 'open-responses') openEditor(id, 'responses');
+                else if (act === 'toggle-publish' && form) {
+                    try {
+                        var nextPub = !form.is_published;
+                        await apiFetch('/api/anka-forms/' + encodeURIComponent(id), {
+                            method: 'PUT',
+                            body: JSON.stringify({ is_published: nextPub })
+                        });
+                        form.is_published = nextPub;
+                        renderFormsList();
+                        toast(nextPub ? 'Formulir diaktifkan' : 'Formulir dinonaktifkan', 'success');
+                    } catch (err) { toast(err.message, 'error'); }
+                }
                 else if (act === 'copy-link' && form) copyText(formPublicUrl(form.slug));
                 else if (act === 'preview-form' && form) window.open(formPublicUrl(form.slug), '_blank', 'noopener');
                 else if (act === 'dup-form') {
@@ -847,6 +893,14 @@
         }
 
         $('afBackBtn').addEventListener('click', backToList);
+        $('afTogglePublishBtn').addEventListener('click', function () {
+            if (!state.currentForm) return;
+            state.currentForm.is_published = !state.currentForm.is_published;
+            renderEditorHeader();
+            if (state.tab === 'responses') renderResponsesTab();
+            scheduleAutoSave();
+            toast(state.currentForm.is_published ? 'Formulir diaktifkan' : 'Formulir dinonaktifkan', 'info');
+        });
         $('afSaveBtn').addEventListener('click', function () { saveCurrentForm(false); });
         $('afCopyLinkBtn').addEventListener('click', function () {
             if (state.currentForm) copyText(formPublicUrl(state.currentForm.slug));
@@ -1034,6 +1088,10 @@
             }
             if (e.target.closest('#afSetCopyLink') && state.currentForm) {
                 copyText(formPublicUrl(state.currentForm.slug));
+            } else if (e.target.closest('#afClearCloseAtBtn') && state.currentForm) {
+                state.currentForm.close_at = null;
+                renderSettingsTab();
+                scheduleAutoSave();
             }
         });
 
@@ -1049,8 +1107,16 @@
         });
 
         sHost.addEventListener('input', function (e) {
-            if (e.target.id === 'afSetConfirmMsg' && state.currentForm) {
+            if (!state.currentForm) return;
+            if (e.target.id === 'afSetConfirmMsg') {
                 state.currentForm.confirmation_message = e.target.value;
+                scheduleAutoSave();
+            } else if (e.target.id === 'afSetCloseAt') {
+                state.currentForm.close_at = e.target.value ? new Date(e.target.value).toISOString() : null;
+                scheduleAutoSave();
+            } else if (e.target.id === 'afSetMaxResp') {
+                var n = parseInt(e.target.value, 10);
+                state.currentForm.max_responses = n > 0 ? n : null;
                 scheduleAutoSave();
             }
         });

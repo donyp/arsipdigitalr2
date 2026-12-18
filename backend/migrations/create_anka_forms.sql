@@ -6,6 +6,8 @@ CREATE TABLE IF NOT EXISTS public.anka_forms (
     description TEXT DEFAULT '',
     theme_color TEXT DEFAULT '#6366f1',
     is_published BOOLEAN DEFAULT TRUE,
+    close_at TIMESTAMPTZ,
+    max_responses INTEGER,
     require_login BOOLEAN DEFAULT FALSE,
     collect_name BOOLEAN DEFAULT TRUE,
     confirmation_message TEXT DEFAULT 'Terima kasih, tanggapan Anda telah tercatat.',

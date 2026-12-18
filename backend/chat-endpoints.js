@@ -1012,6 +1012,215 @@ function registerChatEndpoints(app, { supabase, authenticateToken, getChatWs }) 
             res.status(500).json({ error: 'Gagal menandai pesan terbaca.' });
         }
     });
+
+    function parseTaggedContent(rawContent) {
+        let raw = String(rawContent || '');
+        if (raw === '[[DELETED]]') {
+            return { deleted: true, edited: false, reactions: {}, replyTag: '', imageTag: '', text: '' };
+        }
+        let edited = false;
+        let reactions = {};
+        let replyTag = '';
+        let imageTag = '';
+
+        let matched = true;
+        while (matched) {
+            matched = false;
+            if (raw.startsWith('[[EDITED]]\n') || raw === '[[EDITED]]') {
+                edited = true;
+                raw = raw.startsWith('[[EDITED]]\n') ? raw.slice(11) : '';
+                matched = true;
+            } else {
+                const reactMatch = /^\[\[REACT:(\{[^\n]*\})\]\]\n?([\s\S]*)$/.exec(raw);
+                if (reactMatch) {
+                    try { reactions = JSON.parse(reactMatch[1]) || {}; } catch (_) { reactions = {}; }
+                    raw = reactMatch[2] || '';
+                    matched = true;
+                    continue;
+                }
+                const replyMatch = /^(\[\[REPLY:\{[^\n]*\}\]\])\n?([\s\S]*)$/.exec(raw);
+                if (replyMatch) {
+                    replyTag = replyMatch[1];
+                    raw = replyMatch[2] || '';
+                    matched = true;
+                    continue;
+                }
+                const imgMatch = /^(\[\[CHAT_IMAGE:[^\]]+\]\])\n?([\s\S]*)$/.exec(raw);
+                if (imgMatch) {
+                    imageTag = imgMatch[1];
+                    raw = imgMatch[2] || '';
+                    matched = true;
+                    continue;
+                }
+            }
+        }
+        return { deleted: false, edited, reactions, replyTag, imageTag, text: raw };
+    }
+
+    function buildTaggedContent(parts) {
+        if (parts.deleted) return '[[DELETED]]';
+        const headers = [];
+        if (parts.edited) headers.push('[[EDITED]]');
+        if (parts.reactions && Object.keys(parts.reactions).length > 0) {
+            headers.push(`[[REACT:${JSON.stringify(parts.reactions)}]]`);
+        }
+        if (parts.replyTag) headers.push(parts.replyTag);
+        if (parts.imageTag) headers.push(parts.imageTag);
+        if (headers.length === 0) return parts.text || '';
+        return parts.text ? `${headers.join('\n')}\n${parts.text}` : headers.join('\n');
+    }
+
+    async function loadAndCheckMessage(convId, msgId, myId) {
+        let memberIds = [];
+        let msg = null;
+        if (await checkSupabaseChatTables()) {
+            memberIds = await getConversationMemberIds(convId);
+            if (!memberIds.includes(myId)) {
+                const err = new Error('Anda bukan anggota percakapan ini.');
+                err.statusCode = 403;
+                throw err;
+            }
+            const { data, error } = await supabase
+                .from('chat_messages')
+                .select('*')
+                .eq('id', msgId)
+                .eq('conversation_id', convId)
+                .maybeSingle();
+            if (error || !data) {
+                const err = new Error('Pesan tidak ditemukan.');
+                err.statusCode = 404;
+                throw err;
+            }
+            msg = data;
+        } else {
+            const store = readLocalStore();
+            memberIds = store.members
+                .filter((m) => String(m.conversation_id) === convId)
+                .map((m) => String(m.user_id));
+            if (!memberIds.includes(myId)) {
+                const err = new Error('Anda bukan anggota percakapan ini.');
+                err.statusCode = 403;
+                throw err;
+            }
+            msg = store.messages.find((m) => String(m.id) === msgId && String(m.conversation_id) === convId) || null;
+            if (!msg) {
+                const err = new Error('Pesan tidak ditemukan.');
+                err.statusCode = 404;
+                throw err;
+            }
+        }
+        return { msg, memberIds };
+    }
+
+    async function updateAndBroadcastMessage(convId, msgId, newContent, memberIds) {
+        let updatedMsg = null;
+        if (await checkSupabaseChatTables()) {
+            const { data, error } = await supabase
+                .from('chat_messages')
+                .update({ content: newContent })
+                .eq('id', msgId)
+                .eq('conversation_id', convId)
+                .select()
+                .single();
+            if (error) throw error;
+            updatedMsg = data;
+        } else {
+            const store = readLocalStore();
+            const target = store.messages.find((m) => String(m.id) === msgId && String(m.conversation_id) === convId);
+            if (target) {
+                target.content = newContent;
+                writeLocalStore(store);
+                updatedMsg = target;
+            }
+        }
+        const wsServer = typeof getChatWs === 'function' ? getChatWs() : null;
+        if (wsServer && updatedMsg) {
+            wsServer.sendToUsers(memberIds, {
+                type: 'chat:message_updated',
+                conversationId: convId,
+                message: updatedMsg
+            });
+        }
+        return updatedMsg;
+    }
+
+    // PATCH /api/chat/conversations/:id/messages/:msgId — Edit pesan sendiri
+    app.patch('/api/chat/conversations/:id/messages/:msgId', authenticateToken, async (req, res) => {
+        const myId = getAuthUserId(req);
+        const convId = String(req.params.id);
+        const msgId = String(req.params.msgId);
+        const newText = String((req.body && req.body.content) || '').trim();
+        if (!newText) return res.status(400).json({ error: 'Pesan tidak boleh kosong.' });
+        if (newText.length > 4000) return res.status(400).json({ error: 'Pesan maksimal 4000 karakter.' });
+
+        try {
+            const { msg, memberIds } = await loadAndCheckMessage(convId, msgId, myId);
+            if (String(msg.sender_id) !== myId) {
+                return res.status(403).json({ error: 'Hanya pengirim yang dapat mengedit pesan.' });
+            }
+            const parsed = parseTaggedContent(msg.content);
+            if (parsed.deleted) {
+                return res.status(400).json({ error: 'Pesan yang sudah ditarik tidak dapat diedit.' });
+            }
+            parsed.edited = true;
+            parsed.text = newText;
+            const updatedMsg = await updateAndBroadcastMessage(convId, msgId, buildTaggedContent(parsed), memberIds);
+            res.json({ message: updatedMsg });
+        } catch (err) {
+            res.status(err.statusCode || 500).json({ error: err.message || 'Gagal mengedit pesan.' });
+        }
+    });
+
+    // DELETE /api/chat/conversations/:id/messages/:msgId — Tarik / hapus pesan sendiri
+    app.delete('/api/chat/conversations/:id/messages/:msgId', authenticateToken, async (req, res) => {
+        const myId = getAuthUserId(req);
+        const convId = String(req.params.id);
+        const msgId = String(req.params.msgId);
+
+        try {
+            const { msg, memberIds } = await loadAndCheckMessage(convId, msgId, myId);
+            if (String(msg.sender_id) !== myId) {
+                return res.status(403).json({ error: 'Hanya pengirim yang dapat menarik pesan.' });
+            }
+            const updatedMsg = await updateAndBroadcastMessage(convId, msgId, '[[DELETED]]', memberIds);
+            res.json({ message: updatedMsg });
+        } catch (err) {
+            res.status(err.statusCode || 500).json({ error: err.message || 'Gagal menarik pesan.' });
+        }
+    });
+
+    // POST /api/chat/conversations/:id/messages/:msgId/react — Toggle reaksi emoji cepat
+    app.post('/api/chat/conversations/:id/messages/:msgId/react', authenticateToken, async (req, res) => {
+        const myId = getAuthUserId(req);
+        const convId = String(req.params.id);
+        const msgId = String(req.params.msgId);
+        const emoji = String((req.body && req.body.emoji) || '').trim();
+        const allowed = new Set(['👍', '✅', '🙏', '❤️', '😂']);
+        if (!allowed.has(emoji)) {
+            return res.status(400).json({ error: 'Reaksi emoji tidak valid.' });
+        }
+
+        try {
+            const { msg, memberIds } = await loadAndCheckMessage(convId, msgId, myId);
+            const parsed = parseTaggedContent(msg.content);
+            if (parsed.deleted) {
+                return res.status(400).json({ error: 'Tidak bisa bereaksi pada pesan yang telah ditarik.' });
+            }
+            const reactions = parsed.reactions || {};
+            const list = Array.isArray(reactions[emoji]) ? reactions[emoji].map(String) : [];
+            const idx = list.indexOf(myId);
+            if (idx >= 0) list.splice(idx, 1);
+            else list.push(myId);
+            if (list.length > 0) reactions[emoji] = list;
+            else delete reactions[emoji];
+            parsed.reactions = reactions;
+
+            const updatedMsg = await updateAndBroadcastMessage(convId, msgId, buildTaggedContent(parsed), memberIds);
+            res.json({ message: updatedMsg });
+        } catch (err) {
+            res.status(err.statusCode || 500).json({ error: err.message || 'Gagal memberi reaksi.' });
+        }
+    });
 }
 
 module.exports = registerChatEndpoints;
