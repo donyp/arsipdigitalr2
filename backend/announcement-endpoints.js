@@ -145,6 +145,39 @@ module.exports = (app, supabase, verifyToken, authorizeRole) => {
         return { announcements, unreadCount };
     }
 
+    // DELETE: Hapus semua pesan di inbox pengumuman user saat ini
+    app.delete('/api/announcements/inbox', verifyToken, async (req, res) => {
+        try {
+            const { error } = await supabase
+                .from('announcement_reads')
+                .delete()
+                .eq('user_id', req.user.id);
+            if (error) {
+                return res.status(500).json({ error: 'Gagal menghapus semua pengumuman' });
+            }
+            res.json({ success: true, message: 'Semua pengumuman berhasil dihapus' });
+        } catch (err) {
+            res.status(500).json({ error: 'Gagal menghapus semua pengumuman' });
+        }
+    });
+
+    // DELETE: Hapus satu pesan di inbox pengumuman user saat ini
+    app.delete('/api/announcements/inbox/:id', verifyToken, async (req, res) => {
+        try {
+            const { error } = await supabase
+                .from('announcement_reads')
+                .delete()
+                .eq('announcement_id', req.params.id)
+                .eq('user_id', req.user.id);
+            if (error) {
+                return res.status(500).json({ error: 'Gagal menghapus pengumuman' });
+            }
+            res.json({ success: true, message: 'Pengumuman berhasil dihapus' });
+        } catch (err) {
+            res.status(500).json({ error: 'Gagal menghapus pengumuman' });
+        }
+    });
+
     // GET: List announcements for current user
     app.get('/api/announcements', verifyToken, async (req, res) => {
         try {
