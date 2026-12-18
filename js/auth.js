@@ -790,7 +790,7 @@ function getZoneLabel(zonaId) {
         const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const toast = document.createElement('div');
         toast.id = 'security-login-toast';
-        toast.style.cssText = 'position:fixed;top:20px;right:20px;z-index:25000;width:360px;max-width:calc(100vw - 32px);border-radius:16px;padding:14px 16px;background:#151b2e;border:1px solid rgba(245,158,11,0.38);box-shadow:0 20px 50px rgba(0,0,0,0.55);color:#f8fafc;font-family:Inter,"Segoe UI",sans-serif;display:flex;align-items:flex-start;gap:12px;will-change:opacity,transform;';
+        toast.style.cssText = 'position:fixed;top:20px;right:20px;z-index:25000;width:360px;max-width:calc(100vw - 32px);border-radius:16px;padding:14px 16px 17px;overflow:hidden;background:#151b2e;border:1px solid rgba(245,158,11,0.38);box-shadow:0 20px 50px rgba(0,0,0,0.55);color:#f8fafc;font-family:Inter,"Segoe UI",sans-serif;display:flex;align-items:flex-start;gap:12px;will-change:opacity,transform;';
 
         toast.innerHTML = `
             <div style="width:38px;height:38px;border-radius:11px;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.32);color:#fbbf24;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">
@@ -808,6 +808,9 @@ function getZoneLabel(zonaId) {
                 <button type="button" id="slt-open-ann-btn" style="margin-top:8px;padding:5px 10px;border-radius:8px;border:1px solid rgba(129,140,248,0.35);background:rgba(99,102,241,0.16);color:#c7d2fe;font-size:11.5px;font-weight:600;cursor:pointer;">
                     Lihat Pengumuman
                 </button>
+            </div>
+            <div style="position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(148,163,184,0.14);">
+                <div id="slt-progress-bar" style="height:100%;width:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);transform-origin:left center;will-change:transform;"></div>
             </div>
         `;
 
@@ -840,6 +843,20 @@ function getZoneLabel(zonaId) {
             }
         };
 
+        const bar = document.getElementById('slt-progress-bar');
+        let barAnim = null;
+        if (bar && typeof bar.animate === 'function') {
+            barAnim = bar.animate(
+                [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }],
+                { duration: 7000, easing: 'linear', fill: 'forwards' }
+            );
+            barAnim.onfinish = () => dismiss();
+            toast.addEventListener('mouseenter', () => { try { barAnim.pause(); } catch (_) {} });
+            toast.addEventListener('mouseleave', () => { try { barAnim.play(); } catch (_) {} });
+        } else {
+            setTimeout(dismiss, 7000);
+        }
+
         document.getElementById('slt-close-btn')?.addEventListener('click', dismiss);
         document.getElementById('slt-open-ann-btn')?.addEventListener('click', () => {
             dismiss();
@@ -847,7 +864,6 @@ function getZoneLabel(zonaId) {
                 window.openAnnouncementInboxModal();
             }
         });
-        setTimeout(dismiss, 7000);
     }
 
     if (document.readyState === 'loading') {

@@ -671,3 +671,18 @@ body .swal2-container .swal2-popup.swal2-toast.swal2-show {
 body .swal2-container .swal2-popup.swal2-toast.swal2-hide {
     animation: unifiedToastSlideOut 0.24s cubic-bezier(0.4, 0, 1, 1) forwards !important;
 }
+
+.swal2-container .swal2-popup.swal2-toast {
+    overflow: hidden !important;
+}
+.swal2-container .swal2-popup.swal2-toast .swal2-timer-progress-bar-container {
+    height: 3px !important;
+    background: rgba(148, 163, 184, 0.14) !important;
+}
+.swal2-container .swal2-popup.swal2-toast .swal2-timer-progress-bar {
+    height: 3px !important;
+    background: #6366f1 !important;
+}
+.swal2-container .swal2-popup.swal2-toast.swal2-icon-success .swal2-timer-progress-bar { background: #10b981 !important; }
+.swal2-container .swal2-popup.swal2-toast.swal2-icon-error .swal2-timer-progress-bar { background: #ef4444 !important; }
+.swal2-container .swal2-popup.swal2-toast.swal2-icon-warning .swal2-timer-progress-bar { background: #f59e0b !important; }

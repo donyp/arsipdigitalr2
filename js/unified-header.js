@@ -164,6 +164,12 @@ function ensureUnifiedHeaderStyles() {
             }
             body .swal2-container .swal2-popup.swal2-toast.swal2-show { animation:unifiedToastSlideIn 0.3s cubic-bezier(0.16,1,0.3,1) forwards !important; }
             body .swal2-container .swal2-popup.swal2-toast.swal2-hide { animation:unifiedToastSlideOut 0.24s cubic-bezier(0.4,0,1,1) forwards !important; }
+            .swal2-container .swal2-popup.swal2-toast { overflow:hidden !important; }
+            .swal2-container .swal2-popup.swal2-toast .swal2-timer-progress-bar-container { height:3px !important; background:rgba(148,163,184,0.14) !important; }
+            .swal2-container .swal2-popup.swal2-toast .swal2-timer-progress-bar { height:3px !important; background:#6366f1 !important; }
+            .swal2-container .swal2-popup.swal2-toast.swal2-icon-success .swal2-timer-progress-bar { background:#10b981 !important; }
+            .swal2-container .swal2-popup.swal2-toast.swal2-icon-error .swal2-timer-progress-bar { background:#ef4444 !important; }
+            .swal2-container .swal2-popup.swal2-toast.swal2-icon-warning .swal2-timer-progress-bar { background:#f59e0b !important; }
         `;
         document.head.appendChild(st);
     }
@@ -1505,7 +1511,7 @@ async function openActiveSessionsModal() {
                         const j = await r.json();
                         if (!r.ok || !j.success) throw new Error(j.error || 'Gagal memutus sesi');
                         if (typeof Swal !== 'undefined') {
-                            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Sesi perangkat diputus', showConfirmButton: false, timer: 2200 });
+                            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Sesi perangkat diputus', showConfirmButton: false, timer: 2200, timerProgressBar: true });
                         }
                         await loadSessions();
                     } catch (err) {
@@ -1546,7 +1552,7 @@ async function openActiveSessionsModal() {
             const j = await r.json();
             if (!r.ok || !j.success) throw new Error(j.error || 'Gagal memutus sesi lain');
             if (typeof Swal !== 'undefined') {
-                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Semua sesi lain telah diputus', showConfirmButton: false, timer: 2400 });
+                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Semua sesi lain telah diputus', showConfirmButton: false, timer: 2400, timerProgressBar: true });
             }
             await loadSessions();
         } catch (err) {

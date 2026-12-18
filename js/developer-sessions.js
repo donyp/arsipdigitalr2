@@ -271,7 +271,8 @@
             icon,
             title,
             showConfirmButton: false,
-            timer: 2300
+            timer: 2300,
+            timerProgressBar: true
         });
     }
 
