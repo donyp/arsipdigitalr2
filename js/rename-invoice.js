@@ -244,6 +244,9 @@
         var pdf = null;
         try {
             var buf = await item.file.arrayBuffer();
+            if (!item.blob) {
+                item.blob = new Blob([buf], { type: 'application/pdf' });
+            }
             pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
             item.pageCount = pdf.numPages;
 
@@ -627,7 +630,7 @@
 
     function downloadOne(item) {
         if (!isReady(item)) return;
-        triggerDownload(item.file, validNumber(item).value + '.pdf');
+        triggerDownload(item.blob || item.file, validNumber(item).value + '.pdf');
     }
 
     async function downloadZip() {
@@ -638,7 +641,20 @@
         try {
             await loadScript(LIBS.jszip);
             var zip = new window.JSZip();
-            ready.forEach(function (it) { zip.file(validNumber(it).value + '.pdf', it.file); });
+            for (var i = 0; i < ready.length; i++) {
+                var it = ready[i];
+                var data = it.blob;
+                if (!data) {
+                    try {
+                        var ab = await it.file.arrayBuffer();
+                        data = new Blob([ab], { type: 'application/pdf' });
+                        it.blob = data;
+                    } catch (readErr) {
+                        throw new Error('File "' + it.file.name + '" tidak lagi tersedia di disk (' + readErr.message + '). Silakan pilih ulang file tersebut.');
+                    }
+                }
+                zip.file(validNumber(it).value + '.pdf', data);
+            }
             var blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
             var d = new Date();
             var p = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -676,9 +692,19 @@
         $('riStartBtn').addEventListener('click', startScan);
         $('riStopBtn').addEventListener('click', function () { state.cancel = true; notice('Menghentikan setelah file berjalan selesai…', 'info'); });
         $('riZipBtn').addEventListener('click', downloadZip);
+        function releaseItem(it) {
+            if (!it) return;
+            it.blob = null;
+            it.file = null;
+            it.preview = '';
+            it.result = null;
+        }
+
         $('riClearBtn').addEventListener('click', function () {
             if (state.running) return;
+            state.items.forEach(releaseItem);
             state.items = [];
+            input.value = '';
             updateProgress(0, 0);
             renderAll();
         });
@@ -700,6 +726,7 @@
             var act = btn.getAttribute('data-act');
 
             if (act === 'remove') {
+                releaseItem(item);
                 state.items = state.items.filter(function (it) { return it !== item; });
                 markDuplicates();
                 renderAll();
