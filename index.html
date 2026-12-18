@@ -1108,6 +1108,8 @@
                 if (!response.ok || !data.success) {
                     throw {
                         status: response.status,
+                        code: data.code,
+                        activeDevice: data.activeDevice,
                         message: data.error || 'Login gagal',
                         attempts: data.attempts,
                         maxAttempts: data.maxAttempts,
@@ -1194,7 +1196,34 @@
                 }
 
                 if (typeof Swal !== 'undefined') {
-                    if (err.status === 429 && lockedUntilMs > 0) {
+                    if (err.status === 409 && err.code === 'ACTIVE_SESSION_EXISTS') {
+                        const dev = err.activeDevice || {};
+                        const esc = (v) => String(v || '-').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                        let lastActText = '-';
+                        if (dev.lastActivity) {
+                            let s = String(dev.lastActivity).trim();
+                            if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(s)) s = s.replace(' ', 'T') + 'Z';
+                            const d = new Date(s);
+                            if (!Number.isNaN(d.getTime())) {
+                                lastActText = d.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' WIB';
+                            }
+                        }
+                        await Swal.fire({
+                            icon: 'warning',
+                            title: 'Akun Sedang Aktif di Perangkat Lain',
+                            html: `
+                                <p style="margin:0 0 12px;color:inherit;line-height:1.55;">Akun developer hanya dapat aktif di 1 perangkat pada saat yang sama. Silakan logout dari perangkat berikut terlebih dahulu:</p>
+                                <div style="text-align:left;background:rgba(15,23,42,0.08);border:1px solid rgba(148,163,184,0.28);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;">
+                                    <div><strong>Perangkat:</strong> ${esc(dev.browser)} · ${esc(dev.os)} (${esc(dev.deviceType)})</div>
+                                    <div><strong>IP Address:</strong> ${esc(dev.ipAddress)}</div>
+                                    <div><strong>Aktif Terakhir:</strong> ${esc(lastActText)}</div>
+                                </div>
+                            `,
+                            confirmButtonText: 'Baik',
+                            customClass: { popup: 'login-swal-error' },
+                            allowOutsideClick: false
+                        });
+                    } else if (err.status === 429 && lockedUntilMs > 0) {
                         let lockTimer = null;
                         const fmtRemain = (ms) => {
                             const sec = Math.max(0, Math.ceil(ms / 1000));

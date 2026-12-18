@@ -227,6 +227,49 @@ module.exports = function registerAuthEndpoints(app, supabase) {
 
             console.log(`[Auth] ✅ Password verified for user: ${username}`);
 
+            // Single-device lock untuk role developer: cegah login jika masih aktif/online di perangkat lain
+            if (isDeveloperOnly(users.role)) {
+                try {
+                    const { data: activeList } = await supabase
+                        .from('active_sessions')
+                        .select('session_id, ip_address, user_agent, last_activity')
+                        .eq('user_id', users.id)
+                        .eq('is_valid', true)
+                        .order('last_activity', { ascending: false })
+                        .limit(5);
+
+                    const nowMs = Date.now();
+                    const onlineSess = (activeList || []).find((s) => {
+                        if (!s.last_activity) return false;
+                        let str = String(s.last_activity).trim();
+                        if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(str)) {
+                            str = str.replace(' ', 'T') + 'Z';
+                        }
+                        const ts = new Date(str).getTime();
+                        return !Number.isNaN(ts) && (nowMs - ts <= 90 * 1000);
+                    });
+
+                    if (onlineSess) {
+                        const devInfo = parseUserAgentInfo(onlineSess.user_agent);
+                        await clearLoginAttempts(attemptKey);
+                        return res.status(409).json({
+                            success: false,
+                            code: 'ACTIVE_SESSION_EXISTS',
+                            error: 'Akun developer ini sedang aktif di perangkat lain. Hanya 1 perangkat yang diizinkan aktif bersamaan.',
+                            activeDevice: {
+                                browser: devInfo.browser,
+                                os: devInfo.os,
+                                deviceType: devInfo.deviceType,
+                                ipAddress: onlineSess.ip_address || 'Unknown',
+                                lastActivity: onlineSess.last_activity
+                            }
+                        });
+                    }
+                } catch (singleDevErr) {
+                    console.warn('[Auth] Single-device check warning:', singleDevErr.message);
+                }
+            }
+
             // TOKEN LOGIN HARIAN (2FA email) — gate setelah password valid
             const settings = await tokenAuth.getSettings(supabase);
             const scope = tokenAuth.scopeForUser(users);
