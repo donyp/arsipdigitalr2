@@ -32,20 +32,20 @@
         }
 
         :root {
-            --color-bg-primary: #f1f5f9;
+            --color-bg-primary: #f4f7fb;
             --color-bg-secondary: #e2e8f0;
             --color-text-primary: #0f172a;
             --color-text-secondary: #475569;
-            --color-border: rgba(15, 23, 42, 0.12);
-            --color-form-input-border: rgba(15, 23, 42, 0.14);
+            --color-border: rgba(30, 58, 138, 0.12);
+            --color-form-input-border: rgba(59, 130, 246, 0.22);
             --color-form-input-text: #0f172a;
             --color-form-placeholder: #94a3b8;
-            --color-form-bg: rgba(255, 255, 255, 0.65);
-            --glass-card-bg: rgba(255, 255, 255, 0.72);
-            --glass-card-border: rgba(255, 255, 255, 0.75);
-            --glass-card-shadow: 0 24px 60px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-            --glass-pill-bg: rgba(255, 255, 255, 0.62);
-            --glass-pill-border: rgba(15, 23, 42, 0.08);
+            --color-form-bg: rgba(255, 255, 255, 0.86);
+            --glass-card-bg: rgba(255, 255, 255, 0.78);
+            --glass-card-border: rgba(59, 130, 246, 0.16);
+            --glass-card-shadow: 0 24px 60px rgba(30, 58, 138, 0.11), 0 4px 16px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            --glass-pill-bg: rgba(255, 255, 255, 0.74);
+            --glass-pill-border: rgba(59, 130, 246, 0.16);
         }
 
         html[data-dark-mode="true"] {
@@ -97,10 +97,10 @@
             width: 100%;
             overflow: hidden;
             background:
-                radial-gradient(circle at 12% 18%, rgba(59, 130, 246, 0.28) 0%, transparent 42%),
-                radial-gradient(circle at 88% 82%, rgba(37, 99, 235, 0.22) 0%, transparent 44%),
-                radial-gradient(circle at 75% 18%, rgba(99, 102, 241, 0.16) 0%, transparent 38%),
-                linear-gradient(135deg, #ffffff 0%, #eff6ff 52%, #bfdbfe 100%);
+                radial-gradient(circle at 12% 18%, rgba(59, 130, 246, 0.16) 0%, transparent 45%),
+                radial-gradient(circle at 88% 82%, rgba(99, 102, 241, 0.14) 0%, transparent 46%),
+                radial-gradient(circle at 75% 18%, rgba(37, 99, 235, 0.10) 0%, transparent 40%),
+                linear-gradient(135deg, #f8fafc 0%, #eff6ff 52%, #dbeafe 100%);
             background-size: 135% 135%, 135% 135%, 135% 135%, 120% 120%;
             animation: loginBgDrift 20s ease-in-out infinite alternate;
             transition: background 0.35s ease;
@@ -264,6 +264,7 @@
             text-transform: uppercase;
             color: #2563eb;
             margin-bottom: 18px;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
         }
 
         html[data-dark-mode="true"] .brand-pill {
@@ -304,12 +305,18 @@
         }
 
         .feature-chip {
-            padding: 12px 14px;
-            border-radius: 14px;
+            padding: 13px 15px;
+            border-radius: 15px;
             background: var(--glass-pill-bg);
             border: 1px solid var(--glass-pill-border);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 8px 22px rgba(30, 58, 138, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        html[data-dark-mode="true"] .feature-chip {
+            box-shadow: none;
         }
 
         .feature-chip-title {
