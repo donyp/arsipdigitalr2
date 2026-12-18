@@ -59,8 +59,8 @@ function registerZonaEndpoints(app, supabase, createAuth) {
     // GET: Zona WhatsApp Group - Get all zona groups or specific zona
     app.get('/api/whatsapp/zona-groups', createAuth(), async (req, res) => {
         try {
-            // Admin only
-            if (req.user?.role !== 'super_admin' && req.user?.role !== 'admin_zona') {
+            // Admin/Developer atau admin_zona
+            if (!isAdminOrModerator(req.user?.role) && req.user?.role !== 'admin_zona') {
                 return res.status(403).json({ error: 'Admin access required' });
             }
 
@@ -100,14 +100,15 @@ function registerZonaEndpoints(app, supabase, createAuth) {
                 return res.status(400).json({ error: 'zona_id and group_id required' });
             }
 
-            // Validate group_id format
-            if (!group_id.includes('@g.us') && !group_id.match(/^\d+@g\.us$/)) {
+            // Validate group_id format (allow 120xxxxx@g.us or numeric 120xxxxx)
+            const cleanGid = String(group_id).trim();
+            if (!/^\d+(@g\.us)?$/.test(cleanGid)) {
                 return res.status(400).json({ 
                     error: 'Invalid group_id format. Expected: 120xxxxx@g.us or just 120xxxxx' 
                 });
             }
 
-            const formattedGroupId = group_id.includes('@g.us') ? group_id : `${group_id}@g.us`;
+            const formattedGroupId = cleanGid.endsWith('@g.us') ? cleanGid : `${cleanGid}@g.us`;
 
             // Upsert (update if exists, insert if not)
             const { data, error } = await supabase
@@ -141,8 +142,8 @@ function registerZonaEndpoints(app, supabase, createAuth) {
     // DELETE: Remove Zona WhatsApp Group
     app.delete('/api/whatsapp/zona-groups/:zona_id', createAuth(), async (req, res) => {
         try {
-            if (req.user?.role !== 'super_admin') {
-                return res.status(403).json({ error: 'Super admin only' });
+            if (!isAdminOrModerator(req.user?.role)) {
+                return res.status(403).json({ error: 'Admin/Developer only' });
             }
 
             const { zona_id } = req.params;
@@ -166,11 +167,15 @@ function registerZonaEndpoints(app, supabase, createAuth) {
     // POST: Send Message to Zona Group - Manual send with optional zona selection
     app.post('/api/whatsapp/send-to-zona', createAuth(), async (req, res) => {
         try {
+            const { zona_id, message, send_now = false } = req.body;
+            const canSend = isAdminOrModerator(req.user?.role) ||
+                (req.user?.role === 'admin_zona' && String(req.user?.zona_id) === String(zona_id));
+            if (!canSend) {
+                return res.status(403).json({ error: 'Tidak memiliki izin mengirim ke zona ini' });
+            }
             if (!waService?.isReady()) {
                 return res.status(503).json({ error: 'WhatsApp not connected' });
             }
-
-            const { zona_id, message, send_now = false } = req.body;
 
             if (!zona_id || !message) {
                 return res.status(400).json({ error: 'zona_id and message required' });

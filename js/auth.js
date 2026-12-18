@@ -790,7 +790,7 @@ function getZoneLabel(zonaId) {
         const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const toast = document.createElement('div');
         toast.id = 'security-login-toast';
-        toast.style.cssText = 'position:fixed;top:20px;right:20px;z-index:25000;width:360px;max-width:calc(100vw - 32px);border-radius:16px;padding:14px 16px 17px;overflow:hidden;background:#151b2e;border:1px solid rgba(245,158,11,0.38);box-shadow:0 20px 50px rgba(0,0,0,0.55);color:#f8fafc;font-family:Inter,"Segoe UI",sans-serif;display:flex;align-items:flex-start;gap:12px;will-change:opacity,transform;';
+        toast.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:25000;width:360px;max-width:calc(100vw - 32px);border-radius:16px;padding:14px 16px 17px;overflow:hidden;background:#151b2e;border:1px solid rgba(245,158,11,0.38);box-shadow:0 20px 50px rgba(0,0,0,0.55);color:#f8fafc;font-family:Inter,"Segoe UI",sans-serif;display:flex;align-items:flex-start;gap:12px;will-change:opacity,transform;';
 
         toast.innerHTML = `
             <div style="width:38px;height:38px;border-radius:11px;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.32);color:#fbbf24;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">

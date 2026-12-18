@@ -267,7 +267,7 @@
         if (typeof Swal === 'undefined') return;
         Swal.fire({
             toast: true,
-            position: 'top-end',
+            position: 'bottom-end',
             icon,
             title,
             showConfirmButton: false,

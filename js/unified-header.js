@@ -1511,7 +1511,7 @@ async function openActiveSessionsModal() {
                         const j = await r.json();
                         if (!r.ok || !j.success) throw new Error(j.error || 'Gagal memutus sesi');
                         if (typeof Swal !== 'undefined') {
-                            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Sesi perangkat diputus', showConfirmButton: false, timer: 2200, timerProgressBar: true });
+                            Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Sesi perangkat diputus', showConfirmButton: false, timer: 2200, timerProgressBar: true });
                         }
                         await loadSessions();
                     } catch (err) {
@@ -1552,7 +1552,7 @@ async function openActiveSessionsModal() {
             const j = await r.json();
             if (!r.ok || !j.success) throw new Error(j.error || 'Gagal memutus sesi lain');
             if (typeof Swal !== 'undefined') {
-                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Semua sesi lain telah diputus', showConfirmButton: false, timer: 2400, timerProgressBar: true });
+                Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Semua sesi lain telah diputus', showConfirmButton: false, timer: 2400, timerProgressBar: true });
             }
             await loadSessions();
         } catch (err) {

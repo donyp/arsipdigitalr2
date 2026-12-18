@@ -102,7 +102,7 @@ class AutoLogoutManager {
                 text: message,
                 icon: 'warning',
                 toast: true,
-                position: 'top-end',
+                position: 'bottom-end',
                 showConfirmButton: false,
                 timerProgressBar: true,
                 timer: 8000,

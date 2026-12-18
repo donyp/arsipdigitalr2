@@ -7,6 +7,7 @@
 
 const WAMessageQueue = require('./services/wa-message-queue');
 const { getWhatsAppService } = require('./services/whatsapp-baileys');
+const { isAdminOrModerator } = require('./role-utils');
 
 let waService = null;
 let waQueue = null;
@@ -29,9 +30,12 @@ async function initializeWhatsApp(options = {}) {
  * Register endpoints
  */
 function registerWhatsAppEndpoints(app, createAuth) {
-    // QR Code: Get current QR for scanning (NO AUTH - for setup page)
-    app.get('/api/whatsapp/qr', async (req, res) => {
+    // QR Code: Get current QR for scanning (Admin/Developer only)
+    app.get('/api/whatsapp/qr', createAuth(), async (req, res) => {
         try {
+            if (!isAdminOrModerator(req.user?.role)) {
+                return res.status(403).json({ error: 'Akses ditolak. Khusus Admin/Developer.', qr: null });
+            }
             if (!waService) {
                 return res.status(503).json({
                     error: 'WhatsApp service not initialized',
@@ -86,9 +90,12 @@ function registerWhatsAppEndpoints(app, createAuth) {
         }
     });
 
-    // Refresh QR: Force reconnect to generate new QR
-    app.post('/api/whatsapp/refresh-qr', async (req, res) => {
+    // Refresh QR: Force reconnect to generate new QR (Admin/Developer only)
+    app.post('/api/whatsapp/refresh-qr', createAuth(), async (req, res) => {
         try {
+            if (!isAdminOrModerator(req.user?.role)) {
+                return res.status(403).json({ error: 'Akses ditolak. Khusus Admin/Developer.' });
+            }
             if (!waService) {
                 return res.status(503).json({
                     error: 'WhatsApp service not initialized'
@@ -97,22 +104,14 @@ function registerWhatsAppEndpoints(app, createAuth) {
 
             // Disconnect current session
             await waService.disconnect();
-            
+
             // Re-initialize to generate new QR
-            setTimeout(async () => {
-                try {
-                    await waService.initialize();
-                    res.json({
-                        success: true,
-                        message: 'WhatsApp service reconnected - new QR should appear'
-                    });
-                } catch (err) {
-                    res.status(500).json({
-                        error: 'Failed to reconnect',
-                        details: err.message
-                    });
-                }
-            }, 500);
+            await new Promise((resolve) => setTimeout(resolve, 500));
+            await waService.initialize();
+            res.json({
+                success: true,
+                message: 'WhatsApp service reconnected - new QR should appear'
+            });
         } catch (error) {
             console.error('[WhatsApp Refresh] Error:', error.message);
             res.status(500).json({ error: error.message });
@@ -146,6 +145,9 @@ function registerWhatsAppEndpoints(app, createAuth) {
     // Send: Queue message to individual
     app.post('/api/whatsapp/send', createAuth(), async (req, res) => {
         try {
+            if (!isAdminOrModerator(req.user?.role)) {
+                return res.status(403).json({ error: 'Akses ditolak. Khusus Admin/Developer.' });
+            }
             if (!waService || !waService.isReady()) {
                 return res.status(503).json({ error: 'WhatsApp not connected' });
             }
@@ -185,6 +187,9 @@ function registerWhatsAppEndpoints(app, createAuth) {
     // Send Group: Queue message to group
     app.post('/api/whatsapp/send-group', createAuth(), async (req, res) => {
         try {
+            if (!isAdminOrModerator(req.user?.role)) {
+                return res.status(403).json({ error: 'Akses ditolak. Khusus Admin/Developer.' });
+            }
             if (!waService || !waService.isReady()) {
                 return res.status(503).json({ error: 'WhatsApp not connected' });
             }
@@ -256,9 +261,9 @@ function registerWhatsAppEndpoints(app, createAuth) {
                 return res.status(503).json({ error: 'WhatsApp not connected' });
             }
 
-            // Admin only
-            if (req.user?.role !== 'super_admin') {
-                return res.status(403).json({ error: 'Admin only' });
+            // Admin/Developer only
+            if (!isAdminOrModerator(req.user?.role)) {
+                return res.status(403).json({ error: 'Admin/Developer only' });
             }
 
             const { to } = req.body;
@@ -279,9 +284,12 @@ function registerWhatsAppEndpoints(app, createAuth) {
         }
     });
 
-    // Broadcast: Send to multiple numbers (with zone isolation)
+    // Broadcast: Send to multiple numbers (Admin/Developer only)
     app.post('/api/whatsapp/broadcast', createAuth(), async (req, res) => {
         try {
+            if (!isAdminOrModerator(req.user?.role)) {
+                return res.status(403).json({ error: 'Akses ditolak. Khusus Admin/Developer.' });
+            }
             if (!waService || !waService.isReady()) {
                 return res.status(503).json({ error: 'WhatsApp not connected' });
             }
@@ -334,11 +342,11 @@ function registerWhatsAppEndpoints(app, createAuth) {
         }
     });
 
-    // Clear failed: Admin only
+    // Clear failed: Admin/Developer only
     app.post('/api/whatsapp/clear-failed', createAuth(), async (req, res) => {
         try {
-            if (req.user?.role !== 'super_admin') {
-                return res.status(403).json({ error: 'Admin only' });
+            if (!isAdminOrModerator(req.user?.role)) {
+                return res.status(403).json({ error: 'Admin/Developer only' });
             }
 
             if (!waQueue) {
