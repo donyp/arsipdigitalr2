@@ -1532,10 +1532,30 @@ async function openAnnouncementInboxModal() {
 
     overlay = document.createElement('div');
     overlay.id = 'announcement-inbox-modal-overlay';
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:10046;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,20,0.68);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:1040;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,20,0.78);';
 
     overlay.innerHTML = `
-        <div style="width:100%;max-width:560px;max-height:84vh;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--ds-surface-card,rgba(24,28,40,0.96));border:1px solid rgba(148,163,184,0.2);box-shadow:0 24px 60px rgba(0,0,0,0.55);color:#f8fafc;font-family:inherit;">
+        <style>
+            #aim-body {
+                padding:16px 20px; overflow-y:auto; flex:1;
+                overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+                transform:translateZ(0);
+            }
+            #aim-body::-webkit-scrollbar { width:6px; }
+            #aim-body::-webkit-scrollbar-track { background:transparent; }
+            #aim-body::-webkit-scrollbar-thumb { background:rgba(148,163,184,0.28); border-radius:999px; }
+            #aim-clear-all-btn {
+                display:none; align-items:center; gap:6px;
+                background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.35);
+                color:#fca5a5; padding:7px 12px; border-radius:10px;
+                font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap;
+                transition:background 0.15s ease, border-color 0.15s ease;
+            }
+            #aim-clear-all-btn:hover { background:rgba(239,68,68,0.24); border-color:rgba(239,68,68,0.55); }
+            .aim-item { contain:layout style; }
+            .aim-delete-btn:hover { background:rgba(239,68,68,0.22) !important; color:#fca5a5 !important; border-color:rgba(239,68,68,0.4) !important; }
+        </style>
+        <div style="width:100%;max-width:560px;max-height:84vh;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--ds-surface-card,rgba(20,24,36,0.98));border:1px solid rgba(148,163,184,0.2);box-shadow:0 24px 60px rgba(0,0,0,0.6);color:#f8fafc;font-family:inherit;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;border-bottom:1px solid rgba(148,163,184,0.14);">
                 <div>
                     <div style="font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px;">
@@ -1545,13 +1565,14 @@ async function openAnnouncementInboxModal() {
                     <div style="font-size:12.5px;color:#94a3b8;margin-top:2px;">Klik pesan untuk membaca detail lengkap</div>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;">
-                    <button type="button" id="aim-clear-all-btn" style="display:none;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.35);color:#fca5a5;padding:6px 11px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;">
-                        <i class="fas fa-trash-alt"></i> Hapus Semua
+                    <button type="button" id="aim-clear-all-btn">
+                        <i class="fas fa-trash-alt"></i>
+                        <span>Hapus Semua</span>
                     </button>
                     <button type="button" id="aim-close-btn" style="background:rgba(255,255,255,0.08);border:none;color:#cbd5e1;width:32px;height:32px;border-radius:10px;cursor:pointer;font-size:16px;">&times;</button>
                 </div>
             </div>
-            <div id="aim-body" style="padding:16px 22px;overflow-y:auto;flex:1;">
+            <div id="aim-body">
                 <div style="text-align:center;padding:28px 0;color:#94a3b8;">
                     <i class="fas fa-spinner fa-spin" style="font-size:20px;margin-bottom:8px;"></i>
                     <div>Memuat pengumuman...</div>
@@ -1573,7 +1594,7 @@ async function openAnnouncementInboxModal() {
 
         dOverlay = document.createElement('div');
         dOverlay.id = 'announcement-detail-modal-overlay';
-        dOverlay.style.cssText = 'position:fixed;inset:0;z-index:10055;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,20,0.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);';
+        dOverlay.style.cssText = 'position:fixed;inset:0;z-index:1050;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,20,0.74);';
 
         const typeBadge = escapeSessionHtml(item.announcement_type || 'Informasi');
         const isWarn = ['peringatan', 'penting'].includes(String(item.announcement_type || '').toLowerCase());
@@ -1604,10 +1625,108 @@ async function openAnnouncementInboxModal() {
         document.getElementById('adm-ok-btn')?.addEventListener('click', closeDetail);
     }
 
-    async function loadAnnouncements() {
+    function renderAnnouncementItems(items) {
         const body = document.getElementById('aim-body');
         const clearAllBtn = document.getElementById('aim-clear-all-btn');
+        if (!body) return;
+
+        if (clearAllBtn) {
+            clearAllBtn.style.display = items.length > 0 ? 'inline-flex' : 'none';
+        }
+
+        if (items.length === 0) {
+            body.innerHTML = '<div style="text-align:center;padding:32px;color:#94a3b8;">Belum ada pengumuman untuk Anda.</div>';
+            return;
+        }
+
+        body.innerHTML = items.map((item, idx) => {
+            const isRead = item.current_user_read === true;
+            const typeBadge = escapeSessionHtml(item.announcement_type || 'Informasi');
+            const isWarn = ['peringatan', 'penting'].includes(String(item.announcement_type || '').toLowerCase());
+            const firstLine = String(item.content || '').split(/\r?\n/).find(l => l.trim()) || '';
+            const spoiler = firstLine.length > 90 ? firstLine.slice(0, 90) + '...' : firstLine;
+
+            return `
+                <div class="aim-item" data-idx="${idx}" data-id="${escapeSessionHtml(item.id)}" style="position:relative;padding:13px 15px;margin-bottom:10px;border-radius:14px;cursor:pointer;background:${isRead ? 'rgba(15,23,42,0.34)' : 'rgba(99,102,241,0.16)'};border:1px solid ${isRead ? 'rgba(148,163,184,0.12)' : 'rgba(129,140,248,0.45)'};border-left:3px solid ${isRead ? 'rgba(148,163,184,0.28)' : '#6366f1'};opacity:${isRead ? '0.78' : '1'};">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                            <span style="font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:${isWarn ? 'rgba(245,158,11,0.18)' : 'rgba(99,102,241,0.18)'};color:${isWarn ? '#fbbf24' : '#a5b4fc'};">${typeBadge}</span>
+                            <span class="aim-read-badge" style="font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:${isRead ? 'rgba(148,163,184,0.14)' : 'rgba(59,130,246,0.22)'};color:${isRead ? '#94a3b8' : '#60a5fa'};">
+                                ${isRead ? 'Sudah Dibaca' : '• Belum Dibaca'}
+                            </span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                            <span style="font-size:11px;color:#94a3b8;">${escapeSessionHtml(formatSessionWibTime(item.created_at))}</span>
+                            <button type="button" class="aim-delete-btn" data-id="${escapeSessionHtml(item.id)}" title="Hapus pesan" style="background:rgba(255,255,255,0.06);border:1px solid rgba(148,163,184,0.18);color:#94a3b8;width:24px;height:24px;border-radius:7px;cursor:pointer;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;">&times;</button>
+                        </div>
+                    </div>
+                    <div class="aim-title" style="font-weight:${isRead ? '500' : '700'};font-size:13.5px;color:${isRead ? '#cbd5e1' : '#f8fafc'};margin-bottom:3px;">${escapeSessionHtml(item.title)}</div>
+                    <div style="font-size:12px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeSessionHtml(spoiler)}</div>
+                </div>
+            `;
+        }).join('');
+
+        body.querySelectorAll('.aim-item').forEach((el) => {
+            el.addEventListener('click', () => {
+                const idx = Number(el.getAttribute('data-idx'));
+                const item = items[idx];
+                if (!item) return;
+
+                openAnnouncementDetailPopup(item);
+
+                if (!item.current_user_read) {
+                    item.current_user_read = true;
+                    el.style.background = 'rgba(15,23,42,0.34)';
+                    el.style.borderColor = 'rgba(148,163,184,0.12)';
+                    el.style.borderLeftColor = 'rgba(148,163,184,0.28)';
+                    el.style.opacity = '0.78';
+                    const titleEl = el.querySelector('.aim-title');
+                    if (titleEl) {
+                        titleEl.style.fontWeight = '500';
+                        titleEl.style.color = '#cbd5e1';
+                    }
+                    const badgeEl = el.querySelector('.aim-read-badge');
+                    if (badgeEl) {
+                        badgeEl.textContent = 'Sudah Dibaca';
+                        badgeEl.style.background = 'rgba(148,163,184,0.14)';
+                        badgeEl.style.color = '#94a3b8';
+                    }
+                    fetch(`/api/announcements/${encodeURIComponent(item.id)}`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    }).then(() => window.dispatchEvent(new CustomEvent('announcement-updated'))).catch(() => {});
+                }
+            });
+        });
+
+        body.querySelectorAll('.aim-delete-btn').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = btn.getAttribute('data-id');
+                if (!id) return;
+                const card = btn.closest('.aim-item');
+                if (card) card.remove();
+                const nextItems = (window.__cachedAnnouncements || items).filter(it => String(it.id) !== String(id));
+                window.__cachedAnnouncements = nextItems;
+                if (nextItems.length === 0) {
+                    renderAnnouncementItems([]);
+                } else if (clearAllBtn) {
+                    clearAllBtn.style.display = 'inline-flex';
+                }
+                fetch(`/api/announcements/inbox/${encodeURIComponent(id)}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                }).then(() => window.dispatchEvent(new CustomEvent('announcement-updated'))).catch(() => {});
+            });
+        });
+    }
+
+    async function loadAnnouncements() {
+        const body = document.getElementById('aim-body');
         if (!body || !token) return;
+
+        if (Array.isArray(window.__cachedAnnouncements)) {
+            renderAnnouncementItems(window.__cachedAnnouncements);
+        }
 
         try {
             const res = await fetch('/api/announcements', {
@@ -1617,100 +1736,12 @@ async function openAnnouncementInboxModal() {
             const data = await res.json();
             const items = Array.isArray(data.announcements) ? data.announcements : (Array.isArray(data) ? data : []);
             if (!res.ok) throw new Error(data.error || 'Gagal memuat pengumuman');
-
-            if (clearAllBtn) {
-                clearAllBtn.style.display = items.length > 0 ? 'inline-flex' : 'none';
-            }
-
-            if (items.length === 0) {
-                body.innerHTML = '<div style="text-align:center;padding:32px;color:#94a3b8;">Belum ada pengumuman untuk Anda.</div>';
-                return;
-            }
-
-            body.innerHTML = items.map((item, idx) => {
-                const isRead = item.current_user_read === true;
-                const typeBadge = escapeSessionHtml(item.announcement_type || 'Informasi');
-                const isWarn = ['peringatan', 'penting'].includes(String(item.announcement_type || '').toLowerCase());
-                const firstLine = String(item.content || '').split(/\r?\n/).find(l => l.trim()) || '';
-                const spoiler = firstLine.length > 90 ? firstLine.slice(0, 90) + '...' : firstLine;
-
-                return `
-                    <div class="aim-item" data-idx="${idx}" data-id="${escapeSessionHtml(item.id)}" style="position:relative;padding:13px 15px;margin-bottom:10px;border-radius:14px;cursor:pointer;background:${isRead ? 'rgba(15,23,42,0.34)' : 'rgba(99,102,241,0.16)'};border:1px solid ${isRead ? 'rgba(148,163,184,0.12)' : 'rgba(129,140,248,0.45)'};border-left:3px solid ${isRead ? 'rgba(148,163,184,0.28)' : '#6366f1'};opacity:${isRead ? '0.78' : '1'};transition:background 0.16s ease,opacity 0.16s ease;">
-                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-                            <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
-                                <span style="font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:${isWarn ? 'rgba(245,158,11,0.18)' : 'rgba(99,102,241,0.18)'};color:${isWarn ? '#fbbf24' : '#a5b4fc'};">${typeBadge}</span>
-                                <span class="aim-read-badge" style="font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:${isRead ? 'rgba(148,163,184,0.14)' : 'rgba(59,130,246,0.22)'};color:${isRead ? '#94a3b8' : '#60a5fa'};">
-                                    ${isRead ? 'Sudah Dibaca' : '• Belum Dibaca'}
-                                </span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-                                <span style="font-size:11px;color:#94a3b8;">${escapeSessionHtml(formatSessionWibTime(item.created_at))}</span>
-                                <button type="button" class="aim-delete-btn" data-id="${escapeSessionHtml(item.id)}" title="Hapus pesan" style="background:rgba(255,255,255,0.06);border:1px solid rgba(148,163,184,0.18);color:#94a3b8;width:24px;height:24px;border-radius:7px;cursor:pointer;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;">&times;</button>
-                            </div>
-                        </div>
-                        <div class="aim-title" style="font-weight:${isRead ? '500' : '700'};font-size:13.5px;color:${isRead ? '#cbd5e1' : '#f8fafc'};margin-bottom:3px;">${escapeSessionHtml(item.title)}</div>
-                        <div style="font-size:12px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeSessionHtml(spoiler)}</div>
-                    </div>
-                `;
-            }).join('');
-
-            body.querySelectorAll('.aim-item').forEach((el) => {
-                el.addEventListener('click', async () => {
-                    const idx = Number(el.getAttribute('data-idx'));
-                    const item = items[idx];
-                    if (!item) return;
-
-                    openAnnouncementDetailPopup(item);
-
-                    if (!item.current_user_read) {
-                        item.current_user_read = true;
-                        el.style.background = 'rgba(15,23,42,0.34)';
-                        el.style.borderColor = 'rgba(148,163,184,0.12)';
-                        el.style.borderLeftColor = 'rgba(148,163,184,0.28)';
-                        el.style.opacity = '0.78';
-                        const titleEl = el.querySelector('.aim-title');
-                        if (titleEl) {
-                            titleEl.style.fontWeight = '500';
-                            titleEl.style.color = '#cbd5e1';
-                        }
-                        const badgeEl = el.querySelector('.aim-read-badge');
-                        if (badgeEl) {
-                            badgeEl.textContent = 'Sudah Dibaca';
-                            badgeEl.style.background = 'rgba(148,163,184,0.14)';
-                            badgeEl.style.color = '#94a3b8';
-                        }
-                        try {
-                            await fetch(`/api/announcements/${encodeURIComponent(item.id)}`, {
-                                headers: { 'Authorization': `Bearer ${token}` }
-                            });
-                            window.dispatchEvent(new CustomEvent('announcement-updated'));
-                        } catch (_) {}
-                    }
-                });
-            });
-
-            body.querySelectorAll('.aim-delete-btn').forEach((btn) => {
-                btn.addEventListener('click', async (e) => {
-                    e.stopPropagation();
-                    const id = btn.getAttribute('data-id');
-                    if (!id) return;
-                    btn.disabled = true;
-                    try {
-                        const r = await fetch(`/api/announcements/inbox/${encodeURIComponent(id)}`, {
-                            method: 'DELETE',
-                            headers: { 'Authorization': `Bearer ${token}` }
-                        });
-                        if (r.ok) {
-                            window.dispatchEvent(new CustomEvent('announcement-updated'));
-                            await loadAnnouncements();
-                        }
-                    } catch (_) {
-                        btn.disabled = false;
-                    }
-                });
-            });
+            window.__cachedAnnouncements = items;
+            renderAnnouncementItems(items);
         } catch (err) {
-            body.innerHTML = `<div style="text-align:center;padding:24px;color:#fca5a5;">${escapeSessionHtml(err.message)}</div>`;
+            if (!Array.isArray(window.__cachedAnnouncements)) {
+                body.innerHTML = `<div style="text-align:center;padding:24px;color:#fca5a5;">${escapeSessionHtml(err.message)}</div>`;
+            }
         }
     }
 
@@ -1725,20 +1756,20 @@ async function openAnnouncementInboxModal() {
                 showCancelButton: true,
                 confirmButtonText: 'Ya, Hapus Semua',
                 cancelButtonText: 'Batal',
-                confirmButtonColor: '#ef4444'
+                confirmButtonColor: '#ef4444',
+                didOpen: () => {
+                    const c = Swal.getContainer();
+                    if (c) c.style.zIndex = '20000';
+                }
             });
             if (!ok.isConfirmed) return;
         }
-        try {
-            const r = await fetch('/api/announcements/inbox', {
-                method: 'DELETE',
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
-            if (r.ok) {
-                window.dispatchEvent(new CustomEvent('announcement-updated'));
-                await loadAnnouncements();
-            }
-        } catch (_) {}
+        window.__cachedAnnouncements = [];
+        renderAnnouncementItems([]);
+        fetch('/api/announcements/inbox', {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+        }).then(() => window.dispatchEvent(new CustomEvent('announcement-updated'))).catch(() => {});
     });
 
     await loadAnnouncements();
