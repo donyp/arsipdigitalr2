@@ -135,7 +135,7 @@ function ensureUnifiedHeaderStyles() {
 
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/css/unified-header.css?v=20261218_01';
+    link.href = '/css/unified-header.css?v=20261218_02';
     link.setAttribute('data-unified-header-style', 'true');
     document.head.appendChild(link);
 }
