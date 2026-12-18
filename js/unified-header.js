@@ -133,6 +133,31 @@ function ensureUnifiedHeaderStyles() {
 
     if (sudahAda) return;
 
+    if (!document.getElementById('unified-swal-toast-style')) {
+        const st = document.createElement('style');
+        st.id = 'unified-swal-toast-style';
+        st.textContent = `
+            .swal2-container .swal2-popup.swal2-toast {
+                border-radius:16px !important; padding:12px 16px !important;
+                background:#ffffff !important; color:#0f172a !important;
+                border:1px solid rgba(59,130,246,0.18) !important;
+                box-shadow:0 18px 42px rgba(15,23,42,0.14) !important;
+                font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif !important;
+            }
+            html[data-dark-mode="true"] .swal2-container .swal2-popup.swal2-toast {
+                background:#151b2e !important; color:#f8fafc !important;
+                border-color:rgba(148,163,184,0.22) !important;
+                box-shadow:0 20px 50px rgba(0,0,0,0.55) !important;
+            }
+            .swal2-container .swal2-popup.swal2-toast .swal2-title { font-size:13.5px !important; font-weight:600 !important; color:inherit !important; }
+            .swal2-container .swal2-popup.swal2-toast.swal2-icon-success { border-left:3px solid #10b981 !important; }
+            .swal2-container .swal2-popup.swal2-toast.swal2-icon-error { border-left:3px solid #ef4444 !important; }
+            .swal2-container .swal2-popup.swal2-toast.swal2-icon-warning { border-left:3px solid #f59e0b !important; }
+            .swal2-container .swal2-popup.swal2-toast.swal2-icon-info { border-left:3px solid #6366f1 !important; }
+        `;
+        document.head.appendChild(st);
+    }
+
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = '/css/unified-header.css?v=20261218_03';
@@ -1470,7 +1495,7 @@ async function openActiveSessionsModal() {
                         const j = await r.json();
                         if (!r.ok || !j.success) throw new Error(j.error || 'Gagal memutus sesi');
                         if (typeof Swal !== 'undefined') {
-                            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Sesi perangkat diputus', showConfirmButton: false, timer: 2200, background: '#111827', color: '#f8fafc' });
+                            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Sesi perangkat diputus', showConfirmButton: false, timer: 2200 });
                         }
                         await loadSessions();
                     } catch (err) {
@@ -1511,7 +1536,7 @@ async function openActiveSessionsModal() {
             const j = await r.json();
             if (!r.ok || !j.success) throw new Error(j.error || 'Gagal memutus sesi lain');
             if (typeof Swal !== 'undefined') {
-                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Semua sesi lain telah diputus', showConfirmButton: false, timer: 2400, background: '#111827', color: '#f8fafc' });
+                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Semua sesi lain telah diputus', showConfirmButton: false, timer: 2400 });
             }
             await loadSessions();
         } catch (err) {

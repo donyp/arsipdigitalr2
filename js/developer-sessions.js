@@ -271,9 +271,7 @@
             icon,
             title,
             showConfirmButton: false,
-            timer: 2300,
-            background: '#111827',
-            color: '#f8fafc'
+            timer: 2300
         });
     }
 
