@@ -1563,6 +1563,9 @@ if (!process.env.JWT_SECRET) {
     console.error('[FATAL] Generate dengan: node -e "console.log(require(\'crypto\').randomBytes(64).toString(\'hex\'))"');
     process.exit(1); // Hentikan server, jangan jalankan tanpa secret yang aman
 }
+
+// Throttle in-memory untuk update last_activity pada authenticateToken (tiap 15 detik per jti)
+const sessionTouchCache = new Map();
 const JWT_SECRET = process.env.JWT_SECRET;
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '8h';
 
@@ -1655,6 +1658,16 @@ function authenticateToken(req, res, next) {
                         error: 'Sesi Anda telah diputus. Silakan login kembali.',
                         reason: 'session_revoked'
                     });
+                }
+                const nowTouch = Date.now();
+                if (nowTouch - (sessionTouchCache.get(decoded.jti) || 0) > 15000) {
+                    sessionTouchCache.set(decoded.jti, nowTouch);
+                    supabase
+                        .from('active_sessions')
+                        .update({ last_activity: new Date(nowTouch).toISOString() })
+                        .eq('session_id', decoded.jti)
+                        .then(() => {})
+                        .catch(() => {});
                 }
             }
 
@@ -2616,7 +2629,8 @@ app.get('/api/developer/sessions', authenticateToken, requireDeveloperRole, asyn
             roleSet.add(role);
 
             const lastActMs = parseTs(s.last_activity);
-            const isOnline = Boolean(s.is_valid && lastActMs > 0 && (nowMs - lastActMs <= 90 * 1000));
+            const isCurrent = Boolean(currentJti && s.session_id === currentJti);
+            const isOnline = Boolean(s.is_valid && (isCurrent || (lastActMs > 0 && (nowMs - lastActMs <= 90 * 1000))));
             const isNewDevice = newDeviceIds.has(s.session_id);
             if (isOnline) {
                 totalActive++;

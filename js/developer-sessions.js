@@ -362,6 +362,7 @@
     }
 
     window.initDeveloperSessionsPage = function () {
+        activeTab = 'active';
         const role = getCurrentUserRole();
         if (role !== 'developer' && role !== 'moderator') {
             if (typeof Swal !== 'undefined') {
