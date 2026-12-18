@@ -2566,7 +2566,7 @@ function requireDeveloperRole(req, res, next) {
 // GET /api/developer/sessions - List all sessions across all users & roles
 app.get('/api/developer/sessions', authenticateToken, requireDeveloperRole, async (req, res) => {
     try {
-        const statusFilter = String(req.query.status || 'active').toLowerCase();
+        const statusFilter = String(req.query.status || 'all').toLowerCase();
         const currentJti = req.user.jti || null;
 
         let sessQuery = supabase

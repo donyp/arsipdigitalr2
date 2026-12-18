@@ -116,9 +116,10 @@
         const roleFilter = document.getElementById('dsRoleFilter')?.value || 'all';
         const deviceFilter = document.getElementById('dsDeviceFilter')?.value || 'all';
 
+        const currentTab = document.querySelector('.ds-tab-btn.active')?.getAttribute('data-tab') || activeTab || 'active';
         const filtered = allSessions.filter((s) => {
-            if (activeTab === 'active' && !s.is_online) return false;
-            if (activeTab === 'history' && s.is_online) return false;
+            if (currentTab === 'active' && !s.is_online) return false;
+            if (currentTab === 'history' && s.is_online) return false;
             if (roleFilter !== 'all' && s.user_role !== roleFilter) return false;
             if (deviceFilter !== 'all' && s.device_type !== deviceFilter) return false;
             if (q) {
