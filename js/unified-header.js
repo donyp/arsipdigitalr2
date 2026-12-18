@@ -1525,3 +1525,97 @@ async function openActiveSessionsModal() {
 }
 
 window.openActiveSessionsModal = openActiveSessionsModal;
+
+async function openAnnouncementInboxModal() {
+    let overlay = document.getElementById('announcement-inbox-modal-overlay');
+    if (overlay) overlay.remove();
+
+    overlay = document.createElement('div');
+    overlay.id = 'announcement-inbox-modal-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:10046;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,20,0.68);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);';
+
+    overlay.innerHTML = `
+        <div style="width:100%;max-width:560px;max-height:84vh;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--ds-surface-card,rgba(24,28,40,0.96));border:1px solid rgba(148,163,184,0.2);box-shadow:0 24px 60px rgba(0,0,0,0.55);color:#f8fafc;font-family:inherit;">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid rgba(148,163,184,0.14);">
+                <div>
+                    <div style="font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px;">
+                        <i class="fas fa-bell" style="color:#818cf8;"></i>
+                        <span>Pengumuman</span>
+                    </div>
+                    <div style="font-size:12.5px;color:#94a3b8;margin-top:2px;">Pemberitahuan sistem &amp; peringatan keamanan akun Anda</div>
+                </div>
+                <button type="button" id="aim-close-btn" style="background:rgba(255,255,255,0.08);border:none;color:#cbd5e1;width:32px;height:32px;border-radius:10px;cursor:pointer;font-size:16px;">&times;</button>
+            </div>
+            <div id="aim-body" style="padding:16px 22px;overflow-y:auto;flex:1;">
+                <div style="text-align:center;padding:28px 0;color:#94a3b8;">
+                    <i class="fas fa-spinner fa-spin" style="font-size:20px;margin-bottom:8px;"></i>
+                    <div>Memuat pengumuman...</div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+    const close = () => overlay.remove();
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+    document.getElementById('aim-close-btn')?.addEventListener('click', close);
+
+    const body = document.getElementById('aim-body');
+    const token = localStorage.getItem('jwt_token') || localStorage.getItem('token');
+    if (!body || !token) return;
+
+    try {
+        const res = await fetch('/api/announcements', {
+            cache: 'no-store',
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        const items = Array.isArray(data.announcements) ? data.announcements : (Array.isArray(data) ? data : []);
+        if (!res.ok) throw new Error(data.error || 'Gagal memuat pengumuman');
+
+        if (items.length === 0) {
+            body.innerHTML = '<div style="text-align:center;padding:32px;color:#94a3b8;">Belum ada pengumuman untuk Anda.</div>';
+            return;
+        }
+
+        body.innerHTML = items.map((item) => {
+            const isUnread = item.is_read === false || (Array.isArray(item.announcement_reads) && item.announcement_reads[0]?.is_read === false);
+            const typeBadge = escapeSessionHtml(item.announcement_type || 'Informasi');
+            const isWarn = String(item.announcement_type || '').toLowerCase() === 'peringatan' || String(item.announcement_type || '').toLowerCase() === 'penting';
+            return `
+                <div class="aim-item" data-id="${escapeSessionHtml(item.id)}" style="padding:14px 16px;margin-bottom:10px;border-radius:14px;cursor:pointer;background:${isUnread ? 'rgba(99,102,241,0.14)' : 'rgba(15,23,42,0.5)'};border:1px solid ${isUnread ? 'rgba(129,140,248,0.45)' : 'rgba(148,163,184,0.15)'};">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:${isWarn ? 'rgba(245,158,11,0.18)' : 'rgba(99,102,241,0.18)'};color:${isWarn ? '#fbbf24' : '#a5b4fc'};">${typeBadge}</span>
+                            ${isUnread ? '<span class="aim-unread-dot" style="font-size:10.5px;font-weight:700;color:#60a5fa;">• Baru</span>' : ''}
+                        </div>
+                        <span style="font-size:11.5px;color:#94a3b8;">${escapeSessionHtml(formatSessionWibTime(item.created_at))}</span>
+                    </div>
+                    <div style="font-weight:700;font-size:14px;color:#f8fafc;margin-bottom:4px;">${escapeSessionHtml(item.title)}</div>
+                    <div style="font-size:12.5px;color:#cbd5e1;white-space:pre-line;line-height:1.55;">${escapeSessionHtml(item.content)}</div>
+                </div>
+            `;
+        }).join('');
+
+        body.querySelectorAll('.aim-item').forEach((el) => {
+            el.addEventListener('click', async () => {
+                const id = el.getAttribute('data-id');
+                if (!id) return;
+                el.style.background = 'rgba(15,23,42,0.5)';
+                el.style.borderColor = 'rgba(148,163,184,0.15)';
+                const dot = el.querySelector('.aim-unread-dot');
+                if (dot) dot.remove();
+                try {
+                    await fetch(`/api/announcements/${encodeURIComponent(id)}`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    window.dispatchEvent(new CustomEvent('announcement-updated'));
+                } catch (_) {}
+            });
+        });
+    } catch (err) {
+        body.innerHTML = `<div style="text-align:center;padding:24px;color:#fca5a5;">${escapeSessionHtml(err.message)}</div>`;
+    }
+}
+
+window.openAnnouncementInboxModal = openAnnouncementInboxModal;

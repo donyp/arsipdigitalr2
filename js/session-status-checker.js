@@ -9,7 +9,7 @@
 (function() {
     'use strict';
 
-    const SESSION_CHECK_INTERVAL = 20 * 1000; // Check every 20 seconds for responsive forced-logout detection
+    const SESSION_CHECK_INTERVAL = 15 * 1000; // Check every 15 seconds for responsive forced-logout & fresh heartbeat
     const FAST_CHECK_INTERVAL = 5 * 1000; // Fast: Check every 5 seconds (untuk instant logout detection)
     const FAST_CHECK_DURATION = 15 * 1000; // Duration to use fast polling (15 seconds)
     let sessionCheckInterval = null;

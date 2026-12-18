@@ -227,47 +227,110 @@ module.exports = function registerAuthEndpoints(app, supabase) {
 
             console.log(`[Auth] ✅ Password verified for user: ${username}`);
 
-            // Single-device lock untuk role developer: cegah login jika masih aktif/online di perangkat lain
-            if (isDeveloperOnly(users.role)) {
-                try {
-                    const { data: activeList } = await supabase
-                        .from('active_sessions')
-                        .select('session_id, ip_address, user_agent, last_activity')
-                        .eq('user_id', users.id)
-                        .eq('is_valid', true)
-                        .order('last_activity', { ascending: false })
-                        .limit(5);
+            // Single-device lock untuk semua user & role: cegah login jika masih aktif/online di perangkat lain
+            try {
+                const { data: activeList } = await supabase
+                    .from('active_sessions')
+                    .select('session_id, ip_address, user_agent, last_activity')
+                    .eq('user_id', users.id)
+                    .eq('is_valid', true)
+                    .order('last_activity', { ascending: false })
+                    .limit(5);
 
-                    const nowMs = Date.now();
-                    const onlineSess = (activeList || []).find((s) => {
-                        if (!s.last_activity) return false;
-                        let str = String(s.last_activity).trim();
-                        if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(str)) {
-                            str = str.replace(' ', 'T') + 'Z';
-                        }
-                        const ts = new Date(str).getTime();
-                        return !Number.isNaN(ts) && (nowMs - ts <= 90 * 1000);
-                    });
-
-                    if (onlineSess) {
-                        const devInfo = parseUserAgentInfo(onlineSess.user_agent);
-                        await clearLoginAttempts(attemptKey);
-                        return res.status(409).json({
-                            success: false,
-                            code: 'ACTIVE_SESSION_EXISTS',
-                            error: 'Akun developer ini sedang aktif di perangkat lain. Hanya 1 perangkat yang diizinkan aktif bersamaan.',
-                            activeDevice: {
-                                browser: devInfo.browser,
-                                os: devInfo.os,
-                                deviceType: devInfo.deviceType,
-                                ipAddress: onlineSess.ip_address || 'Unknown',
-                                lastActivity: onlineSess.last_activity
-                            }
-                        });
+                const nowMs = Date.now();
+                const onlineSess = (activeList || []).find((s) => {
+                    if (!s.last_activity) return false;
+                    let str = String(s.last_activity).trim();
+                    if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(str)) {
+                        str = str.replace(' ', 'T') + 'Z';
                     }
-                } catch (singleDevErr) {
-                    console.warn('[Auth] Single-device check warning:', singleDevErr.message);
+                    const ts = new Date(str).getTime();
+                    return !Number.isNaN(ts) && (nowMs - ts <= 90 * 1000);
+                });
+
+                if (onlineSess) {
+                    const devInfo = parseUserAgentInfo(onlineSess.user_agent);
+                    const attemptDev = parseUserAgentInfo(req.headers['user-agent'] || '');
+                    const attemptIp = extractClientIpFromReq(req);
+                    const cfCity = req.headers['cf-ipcity'];
+                    const cfRegion = req.headers['cf-region'];
+                    const cfCountry = req.headers['cf-ipcountry'];
+                    const locParts = [cfCity, cfRegion, cfCountry].filter(Boolean);
+                    const attemptLocation = locParts.length > 0
+                        ? `${locParts.join(', ')} (IP: ${attemptIp})`
+                        : `IP: ${attemptIp}`;
+                    const attemptTimeWib = new Date().toLocaleString('id-ID', {
+                        timeZone: 'Asia/Jakarta',
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    }) + ' WIB';
+
+                    // Kirim notice ke pengumuman user yang sedang aktif
+                    try {
+                        const annTitle = 'Percobaan Login dari Perangkat Lain';
+                        const annContent = `Seseorang mencoba masuk ke akun Anda (${users.username}) saat sesi masih aktif.\n\n• Waktu: ${attemptTimeWib}\n• Tempat / IP: ${attemptLocation}\n• Perangkat: ${attemptDev.browser} · ${attemptDev.os} (${attemptDev.deviceType})\n\nLogin tersebut telah ditolak otomatis. Jika bukan Anda, segera ganti password.`;
+                        const { data: createdAnn } = await supabase
+                            .from('announcements')
+                            .insert([{
+                                title: annTitle,
+                                content: annContent,
+                                announcement_type: 'Peringatan',
+                                recipient_type: 'specific_users',
+                                created_by: users.id,
+                                is_active: true
+                            }])
+                            .select('id')
+                            .single();
+
+                        if (createdAnn && createdAnn.id) {
+                            await Promise.all([
+                                supabase.from('announcement_recipients').insert([{
+                                    announcement_id: createdAnn.id,
+                                    recipient_type: 'user',
+                                    recipient_id: users.id
+                                }]),
+                                supabase.from('announcement_reads').insert([{
+                                    announcement_id: createdAnn.id,
+                                    user_id: users.id,
+                                    is_read: false,
+                                    read_at: null
+                                }])
+                            ]);
+                        }
+
+                        if (global.chatWebSocket && typeof global.chatWebSocket.sendToUsers === 'function') {
+                            global.chatWebSocket.sendToUsers([users.id], {
+                                type: 'security_announcement',
+                                title: annTitle,
+                                content: annContent,
+                                attemptTimeWib,
+                                attemptLocation
+                            });
+                        }
+                    } catch (annErr) {
+                        console.warn('[Auth] Failed creating security announcement:', annErr.message);
+                    }
+
+                    await clearLoginAttempts(attemptKey);
+                    return res.status(409).json({
+                        success: false,
+                        code: 'ACTIVE_SESSION_EXISTS',
+                        error: 'Akun ini sedang aktif di perangkat lain. Hanya 1 perangkat yang diizinkan aktif bersamaan.',
+                        activeDevice: {
+                            browser: devInfo.browser,
+                            os: devInfo.os,
+                            deviceType: devInfo.deviceType,
+                            ipAddress: onlineSess.ip_address || 'Unknown',
+                            lastActivity: onlineSess.last_activity
+                        }
+                    });
                 }
+            } catch (singleDevErr) {
+                console.warn('[Auth] Single-device check warning:', singleDevErr.message);
             }
 
             // TOKEN LOGIN HARIAN (2FA email) — gate setelah password valid

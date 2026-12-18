@@ -970,9 +970,9 @@
     <script src="/js/config.js?v=20260826080600"></script>
     <script src="/js/utils.js?v=20260826080600"></script>
     <script src="/js/supabase.js?v=20261218_01"></script>
-    <script src="/js/auth.js?v=20261218_05"></script>
+    <script src="/js/auth.js?v=20261218_06"></script>
     <script src="/js/session-keepalive.js"></script>
-    <script src="/js/session-status-checker.js?v=20261218_02"></script>
+    <script src="/js/session-status-checker.js?v=20261218_03"></script>
     <script>
         let isMaintenanceActive = false;
 
@@ -1212,7 +1212,7 @@
                             icon: 'warning',
                             title: 'Akun Sedang Aktif di Perangkat Lain',
                             html: `
-                                <p style="margin:0 0 12px;color:inherit;line-height:1.55;">Akun developer hanya dapat aktif di 1 perangkat pada saat yang sama. Silakan logout dari perangkat berikut terlebih dahulu:</p>
+                                <p style="margin:0 0 12px;color:inherit;line-height:1.55;">Akun ini hanya dapat aktif di 1 perangkat pada saat yang sama. Silakan logout atau tutup sesi pada perangkat berikut terlebih dahulu:</p>
                                 <div style="text-align:left;background:rgba(15,23,42,0.08);border:1px solid rgba(148,163,184,0.28);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;">
                                     <div><strong>Perangkat:</strong> ${esc(dev.browser)} · ${esc(dev.os)} (${esc(dev.deviceType)})</div>
                                     <div><strong>IP Address:</strong> ${esc(dev.ipAddress)}</div>

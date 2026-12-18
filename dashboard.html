@@ -3008,12 +3008,12 @@
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
     <script src="/js/config.js?t=1735689600"></script>
     <script src="/js/supabase.js?v=20261218_01"></script>
-    <script src="/js/auth.js?v=20261218_05"></script>
+    <script src="/js/auth.js?v=20261218_06"></script>
     <script src="/js/session-keepalive.js"></script>
-    <script src="/js/session-status-checker.js?v=20261218_02"></script>
+    <script src="/js/session-status-checker.js?v=20261218_03"></script>
     <script src="/js/auto-logout.js?t=1790610773"></script>
     <script src="/js/utils.js?t=1790610773"></script>
-    <script src="/js/unified-header.js?v=20261218_05"></script>
+    <script src="/js/unified-header.js?v=20261218_06"></script>
     <script src="/js/sidebar.js?v=20261218_04"></script>
     <script src="/js/spa-router.js?v=38"></script>
     <script src="/js/invoice-stats-cache.js"></script>
@@ -3093,21 +3093,45 @@
                     const sudahAda = headerRight.querySelectorAll('[data-announcement-manage]');
                     sudahAda.forEach((el, i) => { if (i > 0) el.remove(); });
                     if (sudahAda.length === 0) {
-                        const announcementBtn = document.createElement('button');
-                        announcementBtn.className = 'header-btn';
-                        announcementBtn.id = 'announcementManageBtn';
-                        announcementBtn.setAttribute('data-announcement-manage', '1');
-                        announcementBtn.title = 'Kelola Pengumuman';
-                        announcementBtn.style.position = 'relative';
-                        announcementBtn.style.overflow = 'visible';
-                        announcementBtn.onclick = () => window.location.href = '/pengumuman.html';
-                        announcementBtn.innerHTML = '<i class="fas fa-bell"></i><span id="announcementBadge" data-badge-dashboard="true" hidden style="display:none;position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9999px;background:#ef4444;color:#ffffff;font-size:10px;font-weight:700;align-items:center;justify-content:center;line-height:1;box-sizing:border-box;box-shadow:0 2px 6px rgba(239,68,68,0.45);"></span>';
-
+                        const canManageAnn = ['developer', 'moderator'].includes(callerRole);
                         const logoutBtn = headerRight.querySelector('.logout-btn');
+
+                        // 1. Button Kelola Pengumuman (untuk developer / admin)
+                        if (canManageAnn) {
+                            const manageBtn = document.createElement('button');
+                            manageBtn.className = 'header-btn';
+                            manageBtn.id = 'announcementManageBtn';
+                            manageBtn.setAttribute('data-announcement-manage', '1');
+                            manageBtn.title = 'Kelola Pengumuman';
+                            manageBtn.onclick = () => window.location.href = '/pengumuman.html';
+                            manageBtn.innerHTML = '<i class="fas fa-bullhorn"></i>';
+                            if (logoutBtn) {
+                                headerRight.insertBefore(manageBtn, logoutBtn);
+                            } else {
+                                headerRight.appendChild(manageBtn);
+                            }
+                        }
+
+                        // 2. Button Pengumuman (inbox pengumuman & notifikasi keamanan user)
+                        const inboxBtn = document.createElement('button');
+                        inboxBtn.className = 'header-btn';
+                        inboxBtn.id = 'announcementInboxBtn';
+                        inboxBtn.setAttribute('data-announcement-inbox', '1');
+                        inboxBtn.title = 'Pengumuman';
+                        inboxBtn.style.position = 'relative';
+                        inboxBtn.style.overflow = 'visible';
+                        inboxBtn.onclick = () => {
+                            if (typeof window.openAnnouncementInboxModal === 'function') {
+                                window.openAnnouncementInboxModal();
+                            } else {
+                                window.location.href = '/pengumuman.html';
+                            }
+                        };
+                        inboxBtn.innerHTML = '<i class="fas fa-bell"></i><span id="announcementBadge" data-badge-dashboard="true" hidden style="display:none;position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9999px;background:#ef4444;color:#ffffff;font-size:10px;font-weight:700;align-items:center;justify-content:center;line-height:1;box-sizing:border-box;box-shadow:0 2px 6px rgba(239,68,68,0.45);"></span>';
                         if (logoutBtn) {
-                            headerRight.insertBefore(announcementBtn, logoutBtn);
+                            headerRight.insertBefore(inboxBtn, logoutBtn);
                         } else {
-                            headerRight.appendChild(announcementBtn);
+                            headerRight.appendChild(inboxBtn);
                         }
                     }
                     const syncDashboardAnnBadge = async () => {
@@ -3138,6 +3162,7 @@
                         syncDashboardAnnBadge();
                         setInterval(syncDashboardAnnBadge, 10000);
                         window.addEventListener('focus', syncDashboardAnnBadge);
+                        window.addEventListener('announcement-updated', syncDashboardAnnBadge);
                     }
                 }
 

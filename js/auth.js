@@ -762,6 +762,23 @@ function getZoneLabel(zonaId) {
                         }
                         return;
                     }
+                    if (data && data.type === 'security_announcement') {
+                        window.dispatchEvent(new CustomEvent('announcement-updated', { detail: data }));
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                toast: true,
+                                position: 'top-end',
+                                icon: 'warning',
+                                title: data.title || 'Percobaan Login Terdeteksi',
+                                text: `${data.attemptLocation || ''} · ${data.attemptTimeWib || ''}`,
+                                showConfirmButton: false,
+                                timer: 5000,
+                                background: '#111827',
+                                color: '#f8fafc'
+                            });
+                        }
+                        return;
+                    }
                     if (data && data.type === 'presence' && Array.isArray(data.userIds)) {
                         window.__chatOnlineUserIds = data.userIds.map(String);
                     }
