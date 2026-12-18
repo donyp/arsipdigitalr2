@@ -10,6 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const tokenAuth = require('./token-auth-service');
 const { isAdminOrModerator, isDeveloperOnly } = require('./role-utils');
+const { extractClientIpFromReq, parseUserAgentInfo } = require('./session-device-utils');
 
 const MAINTENANCE_FILE = path.join(__dirname, '../data/maintenance-status.json');
 
@@ -275,7 +276,10 @@ module.exports = function registerAuthEndpoints(app, supabase) {
             }
 
             // Issue sesi penuh (JWT + active_sessions)
-            const sessionResult = await issueFullSession(supabase, users, maintenance);
+            const sessionResult = await issueFullSession(supabase, users, maintenance, {
+                ipAddress: extractClientIpFromReq(req),
+                userAgent: req.headers['user-agent'] || ''
+            });
             await clearLoginAttempts(attemptKey);
             return res.json(sessionResult);
         } catch (error) {
@@ -382,7 +386,10 @@ module.exports = function registerAuthEndpoints(app, supabase) {
                 await supabase.from('auth_token_logs').insert([{ action: 'verify_ok', scope, user_id: users.id, email: users.email }]);
             } catch (e) {}
 
-            const result = await issueFullSession(supabase, users, { isActive: false, allowedRole: 'moderator' });
+            const result = await issueFullSession(supabase, users, { isActive: false, allowedRole: 'moderator' }, {
+                ipAddress: extractClientIpFromReq(req),
+                userAgent: req.headers['user-agent'] || ''
+            });
             return res.json(result);
         } catch (error) {
             console.error('[Auth] verify-token error:', error.message);
@@ -625,9 +632,13 @@ function checkAdmin(req, res) {
 /**
  * Issue sesi penuh (JWT + active_sessions) setelah auth sukses / verifikasi token.
  */
-async function issueFullSession(supabase, users, maintenance) {
+async function issueFullSession(supabase, users, maintenance, clientInfo = {}) {
     const crypto = require('crypto');
     const jti = crypto.randomBytes(16).toString('hex');
+    const ipAddress = clientInfo.ipAddress || 'Unknown';
+    const userAgent = clientInfo.userAgent || '';
+    const deviceInfo = parseUserAgentInfo(userAgent);
+    const nowIso = new Date().toISOString();
 
     const jwtToken = jwt.sign(
         {
@@ -646,7 +657,48 @@ async function issueFullSession(supabase, users, maintenance) {
     );
 
     let sessionId = jti;
+    let newDeviceAlert = null;
     try {
+        // Cek apakah perangkat (browser+os) ini baru untuk user tersebut
+        const { data: priorSessions } = await supabase
+            .from('active_sessions')
+            .select('session_id, user_agent, ip_address')
+            .eq('user_id', users.id)
+            .order('created_at', { ascending: false })
+            .limit(30);
+
+        if (priorSessions && priorSessions.length > 0 && userAgent) {
+            const seenDevice = priorSessions.some(s => {
+                if (!s.user_agent) return false;
+                const prevInfo = parseUserAgentInfo(s.user_agent);
+                return prevInfo.deviceSignature === deviceInfo.deviceSignature;
+            });
+            if (!seenDevice) {
+                newDeviceAlert = {
+                    isNewDevice: true,
+                    sessionId: jti,
+                    browser: deviceInfo.browser,
+                    os: deviceInfo.os,
+                    deviceType: deviceInfo.deviceType,
+                    ipAddress,
+                    loginAt: nowIso
+                };
+                supabase.from('audit_logs').insert([{
+                    user_id: users.id,
+                    user_email: users.email,
+                    user_role: users.role || 'user',
+                    action: 'NEW_DEVICE_LOGIN',
+                    resource_type: 'auth',
+                    resource_id: jti,
+                    resource_name: `${deviceInfo.browser} (${deviceInfo.os})`,
+                    details: newDeviceAlert,
+                    ip_address: ipAddress,
+                    user_agent: userAgent,
+                    severity: 'warning'
+                }]).then(() => {}).catch(() => {});
+            }
+        }
+
         const { data: existing } = await supabase
             .from('active_sessions')
             .select('session_id')
@@ -654,7 +706,11 @@ async function issueFullSession(supabase, users, maintenance) {
 
         if (existing && existing.length > 0) {
             await supabase.from('active_sessions')
-                .update({ last_activity: new Date().toISOString() })
+                .update({
+                    last_activity: nowIso,
+                    ip_address: ipAddress,
+                    user_agent: userAgent
+                })
                 .eq('session_id', jti);
         } else {
             const { data: newSession, error: insertError } = await supabase
@@ -664,7 +720,10 @@ async function issueFullSession(supabase, users, maintenance) {
                     user_id: users.id,
                     username: users.username,
                     user_role: users.role,
-                    last_activity: new Date().toISOString(),
+                    ip_address: ipAddress,
+                    user_agent: userAgent,
+                    created_at: nowIso,
+                    last_activity: nowIso,
                     is_valid: true
                 }])
                 .select('session_id');
@@ -681,6 +740,7 @@ async function issueFullSession(supabase, users, maintenance) {
         message: 'Login berhasil',
         token: jwtToken,
         sessionId,
+        newDeviceAlert,
         user: {
             id: users.id,
             username: users.username,

@@ -100,6 +100,10 @@ function createUnifiedHeader(options = {}) {
                             <i class="fas fa-user-cog" style="width: 16px; opacity: 0.85;"></i>
                             <span>Profil</span>
                         </button>
+                        <button type="button" class="header-profile-dd-item" id="header-open-sessions-modal-btn">
+                            <i class="fas fa-laptop-house" style="width: 16px; opacity: 0.85;"></i>
+                            <span>Perangkat &amp; Sesi Aktif</span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -774,6 +778,20 @@ function initHeaderProfileWidget() {
             openUnifiedProfileModal(window._unifiedProfileUser || readLocalUser(), applyUserToHeader);
         });
     }
+
+    const openSessionsBtn = document.getElementById('header-open-sessions-modal-btn');
+    if (openSessionsBtn) {
+        openSessionsBtn.addEventListener('click', () => {
+            dropdown.classList.remove('open');
+            pill.classList.remove('open');
+            openActiveSessionsModal();
+        });
+    }
+
+    // Cek notifikasi login perangkat baru (sekali per sesi browser / tiap 5 menit)
+    if (typeof checkNewDeviceLoginAlerts === 'function') {
+        checkNewDeviceLoginAlerts();
+    }
 }
 
 function openUnifiedProfileModal(user, onAvatarUpdated) {
@@ -1160,3 +1178,282 @@ function openUnifiedAvatarCropper(dataUrl, onSuccess, onError) {
         }
     });
 }
+
+// KONTROL SESI PER USER & NOTIFIKASI LOGIN PERANGKAT BARU
+function formatSessionWibTime(isoStr) {
+    if (!isoStr) return '-';
+    try {
+        return new Date(isoStr).toLocaleString('id-ID', {
+            timeZone: 'Asia/Jakarta',
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        }) + ' WIB';
+    } catch (_) {
+        return String(isoStr);
+    }
+}
+
+function getDeviceIconClass(deviceType) {
+    const t = String(deviceType || '').toLowerCase();
+    if (t === 'mobile') return 'fa-mobile-alt';
+    if (t === 'tablet') return 'fa-tablet-alt';
+    return 'fa-desktop';
+}
+
+function escapeSessionHtml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+async function checkNewDeviceLoginAlerts() {
+    try {
+        const token = localStorage.getItem('jwt_token') || localStorage.getItem('token');
+        if (!token) return;
+
+        const now = Date.now();
+        const lastCheck = Number(sessionStorage.getItem('last_new_device_check_ts') || '0');
+        if (now - lastCheck < 3 * 60 * 1000) return;
+        sessionStorage.setItem('last_new_device_check_ts', String(now));
+
+        const res = await fetch('/api/sessions/my', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const alerts = Array.isArray(data.new_device_alerts) ? data.new_device_alerts : [];
+        if (alerts.length === 0) return;
+
+        let ackIds = [];
+        try {
+            ackIds = JSON.parse(localStorage.getItem('ack_new_device_alerts') || '[]');
+            if (!Array.isArray(ackIds)) ackIds = [];
+        } catch (_) { ackIds = []; }
+
+        const unack = alerts.filter(a => a.session_id && !ackIds.includes(a.session_id));
+        if (unack.length === 0) return;
+
+        const latest = unack[0];
+        const nextAck = Array.from(new Set([...ackIds, ...unack.map(a => a.session_id)])).slice(-30);
+        localStorage.setItem('ack_new_device_alerts', JSON.stringify(nextAck));
+
+        if (typeof Swal !== 'undefined') {
+            const result = await Swal.fire({
+                icon: 'warning',
+                title: 'Login Perangkat Baru Terdeteksi',
+                html: `
+                    <div style="text-align:left;font-size:13.5px;line-height:1.55;color:#cbd5e1;">
+                        <p style="margin:0 0 10px;">Akun Anda baru saja login dari perangkat baru:</p>
+                        <div style="background:rgba(15,23,42,0.65);border:1px solid rgba(148,163,184,0.2);border-radius:12px;padding:10px 12px;">
+                            <div><strong>Perangkat:</strong> ${escapeSessionHtml(latest.browser)} · ${escapeSessionHtml(latest.os)} (${escapeSessionHtml(latest.device_type)})</div>
+                            <div><strong>IP Address:</strong> ${escapeSessionHtml(latest.ip_address)}</div>
+                            <div><strong>Waktu:</strong> ${escapeSessionHtml(formatSessionWibTime(latest.login_at))}</div>
+                        </div>
+                        <p style="margin:10px 0 0;color:#fca5a5;">Jika bukan Anda, segera putus sesi perangkat tersebut.</p>
+                    </div>
+                `,
+                background: '#111827',
+                color: '#f8fafc',
+                showCancelButton: true,
+                confirmButtonText: 'Kelola Perangkat & Sesi',
+                cancelButtonText: 'Tutup',
+                confirmButtonColor: '#6366f1'
+            });
+            if (result.isConfirmed) {
+                openActiveSessionsModal();
+            }
+        }
+    } catch (_) {
+        // Abaikan error network background
+    }
+}
+
+async function openActiveSessionsModal() {
+    let overlay = document.getElementById('active-sessions-modal-overlay');
+    if (overlay) overlay.remove();
+
+    overlay = document.createElement('div');
+    overlay.id = 'active-sessions-modal-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:10045;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,20,0.68);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);';
+
+    overlay.innerHTML = `
+        <div id="asm-card" style="width:100%;max-width:600px;max-height:86vh;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--ds-surface-card,rgba(24,28,40,0.95));border:1px solid rgba(148,163,184,0.2);box-shadow:0 24px 60px rgba(0,0,0,0.55);color:#f8fafc;font-family:inherit;">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid rgba(148,163,184,0.14);">
+                <div>
+                    <div style="font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px;">
+                        <i class="fas fa-shield-alt" style="color:#818cf8;"></i>
+                        <span>Perangkat &amp; Sesi Aktif</span>
+                    </div>
+                    <div style="font-size:12.5px;color:#94a3b8;margin-top:2px;">Pantau perangkat yang sedang login dan putus sesi yang mencurigakan</div>
+                </div>
+                <button type="button" id="asm-close-btn" style="background:rgba(255,255,255,0.08);border:none;color:#cbd5e1;width:32px;height:32px;border-radius:10px;cursor:pointer;font-size:16px;">&times;</button>
+            </div>
+            <div id="asm-body" style="padding:18px 22px;overflow-y:auto;flex:1;">
+                <div style="text-align:center;padding:28px 0;color:#94a3b8;">
+                    <i class="fas fa-spinner fa-spin" style="font-size:20px;margin-bottom:8px;"></i>
+                    <div>Memuat daftar sesi aktif...</div>
+                </div>
+            </div>
+            <div id="asm-footer" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 22px;border-top:1px solid rgba(148,163,184,0.14);background:rgba(15,23,42,0.4);">
+                <span id="asm-count-label" style="font-size:12.5px;color:#94a3b8;"></span>
+                <button type="button" id="asm-revoke-others-btn" style="display:none;background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.4);color:#fca5a5;padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:600;cursor:pointer;">
+                    <i class="fas fa-sign-out-alt"></i> Putus Semua Perangkat Lain
+                </button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+    const close = () => overlay.remove();
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+    document.getElementById('asm-close-btn')?.addEventListener('click', close);
+
+    async function loadSessions() {
+        const body = document.getElementById('asm-body');
+        const countLabel = document.getElementById('asm-count-label');
+        const revokeOthersBtn = document.getElementById('asm-revoke-others-btn');
+        if (!body) return;
+
+        try {
+            const token = localStorage.getItem('jwt_token') || localStorage.getItem('token');
+            const res = await fetch('/api/sessions/my', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                throw new Error(data.error || 'Gagal memuat sesi aktif');
+            }
+
+            const sessions = data.sessions || [];
+            if (countLabel) {
+                countLabel.textContent = `${sessions.length} perangkat aktif`;
+            }
+            if (revokeOthersBtn) {
+                const otherCount = sessions.filter(s => !s.is_current).length;
+                revokeOthersBtn.style.display = otherCount > 0 ? 'inline-flex' : 'none';
+            }
+
+            if (sessions.length === 0) {
+                body.innerHTML = '<div style="text-align:center;padding:24px;color:#94a3b8;">Tidak ada sesi aktif tercatat.</div>';
+                return;
+            }
+
+            body.innerHTML = sessions.map((s) => `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;margin-bottom:10px;border-radius:14px;background:${s.is_current ? 'rgba(99,102,241,0.12)' : 'rgba(15,23,42,0.55)'};border:1px solid ${s.is_current ? 'rgba(129,140,248,0.45)' : 'rgba(148,163,184,0.16)'};">
+                    <div style="display:flex;align-items:flex-start;gap:12px;min-width:0;">
+                        <div style="width:40px;height:40px;border-radius:12px;background:rgba(129,140,248,0.16);color:#a5b4fc;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">
+                            <i class="fas ${getDeviceIconClass(s.device_type)}"></i>
+                        </div>
+                        <div style="min-width:0;">
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                <span style="font-weight:600;font-size:14px;color:#f8fafc;">${escapeSessionHtml(s.browser)} · ${escapeSessionHtml(s.os)}</span>
+                                ${s.is_current ? '<span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid rgba(16,185,129,0.35);">Perangkat Ini</span>' : ''}
+                            </div>
+                            <div style="font-size:12px;color:#94a3b8;margin-top:4px;line-height:1.5;">
+                                <div>IP: <span style="color:#cbd5e1;">${escapeSessionHtml(s.ip_address)}</span> · Tipe: ${escapeSessionHtml(s.device_type)}</div>
+                                <div>Login: ${escapeSessionHtml(formatSessionWibTime(s.created_at))}</div>
+                                <div>Aktif terakhir: ${escapeSessionHtml(formatSessionWibTime(s.last_activity))}</div>
+                            </div>
+                        </div>
+                    </div>
+                    ${s.is_current ? '' : `
+                        <button type="button" class="asm-revoke-btn" data-session-id="${escapeSessionHtml(s.session_id)}" style="flex-shrink:0;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.35);color:#fca5a5;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;">
+                            Putus Sesi
+                        </button>
+                    `}
+                </div>
+            `).join('');
+
+            body.querySelectorAll('.asm-revoke-btn').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    const sid = btn.getAttribute('data-session-id');
+                    if (!sid) return;
+                    if (typeof Swal !== 'undefined') {
+                        const ok = await Swal.fire({
+                            icon: 'warning',
+                            title: 'Putus sesi perangkat ini?',
+                            text: 'Perangkat tersebut akan otomatis keluar dan harus login ulang.',
+                            background: '#111827',
+                            color: '#f8fafc',
+                            showCancelButton: true,
+                            confirmButtonText: 'Ya, Putus Sesi',
+                            cancelButtonText: 'Batal',
+                            confirmButtonColor: '#ef4444'
+                        });
+                        if (!ok.isConfirmed) return;
+                    }
+                    btn.disabled = true;
+                    btn.textContent = 'Memutus...';
+                    try {
+                        const r = await fetch('/api/sessions/revoke', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify({ session_id: sid })
+                        });
+                        const j = await r.json();
+                        if (!r.ok || !j.success) throw new Error(j.error || 'Gagal memutus sesi');
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Sesi perangkat diputus', showConfirmButton: false, timer: 2200, background: '#111827', color: '#f8fafc' });
+                        }
+                        await loadSessions();
+                    } catch (err) {
+                        btn.disabled = false;
+                        btn.textContent = 'Putus Sesi';
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({ icon: 'error', title: 'Gagal', text: err.message, background: '#111827', color: '#f8fafc' });
+                        }
+                    }
+                });
+            });
+        } catch (err) {
+            body.innerHTML = `<div style="text-align:center;padding:24px;color:#fca5a5;">${escapeSessionHtml(err.message)}</div>`;
+        }
+    }
+
+    document.getElementById('asm-revoke-others-btn')?.addEventListener('click', async () => {
+        const token = localStorage.getItem('jwt_token') || localStorage.getItem('token');
+        if (typeof Swal !== 'undefined') {
+            const ok = await Swal.fire({
+                icon: 'warning',
+                title: 'Putus semua perangkat lain?',
+                text: 'Semua perangkat selain perangkat ini akan otomatis logout.',
+                background: '#111827',
+                color: '#f8fafc',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Putus Semua',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#ef4444'
+            });
+            if (!ok.isConfirmed) return;
+        }
+        try {
+            const r = await fetch('/api/sessions/revoke-others', {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const j = await r.json();
+            if (!r.ok || !j.success) throw new Error(j.error || 'Gagal memutus sesi lain');
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Semua sesi lain telah diputus', showConfirmButton: false, timer: 2400, background: '#111827', color: '#f8fafc' });
+            }
+            await loadSessions();
+        } catch (err) {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({ icon: 'error', title: 'Gagal', text: err.message, background: '#111827', color: '#f8fafc' });
+            }
+        }
+    });
+
+    await loadSessions();
+}
+
+window.openActiveSessionsModal = openActiveSessionsModal;

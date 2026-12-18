@@ -21,6 +21,7 @@ const { createClient } = require('@supabase/supabase-js');
 const WebSocket = require('ws');
 const archiver = require('archiver');
 const R2Storage = require('./r2-storage');
+const { parseUserAgentInfo } = require('./session-device-utils');
 const { initializeClient: initializeSecretManager, getSecret } = require('./secretManager');
 const { logSecurityEvent, logWarning, logInfo, logDebug, logAudit, isDebugMode } = require('./security-logging');
 const {
@@ -1637,6 +1638,21 @@ function authenticateToken(req, res, next) {
                 }
             }
 
+            // Per-session revocation check (user/admin revoked this specific device)
+            if (decoded.jti) {
+                const { data: activeSess } = await supabase
+                    .from('active_sessions')
+                    .select('is_valid')
+                    .eq('session_id', decoded.jti)
+                    .limit(1);
+                if (activeSess && activeSess.length > 0 && activeSess[0].is_valid === false) {
+                    return res.status(401).json({
+                        error: 'Sesi Anda telah diputus dari perangkat lain.',
+                        reason: 'session_revoked'
+                    });
+                }
+            }
+
             // SECURITY FIX #2: Verify role from database instead of trusting token
             // Do NOT elevate role based on permissions array in token
             // Always query database for authoritative role
@@ -2329,6 +2345,155 @@ app.post('/api/logout', authenticateToken, async (req, res) => {
     } catch (err) {
         console.error('[LOGOUT] Error:', err.message);
         res.status(500).json({ error: err.message });
+    }
+});
+
+// USER SESSION & DEVICE MANAGEMENT ENDPOINTS
+
+// GET /api/sessions/my - List active sessions & recent new-device alerts for current user
+app.get('/api/sessions/my', authenticateToken, async (req, res) => {
+    try {
+        const userId = req.user.id || req.user.userId;
+        const currentJti = req.user.jti || null;
+
+        const { data: sessions, error } = await supabase
+            .from('active_sessions')
+            .select('session_id, ip_address, user_agent, created_at, last_activity, is_valid')
+            .eq('user_id', userId)
+            .eq('is_valid', true)
+            .order('last_activity', { ascending: false });
+
+        if (error) {
+            return res.status(500).json({ error: 'Gagal memuat daftar sesi aktif' });
+        }
+
+        const formattedSessions = (sessions || []).map((s) => {
+            const info = parseUserAgentInfo(s.user_agent);
+            return {
+                session_id: s.session_id,
+                is_current: Boolean(currentJti && s.session_id === currentJti),
+                browser: info.browser,
+                os: info.os,
+                device_type: info.deviceType,
+                ip_address: s.ip_address || 'Unknown',
+                created_at: s.created_at,
+                last_activity: s.last_activity
+            };
+        });
+
+        // Update last_activity of current session asynchronously
+        if (currentJti) {
+            supabase
+                .from('active_sessions')
+                .update({ last_activity: new Date().toISOString() })
+                .eq('session_id', currentJti)
+                .then(() => {})
+                .catch(() => {});
+        }
+
+        // Ambil notifikasi login perangkat baru dalam 24 jam terakhir
+        let newDeviceAlerts = [];
+        try {
+            const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+            const { data: alerts } = await supabase
+                .from('audit_logs')
+                .select('id, resource_id, details, ip_address, created_at')
+                .eq('user_id', userId)
+                .eq('action', 'NEW_DEVICE_LOGIN')
+                .gte('created_at', since24h)
+                .order('created_at', { ascending: false })
+                .limit(5);
+
+            const activeIds = new Set(formattedSessions.map(s => s.session_id));
+            newDeviceAlerts = (alerts || [])
+                .filter(a => activeIds.has(a.resource_id) && a.resource_id !== currentJti)
+                .map(a => ({
+                    id: a.id,
+                    session_id: a.resource_id,
+                    browser: a.details?.browser || 'Browser Baru',
+                    os: a.details?.os || 'Perangkat Baru',
+                    device_type: a.details?.deviceType || 'Desktop',
+                    ip_address: a.ip_address || a.details?.ipAddress || 'Unknown',
+                    login_at: a.details?.loginAt || a.created_at
+                }));
+        } catch (_) {}
+
+        res.json({
+            success: true,
+            sessions: formattedSessions,
+            new_device_alerts: newDeviceAlerts
+        });
+    } catch (err) {
+        console.error('[SESSIONS] Error fetching my sessions:', err.message);
+        res.status(500).json({ error: 'Gagal memuat sesi aktif' });
+    }
+});
+
+// POST /api/sessions/revoke - Revoke a specific session belonging to current user (or admin)
+app.post('/api/sessions/revoke', authenticateToken, async (req, res) => {
+    try {
+        const { session_id } = req.body || {};
+        if (!session_id) {
+            return res.status(400).json({ error: 'session_id wajib diisi' });
+        }
+
+        const userId = req.user.id || req.user.userId;
+        const { data: targetRows, error: findErr } = await supabase
+            .from('active_sessions')
+            .select('session_id, user_id')
+            .eq('session_id', session_id)
+            .limit(1);
+
+        if (findErr || !targetRows || targetRows.length === 0) {
+            return res.status(404).json({ error: 'Sesi tidak ditemukan' });
+        }
+
+        const target = targetRows[0];
+        if (String(target.user_id) !== String(userId) && !isAdminOrModerator(req.user.role)) {
+            return res.status(403).json({ error: 'Tidak memiliki izin memutus sesi ini' });
+        }
+
+        const { error: updErr } = await supabase
+            .from('active_sessions')
+            .update({ is_valid: false })
+            .eq('session_id', session_id);
+
+        if (updErr) {
+            return res.status(500).json({ error: 'Gagal memutus sesi' });
+        }
+
+        res.json({ success: true, message: 'Sesi perangkat berhasil diputus.' });
+    } catch (err) {
+        console.error('[SESSIONS] Error revoking session:', err.message);
+        res.status(500).json({ error: 'Gagal memutus sesi' });
+    }
+});
+
+// POST /api/sessions/revoke-others - Revoke all other active sessions for current user
+app.post('/api/sessions/revoke-others', authenticateToken, async (req, res) => {
+    try {
+        const userId = req.user.id || req.user.userId;
+        const currentJti = req.user.jti || '';
+
+        let query = supabase
+            .from('active_sessions')
+            .update({ is_valid: false })
+            .eq('user_id', userId)
+            .eq('is_valid', true);
+
+        if (currentJti) {
+            query = query.neq('session_id', currentJti);
+        }
+
+        const { error } = await query;
+        if (error) {
+            return res.status(500).json({ error: 'Gagal memutus sesi perangkat lain' });
+        }
+
+        res.json({ success: true, message: 'Semua sesi perangkat lain berhasil diputus.' });
+    } catch (err) {
+        console.error('[SESSIONS] Error revoking other sessions:', err.message);
+        res.status(500).json({ error: 'Gagal memutus sesi perangkat lain' });
     }
 });
 
