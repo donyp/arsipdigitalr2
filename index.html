@@ -1149,9 +1149,11 @@
 
                 let errorMessage = 'Terjadi kesalahan sistem. Silakan coba lagi.';
                 let errorTitle = 'Login Gagal';
-                
+                let lockedUntilMs = 0;
+
                 if (err.status === 429) {
-                    const mins = err.lockedUntil ? Math.ceil((err.lockedUntil - Date.now()) / 60000) : 15;
+                    lockedUntilMs = err.lockedUntil || (Date.now() + (err.retryAfter ? err.retryAfter * 1000 : 15 * 60 * 1000));
+                    const mins = Math.max(1, Math.ceil((lockedUntilMs - Date.now()) / 60000));
                     errorMessage = `Terlalu banyak percobaan login gagal. Akun dikunci ${mins} menit. Coba lagi nanti.`;
                     errorTitle = 'Akun Dikunci';
                 } else if (err.status === 401) {
@@ -1167,22 +1169,64 @@
                     errorMessage = 'Mohon Maaf, Sistem sedang dalam perbaikan';
                     errorTitle = 'Sedang Maintenance';
                 }
-                
+
                 // Determine button text based on error type
                 let buttonText = 'OK, Coba Lagi';
                 if (err.status === 503) {
                     buttonText = 'Baik';
                 }
-                
+
                 if (typeof Swal !== 'undefined') {
-                    await Swal.fire({
-                        icon: 'error',
-                        title: errorTitle,
-                        text: errorMessage,
-                        confirmButtonText: buttonText,
-                        customClass: { popup: 'login-swal-error' },
-                        allowOutsideClick: false
-                    });
+                    if (err.status === 429 && lockedUntilMs > 0) {
+                        let lockTimer = null;
+                        const fmtRemain = (ms) => {
+                            const sec = Math.max(0, Math.ceil(ms / 1000));
+                            const m = Math.floor(sec / 60);
+                            const s = sec % 60;
+                            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                        };
+                        await Swal.fire({
+                            icon: 'error',
+                            title: errorTitle,
+                            html: `
+                                <p style="margin:0 0 14px;color:inherit;line-height:1.5;">Terlalu banyak percobaan login gagal. Silakan coba lagi setelah hitung mundur selesai:</p>
+                                <div style="display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:12px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.35);font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:#f87171;letter-spacing:0.04em;">
+                                    <i class="fas fa-clock" style="font-size:15px;"></i>
+                                    <span id="loginLockCountdown">${fmtRemain(lockedUntilMs - Date.now())}</span>
+                                </div>
+                            `,
+                            confirmButtonText: 'Tutup',
+                            customClass: { popup: 'login-swal-error' },
+                            allowOutsideClick: false,
+                            didOpen: () => {
+                                const el = document.getElementById('loginLockCountdown');
+                                lockTimer = setInterval(() => {
+                                    const left = lockedUntilMs - Date.now();
+                                    if (!el) return;
+                                    if (left <= 0) {
+                                        el.textContent = '00:00';
+                                        clearInterval(lockTimer);
+                                        const confirmBtn = Swal.getConfirmButton();
+                                        if (confirmBtn) confirmBtn.textContent = 'OK, Coba Lagi';
+                                    } else {
+                                        el.textContent = fmtRemain(left);
+                                    }
+                                }, 1000);
+                            },
+                            willClose: () => {
+                                if (lockTimer) clearInterval(lockTimer);
+                            }
+                        });
+                    } else {
+                        await Swal.fire({
+                            icon: 'error',
+                            title: errorTitle,
+                            text: errorMessage,
+                            confirmButtonText: buttonText,
+                            customClass: { popup: 'login-swal-error' },
+                            allowOutsideClick: false
+                        });
+                    }
                 } else {
                     showAlert(`${errorTitle}: ${errorMessage}`);
                 }

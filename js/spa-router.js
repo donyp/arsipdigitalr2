@@ -815,6 +815,7 @@ class SPARouter {
             });
             const existingLinkHrefs = Array.from(document.querySelectorAll('head link[rel="stylesheet"]'))
                 .map(l => (l.getAttribute('href') || '').split('?')[0]);
+            const cssLoadPromises = [];
             targetStylesheets.forEach(href => {
                 const cleanHref = href.split('?')[0];
                 const existingSpaLink = Array.from(document.querySelectorAll('head link[data-spa-page-stylesheet]'))
@@ -827,9 +828,19 @@ class SPARouter {
                     linkEl.rel = 'stylesheet';
                     linkEl.href = href;
                     linkEl.setAttribute('data-spa-page-stylesheet', 'true');
+                    cssLoadPromises.push(new Promise(resolve => {
+                        let done = false;
+                        const finish = () => { if (!done) { done = true; resolve(); } };
+                        linkEl.onload = finish;
+                        linkEl.onerror = finish;
+                        setTimeout(finish, 1500);
+                    }));
                     document.head.appendChild(linkEl);
                 }
             });
+            if (cssLoadPromises.length > 0) {
+                await Promise.all(cssLoadPromises);
+            }
 
             // SIDEBAR TIDAK BOLEH DI-RENDER ULANG SAAT NAVIGASI SPA
             // Sidebar milik dokumen ini (menetap). Kalau script halaman
@@ -911,14 +922,14 @@ class SPARouter {
                     continue;
                 }
                 
-                // Skip common third-party libraries
-                if (scriptData.src.includes('jquery') || 
-                    scriptData.src.includes('bootstrap') ||
-                    scriptData.src.includes('cdn.tailwindcss') ||
-                    scriptData.src.includes('xlsx') ||
-                    scriptData.src.includes('chart') ||
-                    scriptData.src.includes('sweetalert')) {
-                    continue;
+                // Skip third-party libraries ONLY if already loaded in this document
+                const thirdPartyTokens = ['jquery', 'bootstrap', 'cdn.tailwindcss', 'xlsx', 'chart', 'sweetalert'];
+                const matchedLib = thirdPartyTokens.find(tok => scriptData.src.includes(tok));
+                if (matchedLib) {
+                    const alreadyInDom = Array.from(document.scripts).some(s => s.src && s.src.includes(matchedLib));
+                    if (alreadyInDom) {
+                        continue;
+                    }
                 }
                 
                 // Skip script yang WAJIB tidak di-load ulang (mis. router
