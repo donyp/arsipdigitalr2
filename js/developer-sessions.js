@@ -344,7 +344,7 @@
 
     window.initDeveloperSessionsPage = function () {
         const role = getCurrentUserRole();
-        if (role !== 'developer') {
+        if (role !== 'developer' && role !== 'moderator') {
             if (typeof Swal !== 'undefined') {
                 Swal.fire({
                     icon: 'error',

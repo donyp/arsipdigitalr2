@@ -232,14 +232,20 @@
         return '';
     }
 
+    function isDeveloperRole(role) {
+        const r = String(role || '').trim().toLowerCase();
+        return r === 'developer' || r === 'moderator';
+    }
+
     function getFilteredMenuConfig(role) {
         if (role === 'marketing') return [];
 
+        const isDev = isDeveloperRole(role);
         const baseConfig = menuConfig
-            .filter((item) => !item.developerOnly || role === 'developer')
+            .filter((item) => !item.developerOnly || isDev)
             .map((item) => {
                 if (!item.children || item.children.length === 0) return item;
-                const children = item.children.filter((c) => !c.developerOnly || role === 'developer');
+                const children = item.children.filter((c) => !c.developerOnly || isDev);
                 return { ...item, children };
             });
 
@@ -286,17 +292,17 @@
         // Get dark mode state
         const isDarkMode = localStorage.getItem('dark_mode_enabled') === 'true';
         
-        // Check if sidebar already rendered - if so, check if we need to re-render for dark mode change
+        // Check if sidebar already rendered - if so, check if we need to re-render for dark mode or role change
         if (sidebar.getAttribute('data-rendered') === 'true') {
             const currentDarkMode = sidebar.getAttribute('data-dark-mode') === 'true';
-            if (currentDarkMode === isDarkMode) {
-                // Dark mode state hasn't changed, just update active states
+            const currentRenderedRole = sidebar.getAttribute('data-role') || '';
+            if (currentDarkMode === isDarkMode && currentRenderedRole === userRole) {
+                // Dark mode & role haven't changed, just update active states
                 console.log('[SIDEBAR] Sidebar already rendered, updating active states only');
                 updateActiveMenuItem();
                 return;
             } else {
-                // Dark mode state changed, need to re-render with new colors
-                console.log('[SIDEBAR] Dark mode changed, re-rendering sidebar');
+                console.log('[SIDEBAR] Dark mode or role changed, re-rendering sidebar');
                 sidebar.removeAttribute('data-rendered');
             }
         }
@@ -434,6 +440,7 @@
         
         sidebar.innerHTML = sidebarHTML;
         sidebar.setAttribute('data-rendered', 'true');
+        sidebar.setAttribute('data-role', userRole);
         sidebar.setAttribute('data-dark-mode', String(isDarkMode));
 
         // Log sidebar container width for verification
