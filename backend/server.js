@@ -1660,7 +1660,7 @@ function authenticateToken(req, res, next) {
                     });
                 }
                 const nowTouch = Date.now();
-                if (nowTouch - (sessionTouchCache.get(decoded.jti) || 0) > 15000) {
+                if (req.path !== '/api/logout' && nowTouch - (sessionTouchCache.get(decoded.jti) || 0) > 15000) {
                     sessionTouchCache.set(decoded.jti, nowTouch);
                     supabase
                         .from('active_sessions')

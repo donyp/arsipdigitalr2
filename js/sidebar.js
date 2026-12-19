@@ -1402,6 +1402,7 @@
                     if (payload && payload.jti) {
                         fetch('/api/logout', {
                             method: 'POST',
+                            keepalive: true,
                             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                             body: JSON.stringify({ session_id: payload.jti })
                         }).catch(() => {});

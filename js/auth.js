@@ -435,6 +435,7 @@ async function logout() {
             if (jti) {
                 fetch('/api/logout', {
                     method: 'POST',
+                    keepalive: true,
                     headers: {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${token}`
