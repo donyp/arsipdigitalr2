@@ -227,112 +227,6 @@ module.exports = function registerAuthEndpoints(app, supabase) {
 
             console.log(`[Auth] ✅ Password verified for user: ${username}`);
 
-            // Single-device lock untuk semua user & role: cegah login jika masih aktif/online di perangkat lain
-            try {
-                const { data: activeList } = await supabase
-                    .from('active_sessions')
-                    .select('session_id, ip_address, user_agent, last_activity')
-                    .eq('user_id', users.id)
-                    .eq('is_valid', true)
-                    .order('last_activity', { ascending: false })
-                    .limit(5);
-
-                const nowMs = Date.now();
-                const onlineSess = (activeList || []).find((s) => {
-                    if (!s.last_activity) return false;
-                    let str = String(s.last_activity).trim();
-                    if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(str)) {
-                        str = str.replace(' ', 'T') + 'Z';
-                    }
-                    const ts = new Date(str).getTime();
-                    return !Number.isNaN(ts) && (nowMs - ts <= 45 * 1000);
-                });
-
-                if (onlineSess) {
-                    const devInfo = parseUserAgentInfo(onlineSess.user_agent);
-                    const attemptDev = parseUserAgentInfo(req.headers['user-agent'] || '');
-                    const attemptIp = extractClientIpFromReq(req);
-                    const cfCity = req.headers['cf-ipcity'];
-                    const cfRegion = req.headers['cf-region'];
-                    const cfCountry = req.headers['cf-ipcountry'];
-                    const locParts = [cfCity, cfRegion, cfCountry].filter(Boolean);
-                    const attemptLocation = locParts.length > 0
-                        ? `${locParts.join(', ')} (IP: ${attemptIp})`
-                        : `IP: ${attemptIp}`;
-                    const attemptTimeWib = new Date().toLocaleString('id-ID', {
-                        timeZone: 'Asia/Jakarta',
-                        day: '2-digit',
-                        month: 'short',
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        second: '2-digit'
-                    }) + ' WIB';
-
-                    // Kirim notice ke pengumuman user yang sedang aktif
-                    try {
-                        const annTitle = 'Percobaan Login dari Perangkat Lain';
-                        const annContent = `Seseorang mencoba masuk ke akun Anda (${users.username}) saat sesi masih aktif.\n\n• Waktu: ${attemptTimeWib}\n• Tempat / IP: ${attemptLocation}\n• Perangkat: ${attemptDev.browser} · ${attemptDev.os} (${attemptDev.deviceType})\n\nLogin tersebut telah ditolak otomatis. Jika bukan Anda, segera ganti password.`;
-                        const { data: createdAnn } = await supabase
-                            .from('announcements')
-                            .insert([{
-                                title: annTitle,
-                                content: annContent,
-                                announcement_type: 'Peringatan',
-                                recipient_type: 'specific_users',
-                                created_by: users.id,
-                                is_active: true
-                            }])
-                            .select('id')
-                            .single();
-
-                        if (createdAnn && createdAnn.id) {
-                            await Promise.all([
-                                supabase.from('announcement_recipients').insert([{
-                                    announcement_id: createdAnn.id,
-                                    recipient_type: 'user',
-                                    recipient_id: users.id
-                                }]),
-                                supabase.from('announcement_reads').insert([{
-                                    announcement_id: createdAnn.id,
-                                    user_id: users.id,
-                                    is_read: false,
-                                    read_at: null
-                                }])
-                            ]);
-                        }
-
-                        if (global.chatWebSocket && typeof global.chatWebSocket.sendToUsers === 'function') {
-                            global.chatWebSocket.sendToUsers([users.id], {
-                                type: 'security_announcement',
-                                title: annTitle,
-                                content: annContent,
-                                attemptTimeWib,
-                                attemptLocation
-                            });
-                        }
-                    } catch (annErr) {
-                        console.warn('[Auth] Failed creating security announcement:', annErr.message);
-                    }
-
-                    await clearLoginAttempts(attemptKey);
-                    return res.status(409).json({
-                        success: false,
-                        code: 'ACTIVE_SESSION_EXISTS',
-                        error: 'Akun ini sedang aktif di perangkat lain. Hanya 1 perangkat yang diizinkan aktif bersamaan.',
-                        activeDevice: {
-                            browser: devInfo.browser,
-                            os: devInfo.os,
-                            deviceType: devInfo.deviceType,
-                            ipAddress: onlineSess.ip_address || 'Unknown',
-                            lastActivity: onlineSess.last_activity
-                        }
-                    });
-                }
-            } catch (singleDevErr) {
-                console.warn('[Auth] Single-device check warning:', singleDevErr.message);
-            }
-
             // TOKEN LOGIN HARIAN (2FA email) — gate setelah password valid
             const settings = await tokenAuth.getSettings(supabase);
             const scope = tokenAuth.scopeForUser(users);
@@ -384,7 +278,8 @@ module.exports = function registerAuthEndpoints(app, supabase) {
             // Issue sesi penuh (JWT + active_sessions)
             const sessionResult = await issueFullSession(supabase, users, maintenance, {
                 ipAddress: extractClientIpFromReq(req),
-                userAgent: req.headers['user-agent'] || ''
+                userAgent: req.headers['user-agent'] || '',
+                reqHeaders: req.headers
             });
             await clearLoginAttempts(attemptKey);
             return res.json(sessionResult);
@@ -497,7 +392,8 @@ module.exports = function registerAuthEndpoints(app, supabase) {
 
             const result = await issueFullSession(supabase, users, { isActive: false, allowedRole: 'moderator' }, {
                 ipAddress: extractClientIpFromReq(req),
-                userAgent: req.headers['user-agent'] || ''
+                userAgent: req.headers['user-agent'] || '',
+                reqHeaders: req.headers
             });
             return res.json(result);
         } catch (error) {
@@ -806,6 +702,84 @@ async function issueFullSession(supabase, users, maintenance, clientInfo = {}) {
                     severity: 'warning'
                 }]).then(() => {}).catch(() => {});
             }
+        }
+
+        // Single active session per user: putus semua sesi aktif sebelumnya saat ada login baru
+        const { data: prevActive } = await supabase
+            .from('active_sessions')
+            .select('session_id')
+            .eq('user_id', users.id)
+            .eq('is_valid', true);
+
+        if (prevActive && prevActive.length > 0) {
+            const staleIso = new Date(Date.now() - 120 * 1000).toISOString();
+            await supabase
+                .from('active_sessions')
+                .update({
+                    is_valid: false,
+                    last_activity: staleIso
+                })
+                .eq('user_id', users.id)
+                .eq('is_valid', true);
+
+            // Kirim sinyal real-time via WebSocket agar sesi lama langsung logout otomatis
+            if (global.chatWebSocket && typeof global.chatWebSocket.sendToUsers === 'function') {
+                try {
+                    global.chatWebSocket.sendToUsers([users.id], {
+                        type: 'session_taken_over',
+                        newSessionId: jti,
+                        reason: 'Akun Anda baru saja login di perangkat lain.'
+                    });
+                    setTimeout(() => {
+                        try { global.chatWebSocket.disconnectUser(users.id); } catch (_) {}
+                    }, 150);
+                } catch (_) {}
+            }
+
+            // Catat notice pengumuman login perangkat baru dengan waktu & tempat
+            try {
+                const hdrs = clientInfo.reqHeaders || {};
+                const locParts = [hdrs['cf-ipcity'], hdrs['cf-region'], hdrs['cf-ipcountry']].filter(Boolean);
+                const locText = locParts.length > 0 ? `${locParts.join(', ')} (IP: ${ipAddress})` : `IP: ${ipAddress}`;
+                const timeWib = new Date().toLocaleString('id-ID', {
+                    timeZone: 'Asia/Jakarta',
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }) + ' WIB';
+                const annTitle = 'Login Baru Menggantikan Sesi Sebelumnya';
+                const annContent = `Akun Anda (${users.username}) baru saja login dari perangkat lain sehingga sesi sebelumnya otomatis dikeluarkan.\n\n• Waktu: ${timeWib}\n• Tempat / IP: ${locText}\n• Perangkat: ${deviceInfo.browser} · ${deviceInfo.os} (${deviceInfo.deviceType})`;
+                const { data: createdAnn } = await supabase
+                    .from('announcements')
+                    .insert([{
+                        title: annTitle,
+                        content: annContent,
+                        announcement_type: 'Peringatan',
+                        recipient_type: 'specific_users',
+                        created_by: users.id,
+                        is_active: true
+                    }])
+                    .select('id')
+                    .single();
+                if (createdAnn && createdAnn.id) {
+                    await Promise.all([
+                        supabase.from('announcement_recipients').insert([{
+                            announcement_id: createdAnn.id,
+                            recipient_type: 'user',
+                            recipient_id: users.id
+                        }]),
+                        supabase.from('announcement_reads').insert([{
+                            announcement_id: createdAnn.id,
+                            user_id: users.id,
+                            is_read: false,
+                            read_at: null
+                        }])
+                    ]);
+                }
+            } catch (_) {}
         }
 
         const { data: existing } = await supabase

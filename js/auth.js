@@ -763,6 +763,16 @@ function getZoneLabel(zonaId) {
                         }
                         return;
                     }
+                    if (data && data.type === 'session_taken_over') {
+                        const mySid = localStorage.getItem('current_session_id');
+                        if (!data.newSessionId || mySid !== data.newSessionId) {
+                            ['jwt_token', 'token', 'sessionToken', 'user', 'current_session_id', 'user_password'].forEach((k) => {
+                                try { localStorage.removeItem(k); } catch (_) {}
+                            });
+                            window.location.href = '/login';
+                            return;
+                        }
+                    }
                     if (data && data.type === 'security_announcement') {
                         window.dispatchEvent(new CustomEvent('announcement-updated', { detail: data }));
                         showSecurityLoginToast(data);
