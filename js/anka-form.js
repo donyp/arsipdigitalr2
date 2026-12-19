@@ -1123,6 +1123,26 @@
     }
 
     window.initAnkaFormPage = function () {
+        var role = '';
+        try {
+            if (window.currentUser && window.currentUser.role) {
+                role = String(window.currentUser.role).trim().toLowerCase();
+            } else {
+                var rawU = localStorage.getItem('user') || localStorage.getItem('user_info');
+                if (rawU) role = String(JSON.parse(rawU).role || '').trim().toLowerCase();
+            }
+            if (!role) {
+                var tok = localStorage.getItem('jwt_token') || localStorage.getItem('token');
+                if (tok && tok.split('.').length === 3) {
+                    var pl = JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+                    if (pl && pl.role) role = String(pl.role).trim().toLowerCase();
+                }
+            }
+        } catch (_) {}
+        if (role !== 'developer' && role !== 'moderator') {
+            window.location.href = '/dashboard';
+            return;
+        }
         var root = $('afListView');
         if (!root || root.getAttribute('data-bound') === '1') return;
         root.setAttribute('data-bound', '1');

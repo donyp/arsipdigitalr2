@@ -3,6 +3,7 @@ const path = require('path');
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const { formatWibDateTime, buildStyledFormWorkbook } = require('./anka-form-xlsx');
+const { isDeveloperOnly } = require('./role-utils');
 
 const FALLBACK_DIR = path.join(__dirname, 'data');
 const FALLBACK_FILE = path.join(FALLBACK_DIR, 'anka-forms.json');
@@ -141,6 +142,29 @@ module.exports = (app, supabase, authenticateToken) => {
                     throw error;
                 }
             } else {
+                let mergedForms = forms || [];
+                // Auto-recovery: jika ada form di fallback JSON yang belum masuk Supabase, sinkronkan otomatis
+                try {
+                    const fb = readFallback();
+                    if (fb.forms && fb.forms.length > 0) {
+                        const existingIds = new Set(mergedForms.map(f => f.id));
+                        const missingForms = fb.forms.filter(f => f && f.id && !existingIds.has(f.id));
+                        if (missingForms.length > 0) {
+                            for (const mf of missingForms) {
+                                const { error: insErr } = await supabase.from('anka_forms').insert(mf);
+                                if (!insErr) {
+                                    mergedForms.push(mf);
+                                    const mfResps = (fb.responses || []).filter(r => r && r.form_id === mf.id);
+                                    if (mfResps.length > 0) {
+                                        await supabase.from('anka_form_responses').insert(mfResps).catch(() => {});
+                                    }
+                                }
+                            }
+                            mergedForms.sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+                        }
+                    }
+                } catch (_) {}
+
                 const { data: respRows } = await supabase
                     .from('anka_form_responses')
                     .select('form_id');
@@ -148,7 +172,7 @@ module.exports = (app, supabase, authenticateToken) => {
                 (respRows || []).forEach(r => {
                     counts[r.form_id] = (counts[r.form_id] || 0) + 1;
                 });
-                return (forms || []).map(f => ({ ...f, response_count: counts[f.id] || 0 }));
+                return mergedForms.map(f => ({ ...f, response_count: counts[f.id] || 0 }));
             }
         }
         const store = readFallback();
@@ -229,6 +253,13 @@ module.exports = (app, supabase, authenticateToken) => {
                 if (isMissingTableError(error)) useFallback = true;
                 else throw error;
             } else {
+                try {
+                    const store = readFallback();
+                    const prevLen = store.forms.length;
+                    store.forms = store.forms.filter(f => f.id !== id);
+                    store.responses = store.responses.filter(r => r.form_id !== id);
+                    if (store.forms.length !== prevLen) writeFallback(store);
+                } catch (_) {}
                 return true;
             }
         }
@@ -287,6 +318,13 @@ module.exports = (app, supabase, authenticateToken) => {
                 if (isMissingTableError(error)) useFallback = true;
                 else throw error;
             } else {
+                try {
+                    const store = readFallback();
+                    const prevLen = store.forms.length;
+                    store.forms = store.forms.filter(f => f.id !== id);
+                    store.responses = store.responses.filter(r => r.form_id !== id);
+                    if (store.forms.length !== prevLen) writeFallback(store);
+                } catch (_) {}
                 return true;
             }
         }
@@ -306,6 +344,13 @@ module.exports = (app, supabase, authenticateToken) => {
         return `${base}-${n}`;
     }
 
+    function requireDeveloper(req, res, next) {
+        if (!req.user || !isDeveloperOnly(req.user.role)) {
+            return res.status(403).json({ success: false, error: 'Akses ditolak. Menu ANKA Form khusus Developer.' });
+        }
+        next();
+    }
+
     // Stream realtime tanggapan (SSE)
     app.get('/api/anka-forms/stream', (req, res) => {
         const authHeader = req.headers && req.headers.authorization;
@@ -313,7 +358,10 @@ module.exports = (app, supabase, authenticateToken) => {
         if (!token) return res.status(401).json({ success: false, error: 'Unauthorized' });
         try {
             const secret = process.env.JWT_SECRET || 'arsip-digital-anka-secret-key-2026';
-            jwt.verify(String(token), secret);
+            const decoded = jwt.verify(String(token), secret);
+            if (!isDeveloperOnly(decoded && decoded.role)) {
+                return res.status(403).json({ success: false, error: 'Forbidden' });
+            }
         } catch (e) {
             return res.status(401).json({ success: false, error: 'Invalid token' });
         }
@@ -338,7 +386,7 @@ module.exports = (app, supabase, authenticateToken) => {
     });
 
     // List semua formulir
-    app.get('/api/anka-forms', authenticateToken, async (req, res) => {
+    app.get('/api/anka-forms', authenticateToken, requireDeveloper, async (req, res) => {
         try {
             const forms = await dbListForms();
             res.json({ success: true, forms });
@@ -349,7 +397,7 @@ module.exports = (app, supabase, authenticateToken) => {
     });
 
     // Buat formulir baru
-    app.post('/api/anka-forms', authenticateToken, async (req, res) => {
+    app.post('/api/anka-forms', authenticateToken, requireDeveloper, async (req, res) => {
         try {
             const body = req.body || {};
             const title = String(body.title || 'Formulir Tanpa Judul').trim().slice(0, 200) || 'Formulir Tanpa Judul';
@@ -397,7 +445,7 @@ module.exports = (app, supabase, authenticateToken) => {
     });
 
     // Detail formulir untuk editor
-    app.get('/api/anka-forms/:id', authenticateToken, async (req, res) => {
+    app.get('/api/anka-forms/:id', authenticateToken, requireDeveloper, async (req, res) => {
         try {
             const form = await dbGetFormById(req.params.id);
             if (!form) return res.status(404).json({ success: false, error: 'Formulir tidak ditemukan' });
@@ -410,7 +458,7 @@ module.exports = (app, supabase, authenticateToken) => {
     });
 
     // Update formulir
-    app.put('/api/anka-forms/:id', authenticateToken, async (req, res) => {
+    app.put('/api/anka-forms/:id', authenticateToken, requireDeveloper, async (req, res) => {
         try {
             const existing = await dbGetFormById(req.params.id);
             if (!existing) return res.status(404).json({ success: false, error: 'Formulir tidak ditemukan' });
@@ -441,7 +489,7 @@ module.exports = (app, supabase, authenticateToken) => {
     });
 
     // Duplikat formulir
-    app.post('/api/anka-forms/:id/duplicate', authenticateToken, async (req, res) => {
+    app.post('/api/anka-forms/:id/duplicate', authenticateToken, requireDeveloper, async (req, res) => {
         try {
             const src = await dbGetFormById(req.params.id);
             if (!src) return res.status(404).json({ success: false, error: 'Formulir tidak ditemukan' });
@@ -472,7 +520,7 @@ module.exports = (app, supabase, authenticateToken) => {
     });
 
     // Hapus formulir
-    app.delete('/api/anka-forms/:id', authenticateToken, async (req, res) => {
+    app.delete('/api/anka-forms/:id', authenticateToken, requireDeveloper, async (req, res) => {
         try {
             await dbDeleteForm(req.params.id);
             res.json({ success: true });
@@ -483,7 +531,7 @@ module.exports = (app, supabase, authenticateToken) => {
     });
 
     // Daftar tanggapan formulir
-    app.get('/api/anka-forms/:id/responses', authenticateToken, async (req, res) => {
+    app.get('/api/anka-forms/:id/responses', authenticateToken, requireDeveloper, async (req, res) => {
         try {
             const form = await dbGetFormById(req.params.id);
             if (!form) return res.status(404).json({ success: false, error: 'Formulir tidak ditemukan' });
@@ -496,7 +544,7 @@ module.exports = (app, supabase, authenticateToken) => {
     });
 
     // Hapus satu tanggapan
-    app.delete('/api/anka-forms/:id/responses/:respId', authenticateToken, async (req, res) => {
+    app.delete('/api/anka-forms/:id/responses/:respId', authenticateToken, requireDeveloper, async (req, res) => {
         try {
             await dbDeleteResponse(req.params.id, req.params.respId);
             broadcastFormEvent('response_deleted', { formId: req.params.id, responseId: req.params.respId });
@@ -508,7 +556,7 @@ module.exports = (app, supabase, authenticateToken) => {
     });
 
     // Export Excel (.xlsx) tanggapan
-    app.get('/api/anka-forms/:id/export-xlsx', authenticateToken, async (req, res) => {
+    app.get('/api/anka-forms/:id/export-xlsx', authenticateToken, requireDeveloper, async (req, res) => {
         try {
             const form = await dbGetFormById(req.params.id);
             if (!form) return res.status(404).json({ success: false, error: 'Formulir tidak ditemukan' });
@@ -525,7 +573,7 @@ module.exports = (app, supabase, authenticateToken) => {
     });
 
     // Export CSV tanggapan
-    app.get('/api/anka-forms/:id/export', authenticateToken, async (req, res) => {
+    app.get('/api/anka-forms/:id/export', authenticateToken, requireDeveloper, async (req, res) => {
         try {
             const form = await dbGetFormById(req.params.id);
             if (!form) return res.status(404).json({ success: false, error: 'Formulir tidak ditemukan' });
