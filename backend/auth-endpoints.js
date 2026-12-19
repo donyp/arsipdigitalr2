@@ -245,7 +245,7 @@ module.exports = function registerAuthEndpoints(app, supabase) {
                         str = str.replace(' ', 'T') + 'Z';
                     }
                     const ts = new Date(str).getTime();
-                    return !Number.isNaN(ts) && (nowMs - ts <= 90 * 1000);
+                    return !Number.isNaN(ts) && (nowMs - ts <= 45 * 1000);
                 });
 
                 if (onlineSess) {
