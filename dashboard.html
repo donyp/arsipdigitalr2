@@ -3120,8 +3120,11 @@
                         inboxBtn.title = 'Pengumuman';
                         inboxBtn.style.position = 'relative';
                         inboxBtn.style.overflow = 'visible';
-                        inboxBtn.onclick = () => {
-                            if (typeof window.openAnnouncementInboxModal === 'function') {
+                        inboxBtn.onclick = (e) => {
+                            e.stopPropagation();
+                            if (typeof window.toggleAnnouncementDropdown === 'function') {
+                                window.toggleAnnouncementDropdown(inboxBtn);
+                            } else if (typeof window.openAnnouncementInboxModal === 'function') {
                                 window.openAnnouncementInboxModal();
                             } else {
                                 window.location.href = '/pengumuman.html';

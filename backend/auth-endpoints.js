@@ -735,51 +735,6 @@ async function issueFullSession(supabase, users, maintenance, clientInfo = {}) {
                     }, 150);
                 } catch (_) {}
             }
-
-            // Catat notice pengumuman login perangkat baru dengan waktu & tempat
-            try {
-                const hdrs = clientInfo.reqHeaders || {};
-                const locParts = [hdrs['cf-ipcity'], hdrs['cf-region'], hdrs['cf-ipcountry']].filter(Boolean);
-                const locText = locParts.length > 0 ? `${locParts.join(', ')} (IP: ${ipAddress})` : `IP: ${ipAddress}`;
-                const timeWib = new Date().toLocaleString('id-ID', {
-                    timeZone: 'Asia/Jakarta',
-                    day: '2-digit',
-                    month: 'short',
-                    year: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    second: '2-digit'
-                }) + ' WIB';
-                const annTitle = 'Login Baru Menggantikan Sesi Sebelumnya';
-                const annContent = `Akun Anda (${users.username}) baru saja login dari perangkat lain sehingga sesi sebelumnya otomatis dikeluarkan.\n\n• Waktu: ${timeWib}\n• Tempat / IP: ${locText}\n• Perangkat: ${deviceInfo.browser} · ${deviceInfo.os} (${deviceInfo.deviceType})`;
-                const { data: createdAnn } = await supabase
-                    .from('announcements')
-                    .insert([{
-                        title: annTitle,
-                        content: annContent,
-                        announcement_type: 'Peringatan',
-                        recipient_type: 'specific_users',
-                        created_by: users.id,
-                        is_active: true
-                    }])
-                    .select('id')
-                    .single();
-                if (createdAnn && createdAnn.id) {
-                    await Promise.all([
-                        supabase.from('announcement_recipients').insert([{
-                            announcement_id: createdAnn.id,
-                            recipient_type: 'user',
-                            recipient_id: users.id
-                        }]),
-                        supabase.from('announcement_reads').insert([{
-                            announcement_id: createdAnn.id,
-                            user_id: users.id,
-                            is_read: false,
-                            read_at: null
-                        }])
-                    ]);
-                }
-            } catch (_) {}
         }
 
         const { data: existing } = await supabase

@@ -1062,6 +1062,7 @@
         }
 
         function setButtonState(state) {
+            if (typeof isProcessing !== 'undefined' && isProcessing) return;
             const btn = document.getElementById('login-btn');
             if (!btn) return;
 

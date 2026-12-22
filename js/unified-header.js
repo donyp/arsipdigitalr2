@@ -1567,13 +1567,366 @@ async function openActiveSessionsModal() {
 
 window.openActiveSessionsModal = openActiveSessionsModal;
 
+function formatRelativeWibTime(isoString) {
+    if (!isoString) return '-';
+    let s = String(isoString).trim();
+    if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(s)) {
+        s = s.replace(' ', 'T') + 'Z';
+    }
+    const d = new Date(s);
+    if (Number.isNaN(d.getTime())) return '-';
+    const diffSec = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+    if (diffSec < 60) return 'Baru saja';
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return `${diffMin} menit yang lalu`;
+    const diffHour = Math.floor(diffMin / 60);
+    if (diffHour < 24) return `${diffHour} jam yang lalu`;
+    const diffDay = Math.floor(diffHour / 24);
+    if (diffDay < 7) return `${diffDay} hari yang lalu`;
+    const diffWeek = Math.floor(diffDay / 7);
+    if (diffWeek < 5) return `${diffWeek} minggu yang lalu`;
+    const diffMonth = Math.floor(diffDay / 30);
+    if (diffMonth < 12) return `${diffMonth} bulan yang lalu`;
+    const diffYear = Math.floor(diffDay / 365);
+    return `${diffYear} tahun yang lalu`;
+}
+
+function openAnnouncementDetailPopup(item) {
+    let dOverlay = document.getElementById('announcement-detail-modal-overlay');
+    if (dOverlay) dOverlay.remove();
+
+    dOverlay = document.createElement('div');
+    dOverlay.id = 'announcement-detail-modal-overlay';
+    dOverlay.style.cssText = 'position:fixed;inset:0;z-index:1050;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,20,0.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);';
+
+    const typeBadge = escapeSessionHtml(item.announcement_type || 'Informasi');
+    const isWarn = ['peringatan', 'penting'].includes(String(item.announcement_type || '').toLowerCase());
+
+    dOverlay.innerHTML = `
+        <div style="width:100%;max-width:500px;border-radius:20px;overflow:hidden;background:#131826;border:1px solid rgba(148,163,184,0.24);box-shadow:0 28px 70px rgba(0,0,0,0.75);color:#f8fafc;">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid rgba(148,163,184,0.14);">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:${isWarn ? 'rgba(245,158,11,0.18)' : 'rgba(99,102,241,0.18)'};color:${isWarn ? '#fbbf24' : '#a5b4fc'};">${typeBadge}</span>
+                    <span style="font-size:12px;color:#94a3b8;">${escapeSessionHtml(formatSessionWibTime(item.created_at))}</span>
+                </div>
+                <button type="button" id="adm-close-btn" style="background:rgba(255,255,255,0.08);border:none;color:#cbd5e1;width:30px;height:30px;border-radius:9px;cursor:pointer;font-size:15px;">&times;</button>
+            </div>
+            <div style="padding:20px;">
+                <div style="font-size:17px;font-weight:700;color:#f8fafc;margin-bottom:12px;">${escapeSessionHtml(item.title)}</div>
+                <div style="font-size:13.5px;color:#cbd5e1;white-space:pre-line;line-height:1.65;background:rgba(15,23,42,0.45);border:1px solid rgba(148,163,184,0.14);border-radius:14px;padding:14px 16px;">${escapeSessionHtml(item.content)}</div>
+            </div>
+            <div style="padding:0 20px 18px;display:flex;justify-content:flex-end;">
+                <button type="button" id="adm-ok-btn" style="padding:9px 18px;border:none;border-radius:11px;background:#6366f1;color:#fff;font-size:13px;font-weight:600;cursor:pointer;">Tutup</button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(dOverlay);
+    const closeDetail = () => dOverlay.remove();
+    dOverlay.addEventListener('click', (e) => { if (e.target === dOverlay) closeDetail(); });
+    document.getElementById('adm-close-btn')?.addEventListener('click', closeDetail);
+    document.getElementById('adm-ok-btn')?.addEventListener('click', closeDetail);
+}
+
+function closeAnnouncementDropdown() {
+    const existing = document.getElementById('announcement-dropdown-popover');
+    if (!existing) return;
+    if (existing.dataset.closing === '1') return;
+    existing.dataset.closing = '1';
+    existing.classList.remove('open');
+    if (typeof existing._cleanupListeners === 'function') {
+        existing._cleanupListeners();
+    }
+    setTimeout(() => {
+        if (existing.parentNode) existing.remove();
+    }, 180);
+}
+
+async function toggleAnnouncementDropdown(anchorEl) {
+    const existing = document.getElementById('announcement-dropdown-popover');
+    if (existing) {
+        closeAnnouncementDropdown();
+        return;
+    }
+
+    // Tutup dropdown profil jika sedang terbuka
+    const profDd = document.getElementById('header-profile-dropdown');
+    if (profDd) profDd.classList.remove('open');
+
+    if (!document.getElementById('ann-dropdown-style')) {
+        const st = document.createElement('style');
+        st.id = 'ann-dropdown-style';
+        st.textContent = `
+            #announcement-dropdown-popover {
+                position: fixed;
+                z-index: 1035;
+                width: min(340px, calc(100vw - 24px));
+                border-radius: 14px;
+                overflow: hidden;
+                background: #ffffff;
+                border: 1px solid rgba(15, 23, 42, 0.10);
+                box-shadow: 0 18px 42px rgba(15, 23, 42, 0.16);
+                color: #0f172a;
+                font-family: inherit;
+                opacity: 0;
+                transform: translateY(-8px) scale(0.97);
+                transform-origin: top right;
+                transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            #announcement-dropdown-popover.open {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            html[data-dark-mode="true"] #announcement-dropdown-popover {
+                background: #13161f;
+                border-color: rgba(255, 255, 255, 0.10);
+                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.68);
+                color: #f8fafc;
+            }
+            .ann-dd-header {
+                padding: 13px 16px;
+                font-size: 14.5px;
+                font-weight: 700;
+                border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+            }
+            html[data-dark-mode="true"] .ann-dd-header {
+                border-bottom-color: rgba(255, 255, 255, 0.08);
+            }
+            .ann-dd-list {
+                max-height: 360px;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+            }
+            .ann-dd-list::-webkit-scrollbar { width: 5px; }
+            .ann-dd-list::-webkit-scrollbar-track { background: transparent; }
+            .ann-dd-list::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
+            .ann-dd-item {
+                padding: 12px 16px;
+                cursor: pointer;
+                border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+                transition: background 0.14s ease;
+                position: relative;
+            }
+            .ann-dd-item:last-child { border-bottom: none; }
+            .ann-dd-item:hover { background: rgba(99, 102, 241, 0.06); }
+            html[data-dark-mode="true"] .ann-dd-item {
+                border-bottom-color: rgba(255, 255, 255, 0.07);
+            }
+            html[data-dark-mode="true"] .ann-dd-item:hover {
+                background: rgba(255, 255, 255, 0.04);
+            }
+            .ann-dd-item-title-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                margin-bottom: 3px;
+            }
+            .ann-dd-item-title {
+                font-size: 13.5px;
+                font-weight: 700;
+                line-height: 1.35;
+                color: #0f172a;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            html[data-dark-mode="true"] .ann-dd-item-title { color: #f8fafc; }
+            .ann-dd-item.is-read .ann-dd-item-title {
+                font-weight: 600;
+                color: #475569;
+            }
+            html[data-dark-mode="true"] .ann-dd-item.is-read .ann-dd-item-title { color: #cbd5e1; }
+            .ann-dd-unread-dot {
+                width: 7px;
+                height: 7px;
+                border-radius: 999px;
+                background: #6366f1;
+                flex-shrink: 0;
+            }
+            .ann-dd-item-desc {
+                font-size: 12.5px;
+                line-height: 1.45;
+                color: #475569;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+                margin-bottom: 5px;
+            }
+            html[data-dark-mode="true"] .ann-dd-item-desc { color: #9ca3af; }
+            .ann-dd-item-time {
+                font-size: 11.5px;
+                color: #64748b;
+            }
+            html[data-dark-mode="true"] .ann-dd-item-time { color: #6b7280; }
+            .ann-dd-footer {
+                border-top: 1px solid rgba(15, 23, 42, 0.08);
+                padding: 4px;
+            }
+            html[data-dark-mode="true"] .ann-dd-footer {
+                border-top-color: rgba(255, 255, 255, 0.08);
+            }
+            .ann-dd-view-all {
+                width: 100%;
+                padding: 10px 12px;
+                border: none;
+                border-radius: 10px;
+                background: transparent;
+                color: #4f46e5;
+                font-size: 13px;
+                font-weight: 600;
+                cursor: pointer;
+                text-align: center;
+                transition: background 0.14s ease, color 0.14s ease;
+            }
+            .ann-dd-view-all:hover { background: rgba(79, 70, 229, 0.08); }
+            html[data-dark-mode="true"] .ann-dd-view-all { color: #818cf8; }
+            html[data-dark-mode="true"] .ann-dd-view-all:hover {
+                background: rgba(129, 140, 248, 0.10);
+                color: #a5b4fc;
+            }
+        `;
+        document.head.appendChild(st);
+    }
+
+    const popover = document.createElement('div');
+    popover.id = 'announcement-dropdown-popover';
+    popover.innerHTML = `
+        <div class="ann-dd-header">Notifikasi</div>
+        <div class="ann-dd-list" id="ann-dd-list">
+            <div style="text-align:center;padding:24px 16px;font-size:12.5px;color:#94a3b8;">
+                <i class="fas fa-spinner fa-spin" style="margin-right:6px;"></i>Memuat...
+            </div>
+        </div>
+        <div class="ann-dd-footer">
+            <button type="button" class="ann-dd-view-all" id="ann-dd-view-all-btn">Lihat semua notifikasi</button>
+        </div>
+    `;
+
+    const positionPopover = () => {
+        const vw = window.innerWidth;
+        const popW = Math.min(340, vw - 24);
+        if (anchorEl && typeof anchorEl.getBoundingClientRect === 'function') {
+            const rect = anchorEl.getBoundingClientRect();
+            const top = Math.min(window.innerHeight - 140, rect.bottom + 10);
+            let left = rect.right - popW;
+            if (left < 12) left = 12;
+            if (left + popW > vw - 12) left = vw - popW - 12;
+            popover.style.top = `${Math.max(12, top)}px`;
+            popover.style.left = `${left}px`;
+        } else {
+            popover.style.top = '68px';
+            popover.style.right = '16px';
+        }
+    };
+
+    document.body.appendChild(popover);
+    positionPopover();
+    requestAnimationFrame(() => popover.classList.add('open'));
+
+    const onDocClick = (e) => {
+        if (popover.contains(e.target)) return;
+        if (anchorEl && anchorEl.contains(e.target)) return;
+        closeAnnouncementDropdown();
+    };
+    const onKeyDown = (e) => {
+        if (e.key === 'Escape') closeAnnouncementDropdown();
+    };
+    const onResize = () => positionPopover();
+
+    setTimeout(() => {
+        document.addEventListener('click', onDocClick);
+        document.addEventListener('keydown', onKeyDown);
+        window.addEventListener('resize', onResize);
+    }, 0);
+
+    popover._cleanupListeners = () => {
+        document.removeEventListener('click', onDocClick);
+        document.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('resize', onResize);
+    };
+
+    document.getElementById('ann-dd-view-all-btn')?.addEventListener('click', () => {
+        closeAnnouncementDropdown();
+        openAnnouncementInboxModal();
+    });
+
+    const token = localStorage.getItem('jwt_token') || localStorage.getItem('token');
+    const renderDropdownItems = (items) => {
+        const listEl = document.getElementById('ann-dd-list');
+        if (!listEl) return;
+        if (!items || items.length === 0) {
+            listEl.innerHTML = '<div style="text-align:center;padding:24px 16px;font-size:12.5px;color:#94a3b8;">Belum ada notifikasi.</div>';
+            return;
+        }
+        const previewItems = items.slice(0, 5);
+        listEl.innerHTML = previewItems.map((item, idx) => {
+            const isRead = item.current_user_read === true;
+            const cleanContent = String(item.content || '').replace(/\s+/g, ' ').trim();
+            return `
+                <div class="ann-dd-item ${isRead ? 'is-read' : ''}" data-idx="${idx}">
+                    <div class="ann-dd-item-title-row">
+                        <div class="ann-dd-item-title">${escapeSessionHtml(item.title)}</div>
+                        ${isRead ? '' : '<span class="ann-dd-unread-dot" title="Belum dibaca"></span>'}
+                    </div>
+                    <div class="ann-dd-item-desc">${escapeSessionHtml(cleanContent)}</div>
+                    <div class="ann-dd-item-time">${escapeSessionHtml(formatRelativeWibTime(item.created_at))}</div>
+                </div>
+            `;
+        }).join('');
+
+        listEl.querySelectorAll('.ann-dd-item').forEach((el) => {
+            el.addEventListener('click', () => {
+                const idx = Number(el.getAttribute('data-idx'));
+                const item = previewItems[idx];
+                if (!item) return;
+                closeAnnouncementDropdown();
+                openAnnouncementDetailPopup(item);
+                if (!item.current_user_read && token) {
+                    item.current_user_read = true;
+                    fetch(`/api/announcements/${encodeURIComponent(item.id)}`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    }).then(() => window.dispatchEvent(new CustomEvent('announcement-updated'))).catch(() => {});
+                }
+            });
+        });
+    };
+
+    if (Array.isArray(window.__cachedAnnouncements)) {
+        renderDropdownItems(window.__cachedAnnouncements);
+    }
+
+    if (!token) return;
+    try {
+        const res = await fetch('/api/announcements', {
+            cache: 'no-store',
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        const items = Array.isArray(data.announcements) ? data.announcements : (Array.isArray(data) ? data : []);
+        if (!res.ok) throw new Error(data.error || 'Gagal memuat notifikasi');
+        window.__cachedAnnouncements = items;
+        renderDropdownItems(items);
+    } catch (err) {
+        if (!Array.isArray(window.__cachedAnnouncements)) {
+            const listEl = document.getElementById('ann-dd-list');
+            if (listEl) {
+                listEl.innerHTML = `<div style="text-align:center;padding:20px 16px;font-size:12.5px;color:#fca5a5;">${escapeSessionHtml(err.message)}</div>`;
+            }
+        }
+    }
+}
+
+window.toggleAnnouncementDropdown = toggleAnnouncementDropdown;
+
 async function openAnnouncementInboxModal() {
     let overlay = document.getElementById('announcement-inbox-modal-overlay');
     if (overlay) overlay.remove();
 
     overlay = document.createElement('div');
     overlay.id = 'announcement-inbox-modal-overlay';
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:1040;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,20,0.78);';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:1040;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,20,0.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);';
 
     overlay.innerHTML = `
         <style>
@@ -1628,43 +1981,6 @@ async function openAnnouncementInboxModal() {
     document.getElementById('aim-close-btn')?.addEventListener('click', close);
 
     const token = localStorage.getItem('jwt_token') || localStorage.getItem('token');
-
-    function openAnnouncementDetailPopup(item) {
-        let dOverlay = document.getElementById('announcement-detail-modal-overlay');
-        if (dOverlay) dOverlay.remove();
-
-        dOverlay = document.createElement('div');
-        dOverlay.id = 'announcement-detail-modal-overlay';
-        dOverlay.style.cssText = 'position:fixed;inset:0;z-index:1050;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,20,0.74);';
-
-        const typeBadge = escapeSessionHtml(item.announcement_type || 'Informasi');
-        const isWarn = ['peringatan', 'penting'].includes(String(item.announcement_type || '').toLowerCase());
-
-        dOverlay.innerHTML = `
-            <div style="width:100%;max-width:500px;border-radius:20px;overflow:hidden;background:#131826;border:1px solid rgba(148,163,184,0.24);box-shadow:0 28px 70px rgba(0,0,0,0.75);color:#f8fafc;">
-                <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid rgba(148,163,184,0.14);">
-                    <div style="display:flex;align-items:center;gap:8px;">
-                        <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:${isWarn ? 'rgba(245,158,11,0.18)' : 'rgba(99,102,241,0.18)'};color:${isWarn ? '#fbbf24' : '#a5b4fc'};">${typeBadge}</span>
-                        <span style="font-size:12px;color:#94a3b8;">${escapeSessionHtml(formatSessionWibTime(item.created_at))}</span>
-                    </div>
-                    <button type="button" id="adm-close-btn" style="background:rgba(255,255,255,0.08);border:none;color:#cbd5e1;width:30px;height:30px;border-radius:9px;cursor:pointer;font-size:15px;">&times;</button>
-                </div>
-                <div style="padding:20px;">
-                    <div style="font-size:17px;font-weight:700;color:#f8fafc;margin-bottom:12px;">${escapeSessionHtml(item.title)}</div>
-                    <div style="font-size:13.5px;color:#cbd5e1;white-space:pre-line;line-height:1.65;background:rgba(15,23,42,0.45);border:1px solid rgba(148,163,184,0.14);border-radius:14px;padding:14px 16px;">${escapeSessionHtml(item.content)}</div>
-                </div>
-                <div style="padding:0 20px 18px;display:flex;justify-content:flex-end;">
-                    <button type="button" id="adm-ok-btn" style="padding:9px 18px;border:none;border-radius:11px;background:#6366f1;color:#fff;font-size:13px;font-weight:600;cursor:pointer;">Tutup</button>
-                </div>
-            </div>
-        `;
-
-        document.body.appendChild(dOverlay);
-        const closeDetail = () => dOverlay.remove();
-        dOverlay.addEventListener('click', (e) => { if (e.target === dOverlay) closeDetail(); });
-        document.getElementById('adm-close-btn')?.addEventListener('click', closeDetail);
-        document.getElementById('adm-ok-btn')?.addEventListener('click', closeDetail);
-    }
 
     function renderAnnouncementItems(items) {
         const body = document.getElementById('aim-body');
