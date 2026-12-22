@@ -1660,12 +1660,12 @@ async function toggleAnnouncementDropdown(anchorEl) {
             #announcement-dropdown-popover {
                 position: fixed;
                 z-index: 1035;
-                width: min(340px, calc(100vw - 24px));
-                border-radius: 14px;
+                width: min(290px, calc(100vw - 24px));
+                border-radius: 12px;
                 overflow: hidden;
                 background: #ffffff;
                 border: 1px solid rgba(15, 23, 42, 0.10);
-                box-shadow: 0 18px 42px rgba(15, 23, 42, 0.16);
+                box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16);
                 color: #0f172a;
                 font-family: inherit;
                 opacity: 0;
@@ -1680,12 +1680,12 @@ async function toggleAnnouncementDropdown(anchorEl) {
             html[data-dark-mode="true"] #announcement-dropdown-popover {
                 background: #13161f;
                 border-color: rgba(255, 255, 255, 0.10);
-                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.68);
+                box-shadow: 0 18px 44px rgba(0, 0, 0, 0.68);
                 color: #f8fafc;
             }
             .ann-dd-header {
-                padding: 13px 16px;
-                font-size: 14.5px;
+                padding: 10px 14px;
+                font-size: 13px;
                 font-weight: 700;
                 border-bottom: 1px solid rgba(15, 23, 42, 0.08);
             }
@@ -1693,15 +1693,15 @@ async function toggleAnnouncementDropdown(anchorEl) {
                 border-bottom-color: rgba(255, 255, 255, 0.08);
             }
             .ann-dd-list {
-                max-height: 360px;
+                max-height: 280px;
                 overflow-y: auto;
                 overscroll-behavior: contain;
             }
-            .ann-dd-list::-webkit-scrollbar { width: 5px; }
+            .ann-dd-list::-webkit-scrollbar { width: 4px; }
             .ann-dd-list::-webkit-scrollbar-track { background: transparent; }
             .ann-dd-list::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
             .ann-dd-item {
-                padding: 12px 16px;
+                padding: 9px 14px;
                 cursor: pointer;
                 border-bottom: 1px solid rgba(15, 23, 42, 0.07);
                 transition: background 0.14s ease;
@@ -1719,11 +1719,11 @@ async function toggleAnnouncementDropdown(anchorEl) {
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                gap: 8px;
-                margin-bottom: 3px;
+                gap: 6px;
+                margin-bottom: 2px;
             }
             .ann-dd-item-title {
-                font-size: 13.5px;
+                font-size: 12px;
                 font-weight: 700;
                 line-height: 1.35;
                 color: #0f172a;
@@ -1738,43 +1738,43 @@ async function toggleAnnouncementDropdown(anchorEl) {
             }
             html[data-dark-mode="true"] .ann-dd-item.is-read .ann-dd-item-title { color: #cbd5e1; }
             .ann-dd-unread-dot {
-                width: 7px;
-                height: 7px;
+                width: 6px;
+                height: 6px;
                 border-radius: 999px;
                 background: #6366f1;
                 flex-shrink: 0;
             }
             .ann-dd-item-desc {
-                font-size: 12.5px;
-                line-height: 1.45;
+                font-size: 11px;
+                line-height: 1.4;
                 color: #475569;
                 display: -webkit-box;
                 -webkit-line-clamp: 2;
                 -webkit-box-orient: vertical;
                 overflow: hidden;
-                margin-bottom: 5px;
+                margin-bottom: 4px;
             }
             html[data-dark-mode="true"] .ann-dd-item-desc { color: #9ca3af; }
             .ann-dd-item-time {
-                font-size: 11.5px;
+                font-size: 10.5px;
                 color: #64748b;
             }
             html[data-dark-mode="true"] .ann-dd-item-time { color: #6b7280; }
             .ann-dd-footer {
                 border-top: 1px solid rgba(15, 23, 42, 0.08);
-                padding: 4px;
+                padding: 3px;
             }
             html[data-dark-mode="true"] .ann-dd-footer {
                 border-top-color: rgba(255, 255, 255, 0.08);
             }
             .ann-dd-view-all {
                 width: 100%;
-                padding: 10px 12px;
+                padding: 8px 10px;
                 border: none;
-                border-radius: 10px;
+                border-radius: 9px;
                 background: transparent;
                 color: #4f46e5;
-                font-size: 13px;
+                font-size: 12px;
                 font-weight: 600;
                 cursor: pointer;
                 text-align: center;
@@ -1806,7 +1806,7 @@ async function toggleAnnouncementDropdown(anchorEl) {
 
     const positionPopover = () => {
         const vw = window.innerWidth;
-        const popW = Math.min(340, vw - 24);
+        const popW = Math.min(290, vw - 24);
         if (anchorEl && typeof anchorEl.getBoundingClientRect === 'function') {
             const rect = anchorEl.getBoundingClientRect();
             const top = Math.min(window.innerHeight - 140, rect.bottom + 10);
@@ -1860,7 +1860,7 @@ async function toggleAnnouncementDropdown(anchorEl) {
             listEl.innerHTML = '<div style="text-align:center;padding:24px 16px;font-size:12.5px;color:#94a3b8;">Belum ada notifikasi.</div>';
             return;
         }
-        const previewItems = items.slice(0, 5);
+        const previewItems = items.slice(0, 3);
         listEl.innerHTML = previewItems.map((item, idx) => {
             const isRead = item.current_user_read === true;
             const cleanContent = String(item.content || '').replace(/\s+/g, ' ').trim();
