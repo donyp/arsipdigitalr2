@@ -330,57 +330,28 @@
         </div>
 
         <div id="mxResultSection" style="display:none;">
-          <div class="mx-stats">
+          <div class="mx-stats" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
             <div class="mx-stat">
               <div class="mx-stat-lbl">Bank &amp; No. Rekening</div>
               <div class="mx-stat-val" id="mxStatBank" style="font-size:15px;">-</div>
             </div>
             <div class="mx-stat">
-              <div class="mx-stat-lbl">Total Transaksi</div>
+              <div class="mx-stat-lbl">Total Baris Mutasi</div>
               <div class="mx-stat-val" id="mxStatCount">0</div>
-            </div>
-            <div class="mx-stat">
-              <div class="mx-stat-lbl">Total Kredit (Masuk)</div>
-              <div class="mx-stat-val" id="mxStatKredit" style="color:#34d399;">Rp 0</div>
-            </div>
-            <div class="mx-stat">
-              <div class="mx-stat-lbl">Total Debit (Keluar)</div>
-              <div class="mx-stat-val" id="mxStatDebit" style="color:#f87171;">Rp 0</div>
-            </div>
-            <div class="mx-stat">
-              <div class="mx-stat-lbl">Saldo Akhir &amp; Cek</div>
-              <div class="mx-stat-val" id="mxStatSaldo" style="font-size:15px;">Rp 0</div>
             </div>
           </div>
 
           <div class="mx-card">
             <div class="mx-toolbar">
               <div class="mx-toolbar-left">
-                <input type="text" id="mxSearchInput" class="mx-input" placeholder="Cari keterangan, tanggal, atau referensi...">
-                <select id="mxTypeFilter" class="mx-select">
-                  <option value="all">Semua Mutasi</option>
-                  <option value="kredit">Kredit (Masuk)</option>
-                  <option value="debit">Debit (Keluar)</option>
-                  <option value="mismatch">Perlu Cek Selisih</option>
-                </select>
+                <input type="text" id="mxSearchInput" class="mx-input" placeholder="Cari isi mutasi...">
               </div>
               <div style="font-size:12px;color:var(--color-text-secondary,#94a3b8);" id="mxMetaLine"></div>
             </div>
 
             <div class="mx-table-wrap">
               <table class="mx-table">
-                <thead>
-                  <tr>
-                    <th style="width:48px;">No</th>
-                    <th style="width:120px;">Tanggal</th>
-                    <th>Keterangan / Uraian</th>
-                    <th style="width:110px;">Ref / Cbg</th>
-                    <th class="mx-num" style="width:140px;">Debit (Keluar)</th>
-                    <th class="mx-num" style="width:140px;">Kredit (Masuk)</th>
-                    <th class="mx-num" style="width:150px;">Saldo</th>
-                    <th style="width:95px;">Status</th>
-                  </tr>
-                </thead>
+                <thead id="mxTableHead"></thead>
                 <tbody id="mxTableBody"></tbody>
               </table>
             </div>
@@ -395,7 +366,7 @@
   <script src="/js/sidebar.js?v=20261223_02"></script>
   <script src="/js/auth.js?v=20261219_02"></script>
   <script src="/js/spa-router.js?v=40"></script>
-  <script src="/js/mutasi-excel.js?v=20261223_01"></script>
+  <script src="/js/mutasi-excel.js?v=20261223_02"></script>
   <script>
     (function () {
       if (typeof initAuth === 'function') initAuth();

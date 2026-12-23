@@ -17,7 +17,6 @@ function parseIdNumber(raw) {
     const lastDot = s.lastIndexOf('.');
     const lastComma = s.lastIndexOf(',');
 
-    // Format Indonesia: 1.250.000,00 atau Inggris: 1,250,000.00
     if (lastComma > -1 && lastDot > -1) {
         if (lastComma > lastDot) {
             s = s.replace(/\./g, '').replace(',', '.');
@@ -76,7 +75,6 @@ async function extractPdfRowsByPage(buffer) {
             });
         }
 
-        // Group items into visual rows by Y coordinate (top-to-bottom)
         items.sort((a, b) => (b.y - a.y) || (a.x - b.x));
         const rows = [];
         for (const item of items) {
@@ -112,7 +110,6 @@ function detectBank(fullText) {
     if (upper.includes('BANK CENTRAL ASIA') || upper.includes('REKENING TAHAPAN') || upper.includes('KLIKBCA') || /\bBCA\b/.test(upper)) {
         return 'bca';
     }
-    // Heuristic fallback based on date/DB/CR pattern
     if (/\b\d{2}\/\d{2}\b.*\b(DB|CR)\b/.test(upper)) return 'bca';
     return 'bca';
 }
@@ -123,10 +120,7 @@ function extractMetadata(fullText, bank) {
         bank: bank.toUpperCase(),
         accountNumber: '-',
         accountName: '-',
-        period: '-',
-        currency: 'IDR',
-        openingBalance: null,
-        closingBalance: null
+        period: '-'
     };
 
     for (const line of lines.slice(0, 45)) {
@@ -144,24 +138,7 @@ function extractMetadata(fullText, bank) {
             const mPer = line.match(/(?:PERIODE|PERIOD|TANGGAL)\s*[:\-]?\s*(\d{1,2}[\/\- ]\w+[\/\- ]\d{2,4}\s*(?:s\.?d\.?|[-–]|to)\s*\d{1,2}[\/\- ]\w+[\/\- ]\d{2,4}|\w+\s+\d{4})/i);
             if (mPer) meta.period = mPer[1].trim();
         }
-        const mOpen = line.match(/SALDO\s*AWAL\s*[:\-]?\s*([\d.,]+)/i);
-        if (mOpen && meta.openingBalance === null) {
-            meta.openingBalance = parseIdNumber(mOpen[1]);
-        }
-        const mClose = line.match(/SALDO\s*AKHIR\s*[:\-]?\s*([\d.,]+)/i);
-        if (mClose) {
-            meta.closingBalance = parseIdNumber(mClose[1]);
-        }
     }
-
-    // Also scan last 25 lines for SALDO AKHIR
-    for (const line of lines.slice(-25)) {
-        const mClose = line.match(/SALDO\s*AKHIR\s*[:\-]?\s*([\d.,]+)/i);
-        if (mClose) {
-            meta.closingBalance = parseIdNumber(mClose[1]);
-        }
-    }
-
     return meta;
 }
 
@@ -172,13 +149,6 @@ function isNoiseLine(text) {
         /^BERSAMBUNG KE HALAMAN/,
         /^HALAMAN\s+\d+/,
         /^PAGE\s+\d+/,
-        /^TANGGAL\s+KETERANGAN/,
-        /^TANGGAL\s+URAIAN/,
-        /^DATE\s+DESCRIPTION/,
-        /^SALDO\s+AWAL\b/,
-        /^SALDO\s+AKHIR\b/,
-        /^MUTASI\s+(CR|DB|KREDIT|DEBET|DEBIT)\b/,
-        /^TOTAL\s+(MUTASI|DEBIT|DEBET|KREDIT)\b/,
         /^CATATAN\s*:/,
         /^APABILA\s+NASABAH/,
         /^PT\s+BANK\s+(CENTRAL ASIA|SYARIAH INDONESIA|MUAMALAT)/,
@@ -186,16 +156,19 @@ function isNoiseLine(text) {
         /^E-?STATEMENT/,
         /^NO\.?\s*REKENING/,
         /^PERIODE\b/,
-        /^MATA\s+UANG/
+        /^MATA\s+UANG/,
+        /^SALDO\s+AWAL\b/,
+        /^SALDO\s+AKHIR\b/,
+        /^MUTASI\s+(CR|DB|KREDIT|DEBET|DEBIT)\b/,
+        /^TOTAL\s+(MUTASI|DEBIT|DEBET|KREDIT)\b/
     ];
     return patterns.some((rx) => rx.test(u));
 }
 
-function parseBcaPages(pages) {
-    const transactions = [];
+function parseBcaExact(pages) {
+    const columns = ['TANGGAL', 'KETERANGAN', 'CBG', 'MUTASI', 'DB/CR', 'SALDO'];
+    const rowsOut = [];
     let current = null;
-
-    // BCA statement rows start with DD/MM (or DD/MM/YYYY)
     const dateStartRx = /^(\d{2}\/\d{2}(?:\/\d{2,4})?)$/;
 
     for (const page of pages) {
@@ -205,7 +178,6 @@ function parseBcaPages(pages) {
             const text = row.text;
             const upper = text.toUpperCase();
 
-            // Detect BCA header column X positions
             if (/TANGGAL/.test(upper) && (/KETERANGAN/.test(upper) || /URAIAN/.test(upper)) && /SALDO/.test(upper)) {
                 headerCols = {};
                 for (const it of row.items) {
@@ -225,18 +197,13 @@ function parseBcaPages(pages) {
             const startsWithDate = firstItem && dateStartRx.test(firstItem.str) && (!headerCols?.dateX || Math.abs(firstItem.x - headerCols.dateX) < 35);
 
             if (startsWithDate) {
-                if (current) transactions.push(current);
+                if (current) rowsOut.push(current);
 
-                const dateStr = firstItem.str;
                 let cbg = '';
-                let descParts = [];
-                let debit = 0;
-                let kredit = 0;
-                let saldo = null;
-
-                // Separate right-side numeric tokens vs description items
-                const restItems = row.items.slice(1);
+                const descParts = [];
                 const numericTokens = [];
+                const restItems = row.items.slice(1);
+
                 for (let i = 0; i < restItems.length; i++) {
                     const it = restItems[i];
                     const nextIt = restItems[i + 1];
@@ -247,55 +214,42 @@ function parseBcaPages(pages) {
                         continue;
                     }
 
-                    // Handle "1.000.000,00 DB" split across 2 items
                     if (isAmountToken(s)) {
                         let combined = s;
-                        let isDb = /\bDB\b/i.test(s);
-                        let isCr = /\bCR\b/i.test(s);
-                        if (!isDb && !isCr && nextIt && /^(DB|CR)$/i.test(nextIt.str.trim())) {
-                            combined += ' ' + nextIt.str.trim();
-                            isDb = /^DB$/i.test(nextIt.str.trim());
-                            isCr = /^CR$/i.test(nextIt.str.trim());
+                        let flag = /\b(DB|CR)\b/i.test(s) ? s.match(/\b(DB|CR)\b/i)[1].toUpperCase() : '';
+                        if (!flag && nextIt && /^(DB|CR)$/i.test(nextIt.str.trim())) {
+                            flag = nextIt.str.trim().toUpperCase();
+                            combined += ' ' + flag;
                             i++;
                         }
-                        numericTokens.push({
-                            val: parseIdNumber(combined),
-                            isDb,
-                            isCr,
-                            x: it.x
-                        });
+                        numericTokens.push({ val: parseIdNumber(combined), flag, x: it.x });
                     } else if (!/^(DB|CR)$/i.test(s)) {
                         descParts.push(s);
                     }
                 }
 
-                // Assign numeric tokens to mutasi (DB/CR) and saldo
+                let mutasi = '';
+                let mutasiType = '';
+                let saldo = '';
+
                 if (numericTokens.length >= 2) {
                     const last = numericTokens[numericTokens.length - 1];
                     const mut = numericTokens[numericTokens.length - 2];
-                    saldo = last.val;
-                    if (mut.isDb) debit = mut.val || 0;
-                    else kredit = mut.val || 0;
+                    saldo = last.val ?? '';
+                    mutasi = mut.val ?? '';
+                    mutasiType = mut.flag || '';
                 } else if (numericTokens.length === 1) {
                     const tok = numericTokens[0];
-                    if (tok.isDb) debit = tok.val || 0;
-                    else if (tok.isCr || (headerCols?.mutasiX && headerCols?.saldoX && Math.abs(tok.x - headerCols.mutasiX) < Math.abs(tok.x - headerCols.saldoX))) {
-                        kredit = tok.val || 0;
+                    if (tok.flag || (headerCols?.mutasiX && headerCols?.saldoX && Math.abs(tok.x - headerCols.mutasiX) < Math.abs(tok.x - headerCols.saldoX))) {
+                        mutasi = tok.val ?? '';
+                        mutasiType = tok.flag || '';
                     } else {
-                        saldo = tok.val;
+                        saldo = tok.val ?? '';
                     }
                 }
 
-                current = {
-                    tanggal: dateStr,
-                    keterangan: descParts.join(' ').trim(),
-                    ref: cbg,
-                    debit,
-                    kredit,
-                    saldo
-                };
+                current = [firstItem.str, descParts.join(' ').trim(), cbg, mutasi, mutasiType, saldo];
             } else if (current) {
-                // Continuation line for current transaction
                 const lineParts = [];
                 for (let i = 0; i < row.items.length; i++) {
                     const it = row.items[i];
@@ -304,170 +258,140 @@ function parseBcaPages(pages) {
 
                     if (isAmountToken(s) && headerCols?.mutasiX && it.x >= headerCols.mutasiX - 30) {
                         let combined = s;
-                        let isDb = /\bDB\b/i.test(s);
-                        let isCr = /\bCR\b/i.test(s);
-                        if (!isDb && !isCr && nextIt && /^(DB|CR)$/i.test(nextIt.str.trim())) {
-                            combined += ' ' + nextIt.str.trim();
-                            isDb = /^DB$/i.test(nextIt.str.trim());
-                            isCr = /^CR$/i.test(nextIt.str.trim());
+                        let flag = /\b(DB|CR)\b/i.test(s) ? s.match(/\b(DB|CR)\b/i)[1].toUpperCase() : '';
+                        if (!flag && nextIt && /^(DB|CR)$/i.test(nextIt.str.trim())) {
+                            flag = nextIt.str.trim().toUpperCase();
+                            combined += ' ' + flag;
                             i++;
                         }
                         const val = parseIdNumber(combined);
-                        if (headerCols?.saldoX && Math.abs(it.x - headerCols.saldoX) < 40 && !isDb && !isCr) {
-                            if (current.saldo === null) current.saldo = val;
-                        } else if (isDb) {
-                            current.debit = val || 0;
-                        } else if (isCr) {
-                            current.kredit = val || 0;
+                        if (headerCols?.saldoX && Math.abs(it.x - headerCols.saldoX) < 40 && !flag) {
+                            if (current[5] === '') current[5] = val ?? '';
+                        } else {
+                            if (current[3] === '') current[3] = val ?? '';
+                            if (current[4] === '' && flag) current[4] = flag;
                         }
                     } else if (!/^(DB|CR)$/i.test(s)) {
                         lineParts.push(s);
                     }
                 }
                 if (lineParts.length > 0) {
-                    current.keterangan = [current.keterangan, lineParts.join(' ')].filter(Boolean).join(' ').trim();
+                    current[1] = [current[1], lineParts.join(' ')].filter(Boolean).join(' ').trim();
                 }
             }
         }
     }
 
-    if (current) transactions.push(current);
-    return transactions;
+    if (current) rowsOut.push(current);
+    return { columns, rows: rowsOut };
 }
 
-function parseColumnarBankPages(pages, bank) {
-    // Supports BSI & Bank Muamalat (explicit Debit, Kredit, Saldo columns)
-    const transactions = [];
+function parseColumnarPdfExact(pages) {
+    // Detect exact header columns from PDF (BSI / Muamalat) and map every cell by X coordinate
+    let detectedHeaders = null;
+    const rowsOut = [];
     let current = null;
     const dateStartRx = /^(\d{2}[\/\-]\d{2}[\/\-]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:Jan|Feb|Mar|Apr|Mei|May|Jun|Jul|Agu|Aug|Sep|Okt|Oct|Nov|Des|Dec)\s+\d{2,4})/i;
 
-    let lastCols = null;
+    const buildHeaderClusters = (rowItems) => {
+        const clusters = [];
+        for (const it of rowItems) {
+            const prev = clusters[clusters.length - 1];
+            if (prev && (it.x - prev.endX) <= 14) {
+                prev.label += ' ' + it.str.trim();
+                prev.endX = it.x + it.w;
+            } else {
+                clusters.push({ label: it.str.trim(), x: it.x, endX: it.x + it.w });
+            }
+        }
+        return clusters;
+    };
 
     for (const page of pages) {
-        let cols = lastCols;
-
         for (const row of page.rows) {
             const text = row.text;
             const upper = text.toUpperCase();
 
-            // Detect column header row
             if ((/TANGGAL|DATE|TGL/.test(upper)) && (/KETERANGAN|URAIAN|DESKRIPSI|DESCRIPTION|TRANSAKSI/.test(upper)) && (/DEBIT|DEBET|KREDIT|CREDIT|SALDO|BALANCE/.test(upper))) {
-                cols = {};
-                for (const it of row.items) {
-                    const s = it.str.toUpperCase();
-                    if (/TANGGAL|DATE|TGL/.test(s)) cols.dateX = it.x;
-                    else if (/NO\.?\s*REF|REFERENSI|REF/.test(s)) cols.refX = it.x;
-                    else if (/KETERANGAN|URAIAN|DESKRIPSI|DESCRIPTION/.test(s)) cols.descX = it.x;
-                    else if (/DEBIT|DEBET|KELUAR/.test(s)) cols.debitX = it.x;
-                    else if (/KREDIT|CREDIT|MASUK/.test(s)) cols.kreditX = it.x;
-                    else if (/SALDO|BALANCE/.test(s)) cols.saldoX = it.x;
+                const clusters = buildHeaderClusters(row.items);
+                if (clusters.length >= 4 && !detectedHeaders) {
+                    detectedHeaders = clusters;
                 }
-                lastCols = cols;
                 continue;
             }
 
             if (isNoiseLine(text)) continue;
 
-            const firstStr = row.items[0]?.str || '';
+            if (!detectedHeaders) {
+                detectedHeaders = [
+                    { label: 'TANGGAL', x: 30 },
+                    { label: 'NO. REFERENSI', x: 110 },
+                    { label: 'KETERANGAN', x: 190 },
+                    { label: 'DEBIT', x: 360 },
+                    { label: 'KREDIT', x: 440 },
+                    { label: 'SALDO', x: 520 }
+                ];
+            }
+
+            const dateColX = detectedHeaders[0].x;
             const mDate = text.match(dateStartRx);
-            const startsWithDate = Boolean(mDate) && (!cols?.dateX || Math.abs((row.items[0]?.x || 0) - cols.dateX) < 45);
+            const startsWithDate = Boolean(mDate) && Math.abs((row.items[0]?.x || 0) - dateColX) < 48;
+
+            const nearestColIdx = (x, str) => {
+                // Keep numeric tokens on numeric columns when possible
+                let bestIdx = 0;
+                let bestDist = Infinity;
+                for (let c = 0; c < detectedHeaders.length; c++) {
+                    const lbl = detectedHeaders[c].label.toUpperCase();
+                    const isNumCol = /DEBIT|DEBET|KREDIT|CREDIT|SALDO|BALANCE|MUTASI|NOMINAL|JUMLAH/.test(lbl);
+                    if (isAmountToken(str) && c > 0 && !isNumCol && detectedHeaders.some((h) => /DEBIT|DEBET|KREDIT|CREDIT|SALDO|BALANCE/.test(h.label.toUpperCase()))) {
+                        continue;
+                    }
+                    const dist = Math.abs(x - detectedHeaders[c].x);
+                    if (dist < bestDist) {
+                        bestDist = dist;
+                        bestIdx = c;
+                    }
+                }
+                return bestIdx;
+            };
 
             if (startsWithDate) {
-                if (current) transactions.push(current);
-
-                let dateVal = mDate[1];
-                let refParts = [];
-                let descParts = [];
-                let debit = 0;
-                let kredit = 0;
-                let saldo = null;
-
-                // Optional time right after date (e.g. "08:30:12")
-                let idxStart = 1;
-                if (row.items[1] && /^\d{2}:\d{2}(:\d{2})?$/.test(row.items[1].str.trim())) {
-                    dateVal += ' ' + row.items[1].str.trim();
-                    idxStart = 2;
-                }
-
-                const amountCandidates = [];
-                for (let i = idxStart; i < row.items.length; i++) {
-                    const it = row.items[i];
-                    const s = it.str.trim();
-                    if (isAmountToken(s)) {
-                        amountCandidates.push({
-                            val: parseIdNumber(s),
-                            isDb: /\b(DB|D)\b/i.test(s),
-                            isCr: /\b(CR|K)\b/i.test(s),
-                            x: it.x
-                        });
-                    } else if (cols?.refX && Math.abs(it.x - cols.refX) < 40 && /^[A-Z0-9\-\/]{4,24}$/i.test(s)) {
-                        refParts.push(s);
-                    } else if (!/^(DB|CR|D|K)$/i.test(s)) {
-                        descParts.push(s);
-                    }
-                }
-
-                // Map amounts using X-coordinate distance to Debit / Kredit / Saldo headers
-                if (cols && (cols.debitX !== undefined || cols.kreditX !== undefined) && cols.saldoX !== undefined) {
-                    for (const cand of amountCandidates) {
-                        const distDebit = cols.debitX !== undefined ? Math.abs(cand.x - cols.debitX) : 9999;
-                        const distKredit = cols.kreditX !== undefined ? Math.abs(cand.x - cols.kreditX) : 9999;
-                        const distSaldo = Math.abs(cand.x - cols.saldoX);
-
-                        if (distSaldo <= distDebit && distSaldo <= distKredit) {
-                            saldo = cand.val;
-                        } else if (cand.isDb || distDebit < distKredit) {
-                            debit = cand.val || 0;
-                        } else {
-                            kredit = cand.val || 0;
-                        }
-                    }
-                } else if (amountCandidates.length >= 3) {
-                    debit = amountCandidates[amountCandidates.length - 3].val || 0;
-                    kredit = amountCandidates[amountCandidates.length - 2].val || 0;
-                    saldo = amountCandidates[amountCandidates.length - 1].val;
-                } else if (amountCandidates.length === 2) {
-                    const mut = amountCandidates[0];
-                    saldo = amountCandidates[1].val;
-                    if (mut.isDb) debit = mut.val || 0;
-                    else if (mut.isCr) kredit = mut.val || 0;
-                    else if (bank === 'bsi' || bank === 'muamalat') kredit = mut.val || 0;
-                } else if (amountCandidates.length === 1) {
-                    saldo = amountCandidates[0].val;
-                }
-
-                current = {
-                    tanggal: dateVal,
-                    keterangan: descParts.join(' ').trim(),
-                    ref: refParts.join(' ').trim(),
-                    debit,
-                    kredit,
-                    saldo
-                };
-            } else if (current) {
-                const extraParts = [];
+                if (current) rowsOut.push(current);
+                current = new Array(detectedHeaders.length).fill('');
                 for (const it of row.items) {
-                    const s = it.str.trim();
-                    if (!isAmountToken(s) && !/^(DB|CR|D|K)$/i.test(s)) {
-                        extraParts.push(s);
+                    const cIdx = nearestColIdx(it.x, it.str);
+                    current[cIdx] = current[cIdx] ? `${current[cIdx]} ${it.str}`.trim() : it.str.trim();
+                }
+                // Convert numeric columns to actual numbers when parseable
+                for (let c = 0; c < detectedHeaders.length; c++) {
+                    const lbl = detectedHeaders[c].label.toUpperCase();
+                    if (/DEBIT|DEBET|KREDIT|CREDIT|SALDO|BALANCE|MUTASI|NOMINAL|JUMLAH/.test(lbl) && current[c]) {
+                        const n = parseIdNumber(current[c]);
+                        if (n !== null) current[c] = n;
                     }
                 }
-                if (extraParts.length > 0) {
-                    current.keterangan = [current.keterangan, extraParts.join(' ')].filter(Boolean).join(' ').trim();
+            } else if (current) {
+                // Continuation text belongs to description column (or nearest non-numeric column)
+                let descColIdx = detectedHeaders.findIndex((h) => /KETERANGAN|URAIAN|DESKRIPSI|DESCRIPTION|TRANSAKSI/i.test(h.label));
+                if (descColIdx < 0) descColIdx = Math.min(1, detectedHeaders.length - 1);
+                const extra = row.items.map((it) => it.str.trim()).filter(Boolean).join(' ');
+                if (extra) {
+                    current[descColIdx] = [current[descColIdx], extra].filter(Boolean).join(' ').trim();
                 }
             }
         }
     }
 
-    if (current) transactions.push(current);
-    return transactions;
+    if (current) rowsOut.push(current);
+    const columns = (detectedHeaders || []).map((h) => h.label);
+    return { columns, rows: rowsOut };
 }
 
-function parseCsvOrTxtMutasi(text, forcedBank) {
+function parseCsvOrTxtExact(text, forcedBank) {
     const lines = String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-    const detected = forcedBank && forcedBank !== 'auto' ? forcedBank : detectBank(text);
-    const metadata = extractMetadata(text, detected);
-    const transactions = [];
+    const bank = forcedBank && forcedBank !== 'auto' ? forcedBank : detectBank(text);
+    const metadata = extractMetadata(text, bank);
 
     const splitCsvLine = (line, delim) => {
         const out = [];
@@ -475,14 +399,9 @@ function parseCsvOrTxtMutasi(text, forcedBank) {
         let inQ = false;
         for (let i = 0; i < line.length; i++) {
             const ch = line[i];
-            if (ch === '"') {
-                inQ = !inQ;
-            } else if (ch === delim && !inQ) {
-                out.push(cur.trim());
-                cur = '';
-            } else {
-                cur += ch;
-            }
+            if (ch === '"') inQ = !inQ;
+            else if (ch === delim && !inQ) { out.push(cur.trim()); cur = ''; }
+            else cur += ch;
         }
         out.push(cur.trim());
         return out;
@@ -490,116 +409,36 @@ function parseCsvOrTxtMutasi(text, forcedBank) {
 
     const delim = (lines.find((l) => l.includes(';') || l.includes(',')) || '').includes(';') ? ';' : ',';
     let headerIdx = -1;
-    let colIdx = { date: 0, desc: 1, ref: -1, debit: -1, kredit: -1, mutasi: -1, type: -1, saldo: -1 };
+    let columns = [];
 
     for (let i = 0; i < Math.min(lines.length, 40); i++) {
-        const cols = splitCsvLine(lines[i], delim).map((c) => c.toUpperCase());
-        if (cols.some((c) => /TANGGAL|DATE/.test(c)) && cols.some((c) => /KETERANGAN|URAIAN|DESKRIPSI/.test(c))) {
+        const cols = splitCsvLine(lines[i], delim);
+        if (cols.some((c) => /TANGGAL|DATE/i.test(c)) && cols.some((c) => /KETERANGAN|URAIAN|DESKRIPSI/i.test(c))) {
             headerIdx = i;
-            cols.forEach((c, idx) => {
-                if (/TANGGAL|DATE/.test(c)) colIdx.date = idx;
-                else if (/KETERANGAN|URAIAN|DESKRIPSI/.test(c)) colIdx.desc = idx;
-                else if (/CBG|CABANG|REF/.test(c)) colIdx.ref = idx;
-                else if (/DEBIT|DEBET|KELUAR/.test(c)) colIdx.debit = idx;
-                else if (/KREDIT|CREDIT|MASUK/.test(c)) colIdx.kredit = idx;
-                else if (/MUTASI|JUMLAH|AMOUNT/.test(c)) colIdx.mutasi = idx;
-                else if (/TIPE|JENIS|DB\/CR/.test(c)) colIdx.type = idx;
-                else if (/SALDO|BALANCE/.test(c)) colIdx.saldo = idx;
-            });
+            columns = cols;
             break;
         }
     }
 
-    for (let i = headerIdx + 1; i < lines.length; i++) {
-        const cols = splitCsvLine(lines[i], delim);
-        if (cols.length < 3) continue;
-        const tgl = cols[colIdx.date] || '';
-        if (!/\d{2}[\/\-]\d{2}/.test(tgl)) continue;
-
-        let debit = 0;
-        let kredit = 0;
-        if (colIdx.debit >= 0 || colIdx.kredit >= 0) {
-            debit = colIdx.debit >= 0 ? (parseIdNumber(cols[colIdx.debit]) || 0) : 0;
-            kredit = colIdx.kredit >= 0 ? (parseIdNumber(cols[colIdx.kredit]) || 0) : 0;
-        } else if (colIdx.mutasi >= 0) {
-            const rawMut = cols[colIdx.mutasi] || '';
-            const val = parseIdNumber(rawMut) || 0;
-            const flag = (colIdx.type >= 0 ? cols[colIdx.type] : rawMut).toUpperCase();
-            if (/DB|DEBIT|DEBET|\bD\b/.test(flag)) debit = val;
-            else kredit = val;
+    const rows = [];
+    if (headerIdx >= 0) {
+        for (let i = headerIdx + 1; i < lines.length; i++) {
+            const cols = splitCsvLine(lines[i], delim);
+            if (cols.length < 2) continue;
+            if (!/\d{2}[\/\-]\d{2}/.test(cols[0] || '')) continue;
+            const row = columns.map((h, idx) => {
+                const raw = (cols[idx] ?? '').replace(/^"|"$/g, '').trim();
+                if (/DEBIT|DEBET|KREDIT|CREDIT|SALDO|BALANCE|MUTASI|JUMLAH|AMOUNT/i.test(h) && raw) {
+                    const n = parseIdNumber(raw);
+                    return n !== null ? n : raw;
+                }
+                return raw;
+            });
+            rows.push(row);
         }
-
-        transactions.push({
-            tanggal: tgl,
-            keterangan: (cols[colIdx.desc] || '').replace(/^"|"$/g, ''),
-            ref: colIdx.ref >= 0 ? (cols[colIdx.ref] || '') : '',
-            debit,
-            kredit,
-            saldo: colIdx.saldo >= 0 ? parseIdNumber(cols[colIdx.saldo]) : null
-        });
     }
 
-    return { bank: detected, metadata, transactions };
-}
-
-function reconcileTransactions(transactions, metadata) {
-    let totalDebit = 0;
-    let totalKredit = 0;
-    let mismatchCount = 0;
-
-    // Infer opening balance from first transaction if missing
-    let prevSaldo = metadata.openingBalance;
-    if (prevSaldo === null && transactions.length > 0 && transactions[0].saldo !== null) {
-        prevSaldo = transactions[0].saldo - (transactions[0].kredit || 0) + (transactions[0].debit || 0);
-        metadata.openingBalance = prevSaldo;
-    }
-
-    const verified = transactions.map((tx, idx) => {
-        const debit = Number(tx.debit) || 0;
-        const kredit = Number(tx.kredit) || 0;
-        const saldo = tx.saldo !== null && tx.saldo !== undefined ? Number(tx.saldo) : null;
-        totalDebit += debit;
-        totalKredit += kredit;
-
-        let statusCek = 'OK';
-        if (prevSaldo !== null && saldo !== null) {
-            const expected = prevSaldo + kredit - debit;
-            if (Math.abs(expected - saldo) > 1.5) {
-                statusCek = 'Cek Selisih';
-                mismatchCount++;
-            }
-        }
-        if (saldo !== null) prevSaldo = saldo;
-
-        return {
-            no: idx + 1,
-            tanggal: tx.tanggal || '',
-            keterangan: tx.keterangan || '',
-            ref: tx.ref || '',
-            debit,
-            kredit,
-            saldo,
-            status_cek: statusCek
-        };
-    });
-
-    const lastSaldo = verified.length > 0 ? verified[verified.length - 1].saldo : metadata.closingBalance;
-    if (metadata.closingBalance === null && lastSaldo !== null) {
-        metadata.closingBalance = lastSaldo;
-    }
-
-    return {
-        transactions: verified,
-        summary: {
-            totalTransactions: verified.length,
-            totalDebit,
-            totalKredit,
-            netFlow: totalKredit - totalDebit,
-            openingBalance: metadata.openingBalance,
-            closingBalance: metadata.closingBalance,
-            mismatchCount
-        }
-    };
+    return { bank, metadata, columns, rows };
 }
 
 function buildMutasiStylesXml(accentArgb) {
@@ -608,22 +447,17 @@ function buildMutasiStylesXml(accentArgb) {
   <numFmts count="1">
     <numFmt numFmtId="164" formatCode="#,##0"/>
   </numFmts>
-  <fonts count="6">
+  <fonts count="2">
     <font><sz val="10.5"/><color rgb="FF0F172A"/><name val="Calibri"/></font>
-    <font><b/><sz val="14"/><color rgb="${accentArgb}"/><name val="Calibri"/></font>
-    <font><i/><sz val="9.5"/><color rgb="FF64748B"/><name val="Calibri"/></font>
     <font><b/><sz val="10.5"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
-    <font><b/><sz val="10.5"/><color rgb="FF0F172A"/><name val="Calibri"/></font>
-    <font><b/><sz val="10.5"/><color rgb="FFB91C1C"/><name val="Calibri"/></font>
   </fonts>
-  <fills count="5">
+  <fills count="4">
     <fill><patternFill patternType="none"/></fill>
     <fill><patternFill patternType="gray125"/></fill>
     <fill><patternFill patternType="solid"><fgColor rgb="${accentArgb}"/></patternFill></fill>
     <fill><patternFill patternType="solid"><fgColor rgb="FFF8FAFC"/></patternFill></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/></patternFill></fill>
   </fills>
-  <borders count="3">
+  <borders count="2">
     <border><left/><right/><top/><bottom/><diagonal/></border>
     <border>
       <left style="thin"><color rgb="FFCBD5E1"/></left>
@@ -632,31 +466,17 @@ function buildMutasiStylesXml(accentArgb) {
       <bottom style="thin"><color rgb="FFCBD5E1"/></bottom>
       <diagonal/>
     </border>
-    <border>
-      <left style="thin"><color rgb="FF94A3B8"/></left>
-      <right style="thin"><color rgb="FF94A3B8"/></right>
-      <top style="medium"><color rgb="FF334155"/></top>
-      <bottom style="double"><color rgb="FF334155"/></bottom>
-      <diagonal/>
-    </border>
   </borders>
   <cellStyleXfs count="1">
     <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
   </cellStyleXfs>
-  <cellXfs count="13">
+  <cellXfs count="6">
     <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
-    <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>
-    <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>
-    <xf numFmtId="0" fontId="3" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
     <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
     <xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
-    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
-    <xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
     <xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
-    <xf numFmtId="164" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
-    <xf numFmtId="0" fontId="4" fillId="4" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
-    <xf numFmtId="164" fontId="4" fillId="4" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
-    <xf numFmtId="0" fontId="5" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
   </cellXfs>
   <cellStyles count="1">
     <cellStyle name="Normal" xfId="0" builtinId="0"/>
@@ -664,8 +484,8 @@ function buildMutasiStylesXml(accentArgb) {
 </styleSheet>`;
 }
 
-function buildMutasiWorkbookBuffer(bank, metadata, transactions) {
-    const bankUpper = String(bank || metadata?.bank || 'BCA').toUpperCase();
+function buildMutasiWorkbookBuffer(bank, columns, rows) {
+    const bankUpper = String(bank || 'BCA').toUpperCase();
     const accentMap = {
         BCA: 'FF1D4ED8',
         BSI: 'FF0D9488',
@@ -673,134 +493,32 @@ function buildMutasiWorkbookBuffer(bank, metadata, transactions) {
     };
     const accentArgb = accentMap[bankUpper] || 'FF1D4ED8';
 
-    const reconciled = reconcileTransactions(transactions || [], metadata || {});
-    const rows = reconciled.transactions;
-    const summary = reconciled.summary;
+    const safeCols = Array.isArray(columns) && columns.length > 0 ? columns : ['TANGGAL', 'KETERANGAN', 'MUTASI', 'SALDO'];
+    const safeRows = Array.isArray(rows) ? rows : [];
+    const aoa = [safeCols, ...safeRows];
 
     const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
 
-    // Sheet 1: Mutasi Rekening
-    const aoa = [
-        [`LAPORAN MUTASI REKENING — BANK ${bankUpper}`],
-        [`No. Rekening: ${metadata?.accountNumber || '-'}  |  Pemilik: ${metadata?.accountName || '-'}  |  Periode: ${metadata?.period || '-'}`],
-        [],
-        ['No', 'Tanggal', 'Keterangan / Uraian', 'Cabang / Ref', 'Debit (Keluar)', 'Kredit (Masuk)', 'Saldo', 'Status Cek']
-    ];
-
-    const headerRowIdx = 3; // 0-indexed row 4
-    rows.forEach((tx) => {
-        aoa.push([
-            tx.no,
-            tx.tanggal,
-            tx.keterangan,
-            tx.ref || '-',
-            tx.debit || 0,
-            tx.kredit || 0,
-            tx.saldo !== null ? tx.saldo : '',
-            tx.status_cek || 'OK'
-        ]);
+    // Auto-fit column widths neatly based on actual content
+    ws['!cols'] = safeCols.map((colName, cIdx) => {
+        let maxLen = String(colName || '').length + 4;
+        for (let r = 0; r < Math.min(safeRows.length, 300); r++) {
+            const val = safeRows[r]?.[cIdx];
+            const len = String(val ?? '').length;
+            if (len > maxLen) maxLen = len;
+        }
+        const isDesc = /KETERANGAN|URAIAN|DESKRIPSI|DESCRIPTION/i.test(String(colName));
+        return { wch: Math.min(isDesc ? 55 : 26, Math.max(10, maxLen + 2)) };
     });
 
-    const firstDataExcelRow = headerRowIdx + 2; // 1-based row 5
-    const lastDataExcelRow = firstDataExcelRow + Math.max(0, rows.length - 1);
-    const totalRowIdx = aoa.length;
-    aoa.push([
-        '',
-        '',
-        'TOTAL MUTASI',
-        `${rows.length} Transaksi`,
-        rows.length > 0 ? { f: `SUM(E${firstDataExcelRow}:E${lastDataExcelRow})` } : 0,
-        rows.length > 0 ? { f: `SUM(F${firstDataExcelRow}:F${lastDataExcelRow})` } : 0,
-        summary.closingBalance !== null ? summary.closingBalance : '',
-        summary.mismatchCount === 0 ? 'Balance OK' : `${summary.mismatchCount} Selisih`
-    ]);
-
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!merges'] = [
-        { s: { r: 0, c: 0 }, e: { r: 0, c: 7 } },
-        { s: { r: 1, c: 0 }, e: { r: 1, c: 7 } }
-    ];
-    ws['!cols'] = [
-        { wch: 6 },
-        { wch: 18 },
-        { wch: 52 },
-        { wch: 16 },
-        { wch: 18 },
-        { wch: 18 },
-        { wch: 20 },
-        { wch: 14 }
-    ];
-    ws['!rows'] = [{ hpt: 28 }, { hpt: 20 }, { hpt: 10 }, { hpt: 26 }];
-    for (let r = headerRowIdx + 1; r < totalRowIdx; r++) {
-        ws['!rows'].push({ hpt: 24 });
-    }
-    ws['!rows'].push({ hpt: 26 });
-
-    // Apply styles
-    const setStyle = (r, c, s) => {
-        const ref = XLSX.utils.encode_cell({ r, c });
-        if (ws[ref]) ws[ref].s = s;
-    };
-    setStyle(0, 0, 1);
-    setStyle(1, 0, 2);
-    for (let c = 0; c < 8; c++) setStyle(headerRowIdx, c, 3);
-
-    for (let i = 0; i < rows.length; i++) {
-        const r = headerRowIdx + 1 + i;
-        const odd = i % 2 === 1;
-        setStyle(r, 0, odd ? 7 : 6);
-        setStyle(r, 1, odd ? 7 : 6);
-        setStyle(r, 2, odd ? 5 : 4);
-        setStyle(r, 3, odd ? 7 : 6);
-        setStyle(r, 4, odd ? 9 : 8);
-        setStyle(r, 5, odd ? 9 : 8);
-        setStyle(r, 6, odd ? 9 : 8);
-        setStyle(r, 7, rows[i].status_cek !== 'OK' ? 12 : (odd ? 7 : 6));
+    ws['!rows'] = [{ hpt: 25 }];
+    for (let i = 0; i < safeRows.length; i++) {
+        ws['!rows'].push({ hpt: 22 });
     }
 
-    for (let c = 0; c < 8; c++) {
-        setStyle(totalRowIdx, c, (c >= 4 && c <= 6) ? 11 : 10);
-    }
+    XLSX.utils.book_append_sheet(wb, ws, 'Mutasi');
 
-    XLSX.utils.book_append_sheet(wb, ws, 'Mutasi Rekening');
-
-    // Sheet 2: Ringkasan
-    const sumAoa = [
-        [`RINGKASAN MUTASI REKENING — BANK ${bankUpper}`],
-        [],
-        ['Parameter', 'Nilai'],
-        ['Bank', bankUpper],
-        ['Nomor Rekening', metadata?.accountNumber || '-'],
-        ['Nama Pemilik', metadata?.accountName || '-'],
-        ['Periode', metadata?.period || '-'],
-        ['Jumlah Transaksi', summary.totalTransactions],
-        ['Saldo Awal', summary.openingBalance ?? '-'],
-        ['Total Kredit (Masuk)', summary.totalKredit],
-        ['Total Debit (Keluar)', summary.totalDebit],
-        ['Selisih Bersih (Net)', summary.netFlow],
-        ['Saldo Akhir', summary.closingBalance ?? '-'],
-        ['Status Rekonsiliasi', summary.mismatchCount === 0 ? 'Akurat (0 selisih)' : `Perlu cek (${summary.mismatchCount} baris selisih)`]
-    ];
-    const wsSum = XLSX.utils.aoa_to_sheet(sumAoa);
-    wsSum['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 1 } }];
-    wsSum['!cols'] = [{ wch: 26 }, { wch: 36 }];
-    wsSum['!rows'] = [{ hpt: 28 }, { hpt: 10 }, { hpt: 24 }];
-    if (wsSum['A1']) wsSum['A1'].s = 1;
-    if (wsSum['A3']) wsSum['A3'].s = 3;
-    if (wsSum['B3']) wsSum['B3'].s = 3;
-    for (let r = 3; r < sumAoa.length; r++) {
-        const odd = r % 2 === 1;
-        const aRef = XLSX.utils.encode_cell({ r, c: 0 });
-        const bRef = XLSX.utils.encode_cell({ r, c: 1 });
-        if (wsSum[aRef]) wsSum[aRef].s = odd ? 5 : 4;
-        if (wsSum[bRef]) {
-            const isNum = typeof sumAoa[r][1] === 'number' && r >= 8;
-            wsSum[bRef].s = isNum ? (odd ? 9 : 8) : (odd ? 5 : 4);
-        }
-    }
-    XLSX.utils.book_append_sheet(wb, wsSum, 'Ringkasan');
-
-    // Inject custom OOXML styles.xml and cell style indices via XLSX.CFB (matching anka-form-xlsx.js)
     const rawBuf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
     const cfb = XLSX.CFB.read(rawBuf, { type: 'buffer' });
 
@@ -810,67 +528,36 @@ function buildMutasiWorkbookBuffer(bank, metadata, transactions) {
         stylesEntry.size = stylesEntry.content.length;
     }
 
-    const applyXmlCellStyles = (xml, styleResolver) => {
-        return xml.replace(/<c r="([A-Z]+)(\d+)"([^>]*)>/g, (full, colLetters, rowStr, attrs) => {
-            const rowNum = parseInt(rowStr, 10) - 1; // 0-based
-            let colIdx = 0;
+    const s1Entry = XLSX.CFB.find(cfb, 'xl/worksheets/sheet1.xml');
+    if (s1Entry) {
+        const xml = Buffer.from(s1Entry.content).toString('utf8');
+        const styled = xml.replace(/<c r="([A-Z]+)(\d+)"([^>]*)>/g, (full, colLetters, rowStr, attrs) => {
+            const r = parseInt(rowStr, 10) - 1;
+            let c = 0;
             for (let i = 0; i < colLetters.length; i++) {
-                colIdx = colIdx * 26 + (colLetters.charCodeAt(i) - 64);
+                c = c * 26 + (colLetters.charCodeAt(i) - 64);
             }
-            colIdx -= 1;
-            const sIdx = styleResolver(rowNum, colIdx);
-            if (sIdx === null || sIdx === undefined) return full;
+            c -= 1;
+            let sIdx = 2;
+            if (r === 0) {
+                sIdx = 1;
+            } else {
+                const odd = (r - 1) % 2 === 1;
+                const val = safeRows[r - 1]?.[c];
+                const isNum = typeof val === 'number';
+                sIdx = isNum ? (odd ? 5 : 4) : (odd ? 3 : 2);
+            }
             const cleaned = attrs.replace(/\s+s="\d+"/g, '');
             return `<c r="${colLetters}${rowStr}" s="${sIdx}"${cleaned}>`;
         });
-    };
-
-    const s1Entry = XLSX.CFB.find(cfb, 'xl/worksheets/sheet1.xml');
-    if (s1Entry) {
-        const xml1 = Buffer.from(s1Entry.content).toString('utf8');
-        const styled1 = applyXmlCellStyles(xml1, (r, c) => {
-            if (r === 0 && c === 0) return 1;
-            if (r === 1 && c === 0) return 2;
-            if (r === headerRowIdx) return 3;
-            if (r === totalRowIdx) return (c >= 4 && c <= 6) ? 11 : 10;
-            if (r > headerRowIdx && r < totalRowIdx) {
-                const i = r - (headerRowIdx + 1);
-                const odd = i % 2 === 1;
-                if (c === 2) return odd ? 5 : 4;
-                if (c >= 4 && c <= 6) return odd ? 9 : 8;
-                if (c === 7 && rows[i]?.status_cek !== 'OK') return 12;
-                return odd ? 7 : 6;
-            }
-            return null;
-        });
-        s1Entry.content = Buffer.from(styled1, 'utf8');
+        s1Entry.content = Buffer.from(styled, 'utf8');
         s1Entry.size = s1Entry.content.length;
     }
 
-    const s2Entry = XLSX.CFB.find(cfb, 'xl/worksheets/sheet2.xml');
-    if (s2Entry) {
-        const xml2 = Buffer.from(s2Entry.content).toString('utf8');
-        const styled2 = applyXmlCellStyles(xml2, (r, c) => {
-            if (r === 0 && c === 0) return 1;
-            if (r === 2) return 3;
-            if (r >= 3) {
-                const odd = r % 2 === 1;
-                if (c === 1 && typeof sumAoa[r]?.[1] === 'number' && r >= 8) {
-                    return odd ? 9 : 8;
-                }
-                return odd ? 5 : 4;
-            }
-            return null;
-        });
-        s2Entry.content = Buffer.from(styled2, 'utf8');
-        s2Entry.size = s2Entry.content.length;
-    }
-
-    return { buffer: Buffer.from(XLSX.CFB.write(cfb, { type: 'buffer', fileType: 'zip' })) };
+    return Buffer.from(XLSX.CFB.write(cfb, { type: 'buffer', fileType: 'zip' }));
 }
 
 function addMutasiExcelEndpoints(app, authenticateToken) {
-    // POST /api/mutasi/parse - Parse PDF/CSV/TXT mutasi rekening (BCA, BSI, Muamalat)
     app.post('/api/mutasi/parse', authenticateToken, upload.single('file'), async (req, res) => {
         try {
             if (!req.file) {
@@ -883,7 +570,8 @@ function addMutasiExcelEndpoints(app, authenticateToken) {
 
             let bank = forcedBank;
             let metadata;
-            let rawTransactions = [];
+            let columns = [];
+            let rows = [];
 
             if (isPdf) {
                 const { pages, fullText, numPages } = await extractPdfRowsByPage(req.file.buffer);
@@ -892,28 +580,25 @@ function addMutasiExcelEndpoints(app, authenticateToken) {
                 metadata.numPages = numPages;
                 metadata.fileName = req.file.originalname;
 
-                if (bank === 'bca') {
-                    rawTransactions = parseBcaPages(pages);
-                } else {
-                    rawTransactions = parseColumnarBankPages(pages, bank);
-                }
+                const parsed = bank === 'bca' ? parseBcaExact(pages) : parseColumnarPdfExact(pages);
+                columns = parsed.columns;
+                rows = parsed.rows;
             } else {
                 const text = req.file.buffer.toString('utf8');
-                const parsed = parseCsvOrTxtMutasi(text, forcedBank);
+                const parsed = parseCsvOrTxtExact(text, forcedBank);
                 bank = parsed.bank;
                 metadata = parsed.metadata;
                 metadata.fileName = req.file.originalname;
-                rawTransactions = parsed.transactions;
+                columns = parsed.columns;
+                rows = parsed.rows;
             }
-
-            const reconciled = reconcileTransactions(rawTransactions, metadata);
 
             return res.json({
                 success: true,
                 bank,
                 metadata,
-                summary: reconciled.summary,
-                transactions: reconciled.transactions
+                columns,
+                rows
             });
         } catch (err) {
             console.error('[MutasiExcel] Parse error:', err);
@@ -921,15 +606,14 @@ function addMutasiExcelEndpoints(app, authenticateToken) {
         }
     });
 
-    // POST /api/mutasi/export-excel - Generate styled .xlsx file
     app.post('/api/mutasi/export-excel', authenticateToken, async (req, res) => {
         try {
-            const { bank = 'bca', metadata = {}, transactions = [] } = req.body || {};
-            if (!Array.isArray(transactions) || transactions.length === 0) {
+            const { bank = 'bca', columns = [], rows = [] } = req.body || {};
+            if (!Array.isArray(rows) || rows.length === 0) {
                 return res.status(400).json({ error: 'Tidak ada data transaksi untuk diexport.' });
             }
 
-            const { buffer } = buildMutasiWorkbookBuffer(bank, metadata, transactions);
+            const buffer = buildMutasiWorkbookBuffer(bank, columns, rows);
             const safeBank = String(bank || 'mutasi').toUpperCase().replace(/[^A-Z0-9]/g, '');
             const today = new Date().toISOString().slice(0, 10);
             const outName = `Mutasi_${safeBank}_${today}.xlsx`;

@@ -10,57 +10,43 @@
             .replace(/"/g, '&quot;');
     }
 
-    function fmtRp(n) {
-        if (n === null || n === undefined || n === '') return '-';
-        const num = Number(n);
-        if (!Number.isFinite(num)) return '-';
-        return 'Rp ' + num.toLocaleString('id-ID');
-    }
-
     function fmtNum(n) {
-        if (n === null || n === undefined || n === '') return '-';
         const num = Number(n);
-        if (!Number.isFinite(num)) return '-';
+        if (!Number.isFinite(num)) return String(n ?? '');
         return num.toLocaleString('id-ID');
     }
 
     function renderTable() {
+        const thead = document.getElementById('mxTableHead');
         const tbody = document.getElementById('mxTableBody');
-        if (!tbody || !parsedState) return;
+        if (!thead || !tbody || !parsedState) return;
 
+        const cols = parsedState.columns || [];
+        const rows = parsedState.rows || [];
         const q = (document.getElementById('mxSearchInput')?.value || '').trim().toLowerCase();
-        const typeFilter = document.getElementById('mxTypeFilter')?.value || 'all';
 
-        const filtered = (parsedState.transactions || []).filter((tx) => {
-            if (typeFilter === 'kredit' && !(tx.kredit > 0)) return false;
-            if (typeFilter === 'debit' && !(tx.debit > 0)) return false;
-            if (typeFilter === 'mismatch' && tx.status_cek === 'OK') return false;
-            if (q) {
-                const hay = `${tx.tanggal} ${tx.keterangan} ${tx.ref}`.toLowerCase();
-                if (!hay.includes(q)) return false;
-            }
-            return true;
+        thead.innerHTML = `<tr>${cols.map((c) => {
+            const isNumCol = /DEBIT|DEBET|KREDIT|CREDIT|SALDO|BALANCE|MUTASI/i.test(c);
+            return `<th class="${isNumCol ? 'mx-num' : ''}">${esc(c)}</th>`;
+        }).join('')}</tr>`;
+
+        const filtered = rows.filter((row) => {
+            if (!q) return true;
+            return row.some((cell) => String(cell ?? '').toLowerCase().includes(q));
         });
 
         if (filtered.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:28px;color:#94a3b8;">Tidak ada transaksi yang sesuai filter.</td></tr>';
+            tbody.innerHTML = `<tr><td colspan="${Math.max(1, cols.length)}" style="text-align:center;padding:28px;color:#94a3b8;">Tidak ada data yang sesuai filter.</td></tr>`;
             return;
         }
 
-        tbody.innerHTML = filtered.map((tx) => `
+        tbody.innerHTML = filtered.map((row) => `
             <tr>
-                <td>${tx.no}</td>
-                <td style="font-family:'JetBrains Mono',monospace;white-space:nowrap;">${esc(tx.tanggal)}</td>
-                <td>${esc(tx.keterangan)}</td>
-                <td style="font-family:'JetBrains Mono',monospace;">${esc(tx.ref || '-')}</td>
-                <td class="mx-num" style="color:${tx.debit > 0 ? '#f87171' : 'inherit'};">${tx.debit > 0 ? fmtNum(tx.debit) : '-'}</td>
-                <td class="mx-num" style="color:${tx.kredit > 0 ? '#34d399' : 'inherit'};">${tx.kredit > 0 ? fmtNum(tx.kredit) : '-'}</td>
-                <td class="mx-num">${tx.saldo !== null && tx.saldo !== undefined ? fmtNum(tx.saldo) : '-'}</td>
-                <td>
-                    ${tx.status_cek === 'OK'
-                        ? '<span class="mx-badge-ok">OK</span>'
-                        : '<span class="mx-badge-warn">Cek Selisih</span>'}
-                </td>
+                ${cols.map((c, idx) => {
+                    const val = row[idx];
+                    const isNum = typeof val === 'number';
+                    return `<td class="${isNum ? 'mx-num' : ''}">${isNum ? fmtNum(val) : esc(val ?? '')}</td>`;
+                }).join('')}
             </tr>
         `).join('');
     }
@@ -68,19 +54,14 @@
     function renderResult(data) {
         parsedState = data;
         const meta = data.metadata || {};
-        const sum = data.summary || {};
+        const rows = data.rows || [];
 
         document.getElementById('mxResultSection').style.display = 'block';
         document.getElementById('mxDownloadBtn').style.display = 'inline-flex';
         document.getElementById('mxResetBtn').style.display = 'inline-flex';
 
         document.getElementById('mxStatBank').textContent = `${String(data.bank || meta.bank || '-').toUpperCase()} · ${meta.accountNumber || '-'}`;
-        document.getElementById('mxStatCount').textContent = String(sum.totalTransactions || 0);
-        document.getElementById('mxStatKredit').textContent = fmtRp(sum.totalKredit || 0);
-        document.getElementById('mxStatDebit').textContent = fmtRp(sum.totalDebit || 0);
-
-        const cekLabel = sum.mismatchCount === 0 ? 'Balance OK' : `${sum.mismatchCount} selisih`;
-        document.getElementById('mxStatSaldo').innerHTML = `${fmtRp(sum.closingBalance)} <span style="font-size:11.5px;font-weight:600;color:${sum.mismatchCount === 0 ? '#34d399' : '#fbbf24'};">(${cekLabel})</span>`;
+        document.getElementById('mxStatCount').textContent = String(rows.length);
         document.getElementById('mxMetaLine').textContent = `Pemilik: ${meta.accountName || '-'} · Periode: ${meta.period || '-'}`;
 
         renderTable();
@@ -116,7 +97,7 @@
             renderResult(data);
             if (dropTitle) dropTitle.textContent = `File aktif: ${file.name}`;
 
-            if ((data.transactions || []).length === 0 && typeof Swal !== 'undefined') {
+            if ((data.rows || []).length === 0 && typeof Swal !== 'undefined') {
                 Swal.fire({
                     icon: 'warning',
                     title: 'Transaksi tidak terdeteksi',
@@ -132,7 +113,7 @@
     }
 
     async function downloadExcel() {
-        if (!parsedState || !(parsedState.transactions || []).length) return;
+        if (!parsedState || !(parsedState.rows || []).length) return;
         const token = localStorage.getItem('jwt_token');
         if (!token) return;
 
@@ -150,8 +131,8 @@
                 },
                 body: JSON.stringify({
                     bank: parsedState.bank,
-                    metadata: parsedState.metadata,
-                    transactions: parsedState.transactions
+                    columns: parsedState.columns,
+                    rows: parsedState.rows
                 })
             });
             if (!res.ok) {
@@ -210,7 +191,6 @@
         }
 
         document.getElementById('mxSearchInput')?.addEventListener('input', renderTable);
-        document.getElementById('mxTypeFilter')?.addEventListener('change', renderTable);
         document.getElementById('mxDownloadBtn')?.addEventListener('click', downloadExcel);
         document.getElementById('mxResetBtn')?.addEventListener('click', () => {
             parsedState = null;
