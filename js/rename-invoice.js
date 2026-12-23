@@ -363,11 +363,12 @@
                 try {
                     var tk = localStorage.getItem('jwt_token');
                     if (tk) {
+                        var activeTool = (window.location.pathname || '').toLowerCase().indexOf('hijau') !== -1 ? 'rename_hijau' : 'rename_invoice';
                         fetch('/api/rename-audit/log', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
                             body: JSON.stringify({
-                                tool: 'rename_invoice',
+                                tool: activeTool,
                                 action: item.status === 'error' ? 'rename_failed' : 'scan_rename',
                                 status: item.status === 'error' ? 'failed' : (item.status === 'yakin' ? 'success' : 'manual'),
                                 oldFilename: item.file ? item.file.name : '',
@@ -656,11 +657,12 @@
         try {
             var tk = localStorage.getItem('jwt_token');
             if (tk) {
+                var activeTool = (window.location.pathname || '').toLowerCase().indexOf('hijau') !== -1 ? 'rename_hijau' : 'rename_invoice';
                 fetch('/api/rename-audit/log', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
                     body: JSON.stringify({
-                        tool: 'rename_invoice',
+                        tool: activeTool,
                         action: 'download_single',
                         status: 'success',
                         oldFilename: item.file ? item.file.name : '',
@@ -705,11 +707,12 @@
             try {
                 var tk = localStorage.getItem('jwt_token');
                 if (tk) {
+                    var activeTool = (window.location.pathname || '').toLowerCase().indexOf('hijau') !== -1 ? 'rename_hijau' : 'rename_invoice';
                     fetch('/api/rename-audit/log', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
                         body: JSON.stringify({
-                            tool: 'rename_invoice',
+                            tool: activeTool,
                             action: 'download_zip',
                             status: 'success',
                             newFilename: zipName,
