@@ -168,7 +168,8 @@
                 { label: 'Storage Handler', icon: '<i class="fas fa-database"></i>', href: '/penyimpanan' },
                 { label: 'Backup Manager', icon: '<svg class="sidebar-menu-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M0 3C0 2.44772 0.447715 2 1 2H23C23.5523 2 24 2.44772 24 3V5C24 5.55228 23.5523 6 23 6H1C0.447715 6 0 5.55228 0 5V3Z"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M2 9C2 8.44772 2.44772 8 3 8H21C21.5523 8 22 8.44772 22 9V19C22 20.6569 20.6569 22 19 22H5C3.34315 22 2 20.6569 2 19V9ZM10 11C9.44771 11 9 11.4477 9 12C9 12.5523 9.44771 13 10 13H14C14.5523 13 15 12.5523 15 12C15 11.4477 14.5523 11 14 11H10Z"></path></svg>', href: '/backup' },
                 { label: 'Bot WA & Notifikasi', icon: '<i class="fas fa-robot"></i>', href: '/whatsapp-bot' },
-                { label: 'Sesi & Perangkat', icon: '<i class="fas fa-laptop-house"></i>', href: '/developer/sessions', developerOnly: true }
+                { label: 'Sesi & Perangkat', icon: '<i class="fas fa-laptop-house"></i>', href: '/developer/sessions', developerOnly: true },
+                { label: 'Audit Rename', icon: '<i class="fas fa-history"></i>', href: '/developer/rename-audit', developerOnly: true }
             ]
         },
         {
