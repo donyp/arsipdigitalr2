@@ -461,6 +461,97 @@
         adjustMainContent();
         updateDropdownRailIndicators();
         refreshSidebarChatUnread();
+        setupMobileSidebarDrawer(menuItems.length > 0);
+    }
+
+    function closeMobileSidebar() {
+        document.body.classList.remove('mobile-sidebar-open');
+    }
+
+    function toggleMobileSidebar(force) {
+        const next = typeof force === 'boolean'
+            ? force
+            : !document.body.classList.contains('mobile-sidebar-open');
+        document.body.classList.toggle('mobile-sidebar-open', next);
+    }
+
+    window.closeMobileSidebar = closeMobileSidebar;
+    window.toggleMobileSidebar = toggleMobileSidebar;
+
+    function setupMobileSidebarDrawer(hasMenus) {
+        const existingBtn = document.getElementById('mobileSidebarToggleBtn');
+        const existingBackdrop = document.getElementById('mobileSidebarBackdrop');
+
+        if (!hasMenus) {
+            closeMobileSidebar();
+            if (existingBtn) existingBtn.remove();
+            if (existingBackdrop) existingBackdrop.remove();
+            return;
+        }
+
+        if (!existingBackdrop) {
+            const backdrop = document.createElement('div');
+            backdrop.id = 'mobileSidebarBackdrop';
+            backdrop.className = 'mobile-sidebar-backdrop';
+            backdrop.addEventListener('click', closeMobileSidebar);
+            document.body.appendChild(backdrop);
+        }
+
+        const headerContent = document.querySelector('#unified-header .unified-header-content');
+        let btn = existingBtn;
+        if (!btn) {
+            btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = 'mobileSidebarToggleBtn';
+            btn.className = 'mobile-sidebar-toggle-btn';
+            btn.setAttribute('aria-label', 'Buka menu sidebar');
+            btn.title = 'Menu';
+            btn.innerHTML = '<i class="fas fa-bars"></i>';
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleMobileSidebar();
+            });
+        }
+
+        if (headerContent) {
+            btn.classList.remove('is-floating');
+            if (btn.parentElement !== headerContent) {
+                headerContent.insertBefore(btn, headerContent.firstChild);
+            }
+        } else {
+            btn.classList.add('is-floating');
+            if (btn.parentElement !== document.body) {
+                document.body.appendChild(btn);
+            }
+        }
+
+        const sidebarEl = document.getElementById('sidebar');
+        if (sidebarEl && !sidebarEl.dataset.mobileDrawerBound) {
+            sidebarEl.dataset.mobileDrawerBound = '1';
+            sidebarEl.addEventListener('click', (e) => {
+                if (window.innerWidth <= 768 && e.target.closest('a.sidebar-item, a.sidebar-child-item')) {
+                    closeMobileSidebar();
+                }
+            });
+        }
+
+        if (!window.__mobileSidebarListenersBound) {
+            window.__mobileSidebarListenersBound = true;
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeMobileSidebar();
+            });
+            window.addEventListener('resize', () => {
+                if (window.innerWidth > 768) closeMobileSidebar();
+            });
+            document.addEventListener('spa:page-loaded', () => {
+                closeMobileSidebar();
+                const sb = document.getElementById('sidebar');
+                if (sb && sb.getAttribute('data-rendered') === 'true') {
+                    const hasAny = sb.querySelectorAll('.sidebar-item, .sidebar-dropdown-btn').length > 0;
+                    setupMobileSidebarDrawer(hasAny);
+                }
+            });
+        }
     }
 
     // STYLE ITEM AKTIF (SATU SUMBER KEBENARAN)
@@ -1062,9 +1153,83 @@
                 transition: all 0.3s ease;
             }
 
+            .mobile-sidebar-toggle-btn {
+                display: none;
+                align-items: center;
+                justify-content: center;
+                width: 36px;
+                height: 36px;
+                border-radius: 10px;
+                border: 1px solid rgba(148, 163, 184, 0.24);
+                background: var(--ds-surface-card, rgba(20, 23, 34, 0.65));
+                color: var(--color-text-primary, #f8fafc);
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                cursor: pointer;
+                flex-shrink: 0;
+                font-size: 15px;
+                transition: transform 0.15s ease, background 0.15s ease;
+            }
+
+            html:not([data-dark-mode="true"]) .mobile-sidebar-toggle-btn {
+                background: rgba(255, 255, 255, 0.86);
+                color: #0f172a;
+                border-color: rgba(15, 23, 42, 0.14);
+            }
+
+            .mobile-sidebar-toggle-btn.is-floating {
+                position: fixed;
+                top: max(12px, env(safe-area-inset-top, 12px));
+                left: 12px;
+                z-index: 1080;
+                box-shadow: 0 8px 22px rgba(2, 6, 23, 0.28);
+            }
+
+            .mobile-sidebar-backdrop {
+                display: none;
+            }
+
             @media (max-width: 768px) {
+                .mobile-sidebar-toggle-btn {
+                    display: inline-flex;
+                }
+
                 .sidebar-container {
-                    display: none !important;
+                    position: fixed !important;
+                    top: 0 !important;
+                    left: 0 !important;
+                    bottom: 0 !important;
+                    width: 15.5rem !important;
+                    max-width: 82vw !important;
+                    z-index: 1090 !important;
+                    padding-top: env(safe-area-inset-top, 0px) !important;
+                    transform: translateX(-108%) !important;
+                    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+                    box-shadow: 12px 0 40px rgba(0, 0, 0, 0.45) !important;
+                    visibility: hidden;
+                }
+
+                body.mobile-sidebar-open .sidebar-container {
+                    transform: translateX(0) !important;
+                    visibility: visible;
+                }
+
+                .mobile-sidebar-backdrop {
+                    display: block;
+                    position: fixed;
+                    inset: 0;
+                    z-index: 1085;
+                    background: rgba(2, 6, 23, 0.56);
+                    backdrop-filter: blur(4px);
+                    -webkit-backdrop-filter: blur(4px);
+                    opacity: 0;
+                    pointer-events: none;
+                    transition: opacity 0.24s ease;
+                }
+
+                body.mobile-sidebar-open .mobile-sidebar-backdrop {
+                    opacity: 1;
+                    pointer-events: auto;
                 }
 
                 #main-content {

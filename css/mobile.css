@@ -31,21 +31,10 @@ input[type="button"] {
 }
 
 @media (max-width: 768px) {
-    /* Hide desktop sidebar, show mobile nav */
-    #sidebar {
-        transform: translateX(-100%);
-        transition: transform 0.3s ease;
-        z-index: 1000;
-    }
-    
-    #sidebar.mobile-open {
-        transform: translateX(0);
-    }
-    
     /* Adjust main content for mobile */
     #main-content {
         margin-left: 0 !important;
-        padding: 16px !important;
+        width: 100% !important;
     }
     
     /* Mobile header */
