@@ -350,7 +350,8 @@
     }
 
     window.initDeveloperRenameAuditPage = function () {
-        if (getCurrentUserRole() !== 'developer') {
+        const role = getCurrentUserRole();
+        if (role !== 'developer' && role !== 'moderator') {
             window.location.replace('/dashboard');
             return;
         }
