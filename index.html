@@ -669,10 +669,43 @@
             }
             .right-section {
                 flex: 1;
-                padding: 28px 20px;
+                padding: calc(28px + env(safe-area-inset-top, 0px)) 20px calc(28px + env(safe-area-inset-bottom, 0px));
             }
             .mobile-brand-header {
                 display: flex;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .right-section {
+                padding: calc(64px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px));
+            }
+            .dark-mode-toggle {
+                top: calc(14px + env(safe-area-inset-top, 0px));
+                right: 14px;
+            }
+            .mobile-brand-header {
+                margin-bottom: 14px;
+            }
+            .form-container {
+                padding: 26px 20px 22px;
+                border-radius: 20px;
+                max-width: 100%;
+            }
+            .welcome-heading {
+                font-size: 21px;
+            }
+            .welcome-subtitle {
+                font-size: 13px;
+                margin-bottom: 20px;
+            }
+            .pin-input {
+                gap: 6px;
+            }
+            .pin-input input {
+                width: 40px;
+                height: 46px;
+                font-size: 18px;
             }
         }
 

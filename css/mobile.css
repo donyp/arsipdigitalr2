@@ -4,20 +4,22 @@
    ============================================================ */
 
 /* Base responsive improvements */
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
 * {
     -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
     -webkit-touch-callout: none;
 }
 
-/* Minimum touch target size (44x44px for accessibility) */
-button, 
-a.btn, 
+/* Minimum touch target size for primary action buttons */
+a.btn,
 .btn,
 input[type="submit"],
-input[type="button"],
-.clickable {
-    min-height: 44px;
-    min-width: 44px;
+input[type="button"] {
+    min-height: 40px;
 }
 
 /* Mobile Breakpoints */

@@ -1949,6 +1949,29 @@
         }
 
         @media (max-width: 768px) {
+            #main-content[data-page="/dashboard"] > div:first-child {
+                zoom: 1 !important;
+            }
+
+            .invoice-container {
+                padding: 12px !important;
+            }
+
+            .stats-container {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 10px !important;
+                margin-bottom: 16px !important;
+            }
+
+            .stat-card {
+                padding: 14px !important;
+            }
+
+            .table-wrapper {
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch;
+            }
+
             .invoice-header {
                 flex-direction: column;
                 align-items: flex-start;

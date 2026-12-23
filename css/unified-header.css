@@ -327,8 +327,17 @@ body.no-sidebar-layout #main-content {
     #unified-header {
         margin-left: 0;
         width: 100%;
-        padding: 12px 20px;
-        padding-left: 20px;
+        padding: max(10px, env(safe-area-inset-top, 10px)) 14px 10px;
+    }
+
+    .unified-header-content {
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .header-left {
+        min-width: 0;
+        flex: 1 1 auto;
     }
     
     :root {
@@ -336,7 +345,10 @@ body.no-sidebar-layout #main-content {
     }
     
     .greeting-text {
-        font-size: 18px;
+        font-size: 15px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
     
     .greeting-subtitle {
@@ -352,6 +364,8 @@ body.no-sidebar-layout #main-content {
     .header-right {
         order: 2;
         flex: 0 1 auto;
+        gap: 4px;
+        padding: 4px 6px;
     }
     
     .search-hint {
@@ -363,21 +377,23 @@ body.no-sidebar-layout #main-content {
     #unified-header {
         margin-left: 0;
         width: 100%;
-        padding: 12px 16px;
+        padding: max(10px, env(safe-area-inset-top, 10px)) 12px 10px;
     }
     
     :root {
-        --header-height: 58px;
+        --header-height: 54px;
     }
     
     .greeting-text {
-        font-size: 18px;
+        font-size: 14px;
     }
     
     .header-btn {
-        width: 36px;
-        height: 36px;
-        font-size: 14px;
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        min-height: 34px;
+        font-size: 13px;
     }
     
     .datetime-display {
