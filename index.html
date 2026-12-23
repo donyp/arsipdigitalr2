@@ -774,6 +774,37 @@
             position: relative;
             z-index: 5;
             isolation: isolate;
+            transform-style: preserve-3d;
+            will-change: transform;
+            --tilt-mx: 50%;
+            --tilt-my: 50%;
+            --tilt-glare: 0;
+        }
+
+        .form-container::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 2;
+            opacity: var(--tilt-glare);
+            background: radial-gradient(
+                circle 260px at var(--tilt-mx) var(--tilt-my),
+                rgba(255, 255, 255, 0.28),
+                rgba(255, 255, 255, 0.06) 45%,
+                transparent 75%
+            );
+            transition: opacity 0.28s ease;
+        }
+
+        html[data-dark-mode="true"] .form-container::after {
+            background: radial-gradient(
+                circle 260px at var(--tilt-mx) var(--tilt-my),
+                rgba(191, 219, 254, 0.18),
+                rgba(99, 102, 241, 0.06) 45%,
+                transparent 75%
+            );
         }
 
         .form-container::before {
@@ -1746,6 +1777,79 @@
             resizeCanvas();
             createParticles();
             animate();
+        })();
+
+        // 3D Tilt Card Effect on Login Box (.form-container)
+        (function () {
+            const card = document.querySelector('.form-container');
+            if (!card) return;
+            const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+            if (prefersReduced || isCoarsePointer) return;
+
+            card.addEventListener('animationend', () => {
+                card.style.animation = 'none';
+            }, { once: true });
+
+            const MAX_TILT = 7;
+            let targetX = 0, targetY = 0, currentX = 0, currentY = 0;
+            let targetScale = 1, currentScale = 1;
+            let hovering = false;
+            let rafId = null;
+
+            function tick() {
+                currentX += (targetX - currentX) * 0.14;
+                currentY += (targetY - currentY) * 0.14;
+                currentScale += (targetScale - currentScale) * 0.14;
+
+                card.style.transform = `perspective(1100px) rotateX(${currentX.toFixed(3)}deg) rotateY(${currentY.toFixed(3)}deg) scale3d(${currentScale.toFixed(4)}, ${currentScale.toFixed(4)}, 1)`;
+
+                const done = !hovering &&
+                    Math.abs(currentX) < 0.02 &&
+                    Math.abs(currentY) < 0.02 &&
+                    Math.abs(currentScale - 1) < 0.0005;
+
+                if (done) {
+                    card.style.transform = '';
+                    rafId = null;
+                    return;
+                }
+                rafId = requestAnimationFrame(tick);
+            }
+
+            function ensureLoop() {
+                if (!rafId) rafId = requestAnimationFrame(tick);
+            }
+
+            card.addEventListener('mouseenter', () => {
+                card.style.animation = 'none';
+                hovering = true;
+                targetScale = 1.014;
+                card.style.setProperty('--tilt-glare', '1');
+                ensureLoop();
+            });
+
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+
+                targetY = (px - 0.5) * 2 * MAX_TILT;
+                targetX = (0.5 - py) * 2 * MAX_TILT;
+                card.style.setProperty('--tilt-mx', `${(px * 100).toFixed(1)}%`);
+                card.style.setProperty('--tilt-my', `${(py * 100).toFixed(1)}%`);
+                ensureLoop();
+            });
+
+            card.addEventListener('mouseleave', () => {
+                hovering = false;
+                targetX = 0;
+                targetY = 0;
+                targetScale = 1;
+                card.style.setProperty('--tilt-glare', '0');
+                ensureLoop();
+            });
         })();
     </script>
 </body>

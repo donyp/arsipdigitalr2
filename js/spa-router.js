@@ -107,10 +107,6 @@ class SPARouter {
             '/developer/sessions': {
                 url: '/developer/sessions',
                 hasSidebar: true
-            },
-            '/developer/rename-audit': {
-                url: '/developer/rename-audit',
-                hasSidebar: true
             }
         };
 

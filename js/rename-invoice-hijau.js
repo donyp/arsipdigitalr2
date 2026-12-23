@@ -224,23 +224,6 @@ async function processFile(file) {
                                 notes: `No. Invoice: ${result.noInvoice}`
                             })
                         });
-                        await fetch(`${CONFIG.API_URL}/api/rename-audit/log`, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Authorization': `Bearer ${token}`
-                            },
-                            body: JSON.stringify({
-                                tool: 'rename_hijau',
-                                action: 'scan_rename',
-                                status: 'success',
-                                oldFilename: file.name,
-                                newFilename: result.newName,
-                                detectedNumber: result.noInvoice || '',
-                                fileSizeBytes: file.size || 0,
-                                durationMs: Math.round(uploadTime)
-                            })
-                        });
                     }
                 } catch (err) {
                 }

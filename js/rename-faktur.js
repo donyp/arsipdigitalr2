@@ -351,26 +351,6 @@ async function processFile(file) {
                                 notes: `Toko: ${result.namaToko}, Harga: ${result.harga}${result.referensi ? ', Referensi: ' + result.referensi : ''}`
                             })
                         });
-                        await fetch(`${CONFIG.API_URL}/api/rename-audit/log`, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Authorization': `Bearer ${token}`
-                            },
-                            body: JSON.stringify({
-                                tool: 'rename_faktur',
-                                action: 'scan_rename',
-                                status: 'success',
-                                oldFilename: file.name,
-                                newFilename: result.newName,
-                                detectedNumber: result.referensi || '',
-                                namaToko: result.namaToko || '',
-                                harga: result.harga || '',
-                                ppn: result.ppn || '',
-                                fileSizeBytes: file.size || 0,
-                                durationMs: Math.round(uploadTime)
-                            })
-                        });
                     }
                 } catch (err) {
                 }

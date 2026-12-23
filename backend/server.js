@@ -1086,11 +1086,6 @@ app.get('/developer/sessions', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'developer-sessions.html'));
 });
 
-// Developer-Only: Rename Usage Audit & History
-app.get('/developer/rename-audit', (req, res) => {
-    res.sendFile(path.join(__dirname, '..', 'developer-rename-audit.html'));
-});
-
 // Admin Zona Dashboard
 app.get('/zona/dashboard', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'dashboard-admin-zona.html'));
@@ -2038,8 +2033,6 @@ addFileExistenceVerificationEndpoint(app, supabase, createInvoiceAuth, R2Storage
 addBatchSyncEndpoint(app, supabase, createInvoiceAuth, featureFlags, queryOptimizer);
 addClearFileEndpoint(app, supabase, createInvoiceAuth);
 addFakturPajakRenameEndpoints(app, supabase, createInvoiceAuth);
-const { addRenameAuditEndpoints } = require('./rename-audit-endpoints');
-addRenameAuditEndpoints(app, supabase, authenticateToken, requireDeveloperRole, auditLogger);
 
 // ENDPOINT REKONSILIASI STATUS FILE (Fase 4)
 // Menyamakan kembali files_uploaded_count, kolom path, dan record

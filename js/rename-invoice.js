@@ -360,28 +360,6 @@
                 markDuplicates();
                 updateProgress(done, total);
                 updateSummary();
-                try {
-                    var tk = localStorage.getItem('jwt_token');
-                    if (tk) {
-                        var activeTool = (window.location.pathname || '').toLowerCase().indexOf('hijau') !== -1 ? 'rename_hijau' : 'rename_invoice';
-                        fetch('/api/rename-audit/log', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
-                            body: JSON.stringify({
-                                tool: activeTool,
-                                action: item.status === 'error' ? 'rename_failed' : 'scan_rename',
-                                status: item.status === 'error' ? 'failed' : (item.status === 'yakin' ? 'success' : 'manual'),
-                                oldFilename: item.file ? item.file.name : '',
-                                newFilename: item.input ? (item.input + '.pdf') : '',
-                                detectedNumber: item.input || '',
-                                fileSizeBytes: item.file ? item.file.size : 0,
-                                pageCount: item.pageCount || 0,
-                                errorReason: item.error || '',
-                                notes: item.status === 'cek' ? 'Perlu cek manual' : ''
-                            })
-                        }).catch(function () {});
-                    }
-                } catch (e) {}
             }
         }));
 
@@ -652,28 +630,7 @@
 
     function downloadOne(item) {
         if (!isReady(item)) return;
-        var outName = validNumber(item).value + '.pdf';
-        triggerDownload(item.blob || item.file, outName);
-        try {
-            var tk = localStorage.getItem('jwt_token');
-            if (tk) {
-                var activeTool = (window.location.pathname || '').toLowerCase().indexOf('hijau') !== -1 ? 'rename_hijau' : 'rename_invoice';
-                fetch('/api/rename-audit/log', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
-                    body: JSON.stringify({
-                        tool: activeTool,
-                        action: 'download_single',
-                        status: 'success',
-                        oldFilename: item.file ? item.file.name : '',
-                        newFilename: outName,
-                        detectedNumber: validNumber(item).value,
-                        fileSizeBytes: item.file ? item.file.size : 0,
-                        pageCount: item.pageCount || 0
-                    })
-                }).catch(function () {});
-            }
-        } catch (e) {}
+        triggerDownload(item.blob || item.file, validNumber(item).value + '.pdf');
     }
 
     async function downloadZip() {
@@ -701,28 +658,8 @@
             var blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
             var d = new Date();
             var p = function (n) { return (n < 10 ? '0' : '') + n; };
-            var zipName = 'rename-invoice_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + '.zip';
-            triggerDownload(blob, zipName);
+            triggerDownload(blob, 'rename-invoice_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + '.zip');
             notice(ready.length + ' file dikemas dalam ZIP.', 'success');
-            try {
-                var tk = localStorage.getItem('jwt_token');
-                if (tk) {
-                    var activeTool = (window.location.pathname || '').toLowerCase().indexOf('hijau') !== -1 ? 'rename_hijau' : 'rename_invoice';
-                    fetch('/api/rename-audit/log', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
-                        body: JSON.stringify({
-                            tool: activeTool,
-                            action: 'download_zip',
-                            status: 'success',
-                            newFilename: zipName,
-                            fileCount: ready.length,
-                            fileSizeBytes: blob.size || 0,
-                            notes: ready.map(function (it) { return validNumber(it).value + '.pdf'; }).slice(0, 10).join(', ')
-                        })
-                    }).catch(function () {});
-                }
-            } catch (e) {}
         } catch (err) {
             notice('Gagal membuat ZIP: ' + err.message, 'error');
         } finally {
