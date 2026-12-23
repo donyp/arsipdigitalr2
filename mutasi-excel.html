@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Mutasi Rekening ke Excel | Arsip Digital ANKA</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="/js/dark-mode-init.js"></script>
+  <link rel="stylesheet" href="/css/color-vars.css">
+  <link rel="stylesheet" href="/css/submenu-theme.css?v=2">
+  <link rel="stylesheet" href="/css/mobile.css">
+  <style>
+    html, body { margin: 0; padding: 0; }
+    #app { width: 100%; display: flex; margin: 0; padding: 0; overflow-x: hidden; }
+    #main-content { flex: 1; min-width: 0; display: flex; flex-direction: column; transition: all 300ms ease; }
+
+    .mx-wrap {
+      padding: calc(20px + env(safe-area-inset-top, 0px)) 24px 32px;
+      max-width: 1460px;
+      width: 100%;
+      margin: 0 auto;
+      box-sizing: border-box;
+    }
+
+    .mx-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .mx-head-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mx-head-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      font-size: 21px;
+      color: #fff;
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28);
+      flex-shrink: 0;
+    }
+
+    .mx-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--color-text-primary, #f8fafc);
+    }
+
+    .mx-sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--color-text-secondary, #94a3b8);
+    }
+
+    .mx-card {
+      background: var(--ds-surface-card, rgba(24, 28, 42, 0.72));
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 18px;
+      padding: 20px;
+      backdrop-filter: blur(14px);
+      margin-bottom: 18px;
+    }
+
+    .mx-bank-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .mx-bank-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(148, 163, 184, 0.08);
+      color: var(--color-text-secondary, #cbd5e1);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .mx-bank-pill.active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(5, 150, 105, 0.24));
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #34d399;
+    }
+
+    .mx-dropzone {
+      border: 2px dashed rgba(148, 163, 184, 0.3);
+      border-radius: 16px;
+      padding: 30px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+      background: rgba(15, 23, 42, 0.22);
+    }
+    .mx-dropzone:hover, .mx-dropzone.drag {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .mx-drop-icon {
+      font-size: 32px;
+      color: #34d399;
+      margin-bottom: 10px;
+    }
+
+    .mx-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .mx-stat {
+      background: var(--ds-surface-card, rgba(24, 28, 42, 0.72));
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 15px;
+      padding: 14px 16px;
+    }
+    .mx-stat-lbl {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--color-text-secondary, #94a3b8);
+      margin-bottom: 6px;
+    }
+    .mx-stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--color-text-primary, #f8fafc);
+    }
+
+    .mx-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .mx-toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .mx-input, .mx-select {
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.35);
+      color: var(--color-text-primary, #f8fafc);
+      font-size: 13px;
+      outline: none;
+    }
+    .mx-input { flex: 1; min-width: 200px; }
+
+    .mx-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .mx-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .mx-btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
+    }
+    .mx-btn-ghost {
+      background: rgba(148, 163, 184, 0.14);
+      border-color: rgba(148, 163, 184, 0.24);
+      color: var(--color-text-primary, #f8fafc);
+    }
+
+    .mx-table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    table.mx-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+    }
+    .mx-table th {
+      text-align: left;
+      padding: 11px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--color-text-secondary, #94a3b8);
+      background: rgba(15, 23, 42, 0.36);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .mx-table td {
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--color-text-primary, #e2e8f0);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      vertical-align: middle;
+    }
+    .mx-num {
+      text-align: right !important;
+      font-family: 'JetBrains Mono', monospace;
+      white-space: nowrap;
+    }
+    .mx-badge-ok {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+    }
+    .mx-badge-warn {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+    }
+
+    html:not([data-dark-mode="true"]) .mx-card,
+    html:not([data-dark-mode="true"]) .mx-stat {
+      background: rgba(255, 255, 255, 0.88);
+      border-color: rgba(15, 23, 42, 0.10);
+    }
+    html:not([data-dark-mode="true"]) .mx-title,
+    html:not([data-dark-mode="true"]) .mx-stat-val,
+    html:not([data-dark-mode="true"]) .mx-table td {
+      color: #0f172a;
+    }
+    html:not([data-dark-mode="true"]) .mx-dropzone {
+      background: rgba(241, 245, 249, 0.7);
+    }
+    html:not([data-dark-mode="true"]) .mx-input,
+    html:not([data-dark-mode="true"]) .mx-select {
+      background: #ffffff;
+      border-color: rgba(15, 23, 42, 0.16);
+      color: #0f172a;
+    }
+    html:not([data-dark-mode="true"]) .mx-table th {
+      background: rgba(241, 245, 249, 0.95);
+      color: #475569;
+    }
+    html:not([data-dark-mode="true"]) .mx-bank-pill {
+      color: #334155;
+      background: rgba(15, 23, 42, 0.04);
+    }
+    html:not([data-dark-mode="true"]) .mx-bank-pill.active {
+      color: #047857;
+    }
+
+    @media (max-width: 768px) {
+      .mx-wrap { padding: calc(56px + env(safe-area-inset-top, 0px)) 14px 28px; }
+      .mx-title { font-size: 19px; }
+      .mx-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar"></aside>
+    <main id="main-content">
+      <div class="mx-wrap">
+        <div class="mx-head">
+          <div class="mx-head-left">
+            <div class="mx-head-icon"><i class="fas fa-file-excel"></i></div>
+            <div>
+              <h1 class="mx-title">Mutasi Rekening ke Excel</h1>
+              <p class="mx-sub">Convert e-Statement PDF / CSV Bank BCA, BSI, dan Bank Muamalat menjadi file Excel (.xlsx) yang rapi &amp; terrekonsiliasi otomatis.</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="mx-btn mx-btn-ghost" id="mxResetBtn" style="display:none;">
+              <i class="fas fa-redo"></i>
+              <span>Upload Ulang</span>
+            </button>
+            <button type="button" class="mx-btn mx-btn-primary" id="mxDownloadBtn" style="display:none;">
+              <i class="fas fa-download"></i>
+              <span>Download Excel (.xlsx)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mx-card">
+          <div style="font-size:12.5px;font-weight:700;margin-bottom:10px;color:var(--color-text-secondary,#94a3b8);">Pilih Bank Sumber Mutasi:</div>
+          <div class="mx-bank-pills" id="mxBankPills">
+            <button type="button" class="mx-bank-pill active" data-bank="auto"><i class="fas fa-magic"></i> Auto Detect</button>
+            <button type="button" class="mx-bank-pill" data-bank="bca"><i class="fas fa-university"></i> Bank BCA</button>
+            <button type="button" class="mx-bank-pill" data-bank="bsi"><i class="fas fa-university"></i> Bank BSI</button>
+            <button type="button" class="mx-bank-pill" data-bank="muamalat"><i class="fas fa-university"></i> Bank Muamalat</button>
+          </div>
+
+          <input type="file" id="mxFileInput" accept=".pdf,.csv,.txt" style="display:none;">
+          <div class="mx-dropzone" id="mxDropzone">
+            <div class="mx-drop-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+            <div style="font-size:15px;font-weight:700;margin-bottom:4px;" id="mxDropTitle">Pilih atau tarik file mutasi rekening ke sini</div>
+            <div style="font-size:12.5px;color:var(--color-text-secondary,#94a3b8);">Mendukung e-Statement PDF, CSV, atau TXT dari BCA, BSI, dan Bank Muamalat (Maks. 25 MB)</div>
+          </div>
+        </div>
+
+        <div id="mxResultSection" style="display:none;">
+          <div class="mx-stats">
+            <div class="mx-stat">
+              <div class="mx-stat-lbl">Bank &amp; No. Rekening</div>
+              <div class="mx-stat-val" id="mxStatBank" style="font-size:15px;">-</div>
+            </div>
+            <div class="mx-stat">
+              <div class="mx-stat-lbl">Total Transaksi</div>
+              <div class="mx-stat-val" id="mxStatCount">0</div>
+            </div>
+            <div class="mx-stat">
+              <div class="mx-stat-lbl">Total Kredit (Masuk)</div>
+              <div class="mx-stat-val" id="mxStatKredit" style="color:#34d399;">Rp 0</div>
+            </div>
+            <div class="mx-stat">
+              <div class="mx-stat-lbl">Total Debit (Keluar)</div>
+              <div class="mx-stat-val" id="mxStatDebit" style="color:#f87171;">Rp 0</div>
+            </div>
+            <div class="mx-stat">
+              <div class="mx-stat-lbl">Saldo Akhir &amp; Cek</div>
+              <div class="mx-stat-val" id="mxStatSaldo" style="font-size:15px;">Rp 0</div>
+            </div>
+          </div>
+
+          <div class="mx-card">
+            <div class="mx-toolbar">
+              <div class="mx-toolbar-left">
+                <input type="text" id="mxSearchInput" class="mx-input" placeholder="Cari keterangan, tanggal, atau referensi...">
+                <select id="mxTypeFilter" class="mx-select">
+                  <option value="all">Semua Mutasi</option>
+                  <option value="kredit">Kredit (Masuk)</option>
+                  <option value="debit">Debit (Keluar)</option>
+                  <option value="mismatch">Perlu Cek Selisih</option>
+                </select>
+              </div>
+              <div style="font-size:12px;color:var(--color-text-secondary,#94a3b8);" id="mxMetaLine"></div>
+            </div>
+
+            <div class="mx-table-wrap">
+              <table class="mx-table">
+                <thead>
+                  <tr>
+                    <th style="width:48px;">No</th>
+                    <th style="width:120px;">Tanggal</th>
+                    <th>Keterangan / Uraian</th>
+                    <th style="width:110px;">Ref / Cbg</th>
+                    <th class="mx-num" style="width:140px;">Debit (Keluar)</th>
+                    <th class="mx-num" style="width:140px;">Kredit (Masuk)</th>
+                    <th class="mx-num" style="width:150px;">Saldo</th>
+                    <th style="width:95px;">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="mxTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/config.js?t=1735689600"></script>
+  <script src="/js/supabase.js?v=20261218_01"></script>
+  <script src="/js/sidebar.js?v=20261223_02"></script>
+  <script src="/js/auth.js?v=20261219_02"></script>
+  <script src="/js/spa-router.js?v=40"></script>
+  <script src="/js/mutasi-excel.js?v=20261223_01"></script>
+  <script>
+    (function () {
+      if (typeof initAuth === 'function') initAuth();
+      if (typeof loadSidebar === 'function') loadSidebar('mutasi-excel.html');
+      if (typeof window.initMutasiExcelPage === 'function') {
+        window.initMutasiExcelPage();
+      }
+    })();
+  </script>
+</body>
+</html>

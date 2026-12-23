@@ -107,6 +107,10 @@ class SPARouter {
             '/developer/sessions': {
                 url: '/developer/sessions',
                 hasSidebar: true
+            },
+            '/mutasi-excel': {
+                url: '/mutasi-excel',
+                hasSidebar: true
             }
         };
 

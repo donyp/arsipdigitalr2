@@ -1115,6 +1115,10 @@ app.get('/rename-faktur', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'rename-faktur.html'));
 });
 
+app.get('/mutasi-excel', (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'mutasi-excel.html'));
+});
+
 
 
 app.get('/upload-excel', (req, res) => {
@@ -2033,6 +2037,8 @@ addFileExistenceVerificationEndpoint(app, supabase, createInvoiceAuth, R2Storage
 addBatchSyncEndpoint(app, supabase, createInvoiceAuth, featureFlags, queryOptimizer);
 addClearFileEndpoint(app, supabase, createInvoiceAuth);
 addFakturPajakRenameEndpoints(app, supabase, createInvoiceAuth);
+const { addMutasiExcelEndpoints } = require('./mutasi-excel-endpoints');
+addMutasiExcelEndpoints(app, authenticateToken);
 
 // ENDPOINT REKONSILIASI STATUS FILE (Fase 4)
 // Menyamakan kembali files_uploaded_count, kolom path, dan record
