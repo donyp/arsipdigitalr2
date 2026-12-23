@@ -172,21 +172,53 @@
 
         const drop = document.getElementById('mxDropzone');
         const input = document.getElementById('mxFileInput');
-        if (drop && input) {
+        if (drop && input && !drop.dataset.bound) {
+            drop.dataset.bound = '1';
             drop.addEventListener('click', () => input.click());
             input.addEventListener('change', () => {
                 if (input.files && input.files[0]) handleFileUpload(input.files[0]);
                 input.value = '';
             });
             ['dragenter', 'dragover'].forEach((ev) => {
-                drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('drag'); });
+                drop.addEventListener(ev, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+                    drop.classList.add('drag');
+                });
             });
-            ['dragleave', 'drop'].forEach((ev) => {
-                drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('drag'); });
+            drop.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                drop.classList.remove('drag');
             });
             drop.addEventListener('drop', (e) => {
-                const file = e.dataTransfer?.files?.[0];
+                e.preventDefault();
+                e.stopPropagation();
+                drop.classList.remove('drag');
+                let file = e.dataTransfer?.files?.[0] || null;
+                if (!file && e.dataTransfer?.items?.length) {
+                    for (const item of e.dataTransfer.items) {
+                        if (item.kind === 'file') {
+                            file = item.getAsFile();
+                            if (file) break;
+                        }
+                    }
+                }
                 if (file) handleFileUpload(file);
+            });
+        }
+
+        if (!window.__mxDocDragBound) {
+            window.__mxDocDragBound = true;
+            document.addEventListener('dragover', (e) => {
+                if (document.getElementById('mxDropzone')) e.preventDefault();
+            });
+            document.addEventListener('drop', (e) => {
+                const dz = document.getElementById('mxDropzone');
+                if (!dz) return;
+                e.preventDefault();
+                if (e.target !== dz && !dz.contains(e.target)) return;
             });
         }
 
