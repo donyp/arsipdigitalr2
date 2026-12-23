@@ -46,45 +46,50 @@ function addRenameAuditEndpoints(app, supabase, authenticateToken, requireDevelo
                 ? `${toolLabel} - Gagal`
                 : (operation === 'DOWNLOAD' ? `${toolLabel} - Download` : `${toolLabel} - Rename`);
 
-            await auditLogger.log({
-                userId,
-                userEmail,
-                userRole,
-                zonaId,
-                action: actionText,
-                resourceType: 'rename_tool',
-                resourceId: newFilename || oldFilename || detectedNumber || tool,
-                resourceName: oldFilename || newFilename || tool,
-                operation,
-                details: {
-                    tool,
-                    action_type: actionType,
-                    status,
-                    user_name: userName,
-                    user_username: req.user?.username || userEmail,
-                    old_filename: oldFilename,
-                    new_filename: newFilename,
-                    detected_number: detectedNumber,
-                    nama_toko: namaToko,
-                    harga,
-                    ppn,
-                    file_size_bytes: fileSizeBytes,
-                    page_count: pageCount,
-                    file_count: fileCount,
-                    duration_ms: durationMs,
-                    error_reason: errorReason,
-                    notes
-                },
-                ipAddress,
-                userAgent,
-                requestPath: '/api/rename-audit/log',
-                requestMethod: 'POST',
-                statusCode: status === 'failed' ? 422 : 200,
-                responseMessage: status === 'failed' ? errorReason : `${toolLabel} (${actionType})`,
-                errorMessage: errorReason,
-                isSuspicious: false,
-                severity: status === 'failed' ? 'warning' : 'info'
-            });
+            const { error: insertErr } = await supabase
+                .from('audit_logs')
+                .insert({
+                    user_id: userId,
+                    user_email: userEmail,
+                    user_role: userRole,
+                    zona_id: zonaId,
+                    action: actionText,
+                    resource_type: 'rename_tool',
+                    resource_id: newFilename || oldFilename || detectedNumber || tool,
+                    resource_name: oldFilename || newFilename || tool,
+                    operation,
+                    old_values: oldFilename ? { old_filename: oldFilename } : null,
+                    new_values: {
+                        tool,
+                        action_type: actionType,
+                        status,
+                        user_name: userName,
+                        user_username: req.user?.username || userEmail,
+                        old_filename: oldFilename,
+                        new_filename: newFilename,
+                        detected_number: detectedNumber,
+                        nama_toko: namaToko,
+                        harga,
+                        ppn,
+                        file_size_bytes: fileSizeBytes,
+                        page_count: pageCount,
+                        file_count: fileCount,
+                        duration_ms: durationMs,
+                        error_reason: errorReason,
+                        notes
+                    },
+                    ip_address: ipAddress ? String(ipAddress).slice(0, 100) : null,
+                    user_agent: userAgent ? String(userAgent).slice(0, 255) : null,
+                    request_path: '/api/rename-audit/log',
+                    request_method: 'POST',
+                    status_code: status === 'failed' ? 422 : 200,
+                    response_message: status === 'failed' ? errorReason : `${toolLabel} (${actionType})`,
+                    error_message: errorReason,
+                    is_suspicious: false,
+                    severity: status === 'failed' ? 'warning' : 'info'
+                });
+
+            if (insertErr) throw insertErr;
 
             return res.json({ success: true });
         } catch (err) {
@@ -94,7 +99,7 @@ function addRenameAuditEndpoints(app, supabase, authenticateToken, requireDevelo
     });
 
     function normalizeLogRow(row, userMap) {
-        const d = (row.details && typeof row.details === 'object') ? row.details : {};
+        const d = (row.new_values && typeof row.new_values === 'object') ? row.new_values : {};
         const u = (row.user_id && userMap[String(row.user_id)]) || null;
         const tool = d.tool || 'rename_invoice';
         const status = d.status || (row.error_message ? 'failed' : 'success');
@@ -143,7 +148,7 @@ function addRenameAuditEndpoints(app, supabase, authenticateToken, requireDevelo
 
         let dbQuery = supabase
             .from('audit_logs')
-            .select('id, user_id, user_email, user_role, zona_id, action, resource_type, resource_id, resource_name, operation, details, ip_address, user_agent, error_message, severity, created_at')
+            .select('id, user_id, user_email, user_role, zona_id, action, resource_type, resource_id, resource_name, operation, old_values, new_values, ip_address, user_agent, error_message, severity, created_at')
             .eq('resource_type', 'rename_tool')
             .order('created_at', { ascending: false })
             .limit(2000);
