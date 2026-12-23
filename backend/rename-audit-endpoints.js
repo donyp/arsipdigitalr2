@@ -98,17 +98,20 @@ function addRenameAuditEndpoints(app, supabase, authenticateToken, requireDevelo
         }
     });
 
-    function normalizeLogRow(row, userMap) {
+    function normalizeLogRow(row, userMap, userByEmailMap) {
         const d = (row.new_values && typeof row.new_values === 'object') ? row.new_values : {};
-        const u = (row.user_id && userMap[String(row.user_id)]) || null;
-        const tool = d.tool || 'rename_invoice';
-        const status = d.status || (row.error_message ? 'failed' : 'success');
-        const actionType = d.action_type || (row.operation === 'DOWNLOAD' ? 'download_single' : 'scan_rename');
+        const u = (row.user_id && userMap[String(row.user_id)]) ||
+            (row.user_email && userByEmailMap[String(row.user_email).toLowerCase()]) ||
+            null;
+        const isLegacyHijau = row.resource_type === 'invoice_rename';
+        const tool = d.tool || (isLegacyHijau ? 'rename_hijau' : 'rename_invoice');
+        const status = d.status || ((row.error_message || d.errorReason) ? 'failed' : 'success');
+        const actionType = d.action_type || (isLegacyHijau && (row.error_message || d.errorReason) ? 'rename_failed' : (row.operation === 'DOWNLOAD' ? 'download_single' : 'scan_rename'));
 
         return {
             id: row.id,
             created_at: row.created_at,
-            user_id: row.user_id,
+            user_id: row.user_id || u?.id || null,
             user_name: u?.name || d.user_name || row.user_email || 'Unknown',
             user_username: u?.username || d.user_username || row.user_email || '-',
             user_email: u?.email || row.user_email || '-',
@@ -118,17 +121,17 @@ function addRenameAuditEndpoints(app, supabase, authenticateToken, requireDevelo
             action_type: actionType,
             operation: row.operation,
             status,
-            old_filename: d.old_filename || row.resource_name || '',
+            old_filename: d.old_filename || d.originalFilename || row.resource_name || '',
             new_filename: d.new_filename || (row.resource_id !== row.resource_name ? row.resource_id : '') || '',
             detected_number: d.detected_number || '',
             nama_toko: d.nama_toko || '',
             harga: d.harga || '',
             ppn: d.ppn || '',
-            file_size_bytes: Number(d.file_size_bytes) || 0,
+            file_size_bytes: Number(d.file_size_bytes || d.fileSizeBytes) || 0,
             page_count: Number(d.page_count) || 0,
             file_count: Number(d.file_count) || 1,
             duration_ms: Number(d.duration_ms) || 0,
-            error_reason: d.error_reason || row.error_message || '',
+            error_reason: d.error_reason || d.errorReason || row.error_message || '',
             notes: d.notes || '',
             ip_address: row.ip_address || '-',
             user_agent: row.user_agent || '-'
@@ -149,30 +152,122 @@ function addRenameAuditEndpoints(app, supabase, authenticateToken, requireDevelo
         let dbQuery = supabase
             .from('audit_logs')
             .select('id, user_id, user_email, user_role, zona_id, action, resource_type, resource_id, resource_name, operation, old_values, new_values, ip_address, user_agent, error_message, severity, created_at')
-            .eq('resource_type', 'rename_tool')
+            .in('resource_type', ['rename_tool', 'invoice_rename'])
             .order('created_at', { ascending: false })
             .limit(2000);
 
+        let fakturQuery = supabase
+            .from('faktur_pajak_rename_history')
+            .select('id, faktur, old_filename, new_filename, renamed_by, user_email, full_name, reason, zona_id, status, notes, renamed_at')
+            .order('renamed_at', { ascending: false })
+            .limit(1000);
+
+        let failedQuery = supabase
+            .from('failed_rename_attempts')
+            .select('id, original_filename, error_reason, file_size_bytes, user_id, notes, created_at')
+            .order('created_at', { ascending: false })
+            .limit(1000);
+
         if (startDate) {
             dbQuery = dbQuery.gte('created_at', `${startDate}T00:00:00+07:00`);
+            fakturQuery = fakturQuery.gte('renamed_at', `${startDate}T00:00:00+07:00`);
+            failedQuery = failedQuery.gte('created_at', `${startDate}T00:00:00+07:00`);
         }
         if (endDate) {
             dbQuery = dbQuery.lte('created_at', `${endDate}T23:59:59+07:00`);
+            fakturQuery = fakturQuery.lte('renamed_at', `${endDate}T23:59:59+07:00`);
+            failedQuery = failedQuery.lte('created_at', `${endDate}T23:59:59+07:00`);
         }
 
-        const [{ data: rawLogs, error: logsError }, { data: usersData }] = await Promise.all([
+        const [auditRes, fakturRes, failedRes, usersRes] = await Promise.all([
             dbQuery,
+            fakturQuery.then((r) => r).catch(() => ({ data: [], error: null })),
+            failedQuery.then((r) => r).catch(() => ({ data: [], error: null })),
             supabase.from('users').select('id, name, username, email, role, zona_id')
         ]);
 
-        if (logsError) throw logsError;
+        if (auditRes.error) throw auditRes.error;
 
         const userMap = {};
-        (usersData || []).forEach((u) => {
+        const userByEmailMap = {};
+        (usersRes.data || []).forEach((u) => {
             userMap[String(u.id)] = u;
+            if (u.email) userByEmailMap[String(u.email).toLowerCase()] = u;
+            if (u.username) userByEmailMap[String(u.username).toLowerCase()] = u;
         });
 
-        const allNormalized = (rawLogs || []).map((row) => normalizeLogRow(row, userMap));
+        const auditNormalized = (auditRes.data || []).map((row) => normalizeLogRow(row, userMap, userByEmailMap));
+
+        const fakturNormalized = (!fakturRes.error && Array.isArray(fakturRes.data) ? fakturRes.data : []).map((f) => {
+            const key = String(f.user_email || f.renamed_by || '').toLowerCase();
+            const u = userByEmailMap[key] || null;
+            return {
+                id: `fp_${f.id}`,
+                created_at: f.renamed_at,
+                user_id: u?.id || null,
+                user_name: u?.name || f.full_name || f.renamed_by || 'Unknown',
+                user_username: u?.username || f.renamed_by || '-',
+                user_email: u?.email || f.user_email || f.renamed_by || '-',
+                user_role: u?.role || '-',
+                zona_id: u?.zona_id ?? f.zona_id ?? null,
+                tool: 'rename_faktur',
+                action_type: 'scan_rename',
+                operation: 'RENAME',
+                status: 'success',
+                old_filename: f.old_filename || '',
+                new_filename: f.new_filename || '',
+                detected_number: f.faktur || '',
+                nama_toko: '',
+                harga: '',
+                ppn: '',
+                file_size_bytes: 0,
+                page_count: 0,
+                file_count: 1,
+                duration_ms: 0,
+                error_reason: '',
+                notes: f.notes || f.reason || '',
+                ip_address: '-',
+                user_agent: '-'
+            };
+        });
+
+        const failedNormalized = (!failedRes.error && Array.isArray(failedRes.data) ? failedRes.data : []).map((fl) => {
+            const u = (fl.user_id && userMap[String(fl.user_id)]) || null;
+            return {
+                id: `fl_${fl.id}`,
+                created_at: fl.created_at,
+                user_id: fl.user_id || u?.id || null,
+                user_name: u?.name || 'Unknown',
+                user_username: u?.username || '-',
+                user_email: u?.email || '-',
+                user_role: u?.role || '-',
+                zona_id: u?.zona_id ?? null,
+                tool: 'rename_hijau',
+                action_type: 'rename_failed',
+                operation: 'RENAME',
+                status: 'failed',
+                old_filename: fl.original_filename || '',
+                new_filename: '',
+                detected_number: '',
+                nama_toko: '',
+                harga: '',
+                ppn: '',
+                file_size_bytes: Number(fl.file_size_bytes) || 0,
+                page_count: 0,
+                file_count: 1,
+                duration_ms: 0,
+                error_reason: fl.error_reason || '',
+                notes: fl.notes || '',
+                ip_address: '-',
+                user_agent: '-'
+            };
+        });
+
+        const allNormalized = [...auditNormalized, ...fakturNormalized, ...failedNormalized].sort((a, b) => {
+            const ta = new Date(a.created_at || 0).getTime() || 0;
+            const tb = new Date(b.created_at || 0).getTime() || 0;
+            return tb - ta;
+        });
 
         // Build per-user summary across all fetched logs (before user/tool/status narrowing? Or filtered by date)
         const userStatsMap = {};
