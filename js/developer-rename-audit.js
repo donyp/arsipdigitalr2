@@ -335,11 +335,22 @@
         }
     }
 
+    function getCurrentUserRole() {
+        try {
+            if (window.currentUser && window.currentUser.role) {
+                return String(window.currentUser.role).trim().toLowerCase();
+            }
+            const raw = localStorage.getItem('user') || localStorage.getItem('user_info');
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.role) return String(parsed.role).trim().toLowerCase();
+            }
+        } catch (_) {}
+        return '';
+    }
+
     window.initDeveloperRenameAuditPage = function () {
-        const userRaw = localStorage.getItem('user');
-        let user = null;
-        try { user = userRaw ? JSON.parse(userRaw) : null; } catch (_) {}
-        if (!user || String(user.role || '').toLowerCase() !== 'developer') {
+        if (getCurrentUserRole() !== 'developer') {
             window.location.replace('/dashboard');
             return;
         }
